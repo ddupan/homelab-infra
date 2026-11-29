@@ -1,6 +1,8 @@
 # Homelab GitOps and IaC redesign
 
-Status: **implementation in progress; CI、Flux bootstrap、漂移修复与受控 prune 已验证。**
+> 2026-09 的设计讨论记录，各阶段的完成情况未随实施回写；现状以 Git（`clusters/`、
+> `.github/workflows/`）为准。仓库已迁到 GitHub、Gitea 已迁到 OCI A1、NetBox 已退役，正文中
+> 与此相反的描述都是当时的观察。
 
 Started 2026-09-09. This is the durable record of the redesign discussion. It
 separates observations, decisions and open work so an assumption cannot silently

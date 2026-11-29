@@ -1,6 +1,6 @@
 # Poweradmin — UI for PowerDNS
 
-`https://dns.ad.ddupan.top` (moves to `dns.lab.ddupan.top` with the other services).
+`https://dns.lab.ddupan.top` (the old `dns.ad.ddupan.top` is still served; names in `httproute.yaml`).
 Web UI for the PowerDNS that serves `lab.ddupan.top` (`../blocky/`, README there).
 
 ## How it fits
@@ -46,13 +46,14 @@ and external-dns deletes only records it holds a TXT marker for.
 `external-secret.yaml`). Two values are copies, so rotate them together:
 
 - `PA_PDNS_API_KEY` = `kv/k8s/powerdns` `api_key`, which pdns also reads.
-- `PA_LDAP_BIND_PASSWORD` = `vault_poweradmin_bind_password` in the samba-ad
-  ansible vault. Re-run `provision-dc.yml --tags accounts` after changing it.
+- `PA_LDAP_BIND_PASSWORD` = Bao `kv/infra/poweradmin-ldap` (the `svc-poweradmin` entry's
+  `bao_path` in samba-ad `group_vars/all/vars.yml`). Re-run `provision-dc.yml --tags accounts`
+  after changing it.
 
 ## Deploy order
 
 1. pdns running (`../blocky/`).
-2. Secrets in bao and the samba-ad vault (above).
+2. Secrets in bao (above).
 3. `ansible-playbook provision-dc.yml --tags accounts,dns` in
    `infrastructure/samba-ad/ansible`. This creates `svc-poweradmin`, `platform-admins`
    and the `dns.ad.ddupan.top` A record.

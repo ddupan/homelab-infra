@@ -6,10 +6,10 @@ use it. Flip DHCP to adopt it; `docker compose down` to abandon it.
 
 Solves three things at once:
 
-1. **Split-horizon.** `git.ddupan.top`, `sso.ddupan.top` and `obj.ddupan.top` are
-   public names that resolve to Cloudflare. On the LAN they should resolve to the
-   Envoy gateway so traffic never leaves the network to reach a service hosted on
-   it. There is currently **nowhere** to put such a record: the DC is
+1. **Split-horizon.** Some public names (the list is `customDNS.mapping` in `config.yml`,
+   generated from `infrastructure/dns/records.yml`) resolve to Cloudflare. On the LAN they
+   should resolve to the Envoy gateway so traffic never leaves the network to reach a
+   service hosted on it. Before Blocky there was **nowhere** to put such a record: the DC is
    authoritative only for `ad.ddupan.top`, and the NEC IX has no static-host
    feature (`show dns` offers only `fqdn-database`).
 2. **Ad-blocking**, which the DC cannot do.
@@ -38,8 +38,8 @@ fall back to the router and the internet still works for the household. If Block
 becomes the *only* resolver, a laptop reboot is a household-wide DNS outage.
 
 The trade-off, stated plainly: clients that fall through to the secondary get
-**no ad-blocking and no split-horizon** — they resolve `git.ddupan.top` to
-Cloudflare and reach Gitea over the tunnel. That fails *open*, which is the right
+**no ad-blocking and no split-horizon** — they resolve those names to
+Cloudflare and reach the service over the tunnel. That fails *open*, which is the right
 direction for a household. Choose consistency over resilience only deliberately.
 
 ## Deploy
@@ -56,7 +56,7 @@ docker compose logs -f blocky        # expect "listening" + denylist counts
 Verify **before** touching DHCP — nothing depends on it until then:
 
 ```bash
-dig @192.168.10.127 git.ddupan.top   +short   # -> 192.168.10.127 (split-horizon)
+dig @192.168.10.127 sso.ddupan.top   +short   # -> 192.168.10.127 (split-horizon)
 dig @192.168.10.127 dc1.ad.ddupan.top +short  # -> 192.168.10.5   (conditional -> DC)
 dig @192.168.10.127 github.com        +short  # -> real answer    (upstream)
 dig @192.168.10.127 doubleclick.net   +short  # -> NXDOMAIN       (blocked)

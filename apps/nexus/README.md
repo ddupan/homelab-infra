@@ -8,8 +8,8 @@ index digest 固定在 `deployment.yaml`；LAN 入口为
 ## POC 边界
 
 - 单副本 Deployment，`Recreate` 更新，避免一个 RWO 卷被两个 Pod 同时挂载。
-- `/nexus-data` 使用 `localpv-zfs-ceph` 上的 50 GiB RWO PVC。
-- 资源预算为 250m/2 GiB request、2 CPU/4 GiB limit；JVM heap 上限 2 GiB。
+- `/nexus-data` 使用 `localpv-zfs-ceph` 上的 RWO PVC（容量见 `pvc.yaml`）。
+- 资源 request/limit 与 JVM heap 上限见 `deployment.yaml`；heap 必须留在 memory limit 之内。
 - 使用容器默认的 embedded H2。它只用于 POC；正式接管 OCI 制品前必须迁移到外部
   PostgreSQL，并验证备份恢复。
 - 入口只在 LAN wildcard Gateway 上发布，不创建公网 DNS 或 Cloudflare route。

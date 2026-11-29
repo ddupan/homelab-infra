@@ -14,14 +14,14 @@
 **How to use**
 1. Build and push the image:
    ```bash
-   docker build -t <your-registry>/marker:latest ~/services/apps/marker
+   docker build -t <your-registry>/marker:latest apps/marker
    docker push <your-registry>/marker:latest
    ```
 2. Update `deployment.yaml` with that image tag.
 3. Apply the manifests:
    ```bash
-   kubectl apply -f ~/services/apps/marker/deployment.yaml
-   kubectl apply -f ~/services/apps/marker/service.yaml
+   kubectl apply -f apps/marker/deployment.yaml
+   kubectl apply -f apps/marker/service.yaml
    ```
 4. Check the pod is using the GPU:
    ```bash

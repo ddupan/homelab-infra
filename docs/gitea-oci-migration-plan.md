@@ -1,6 +1,7 @@
 # Gitea → OCI A1 迁移方案（SQLite）
 
-状态：**2026-11-05 已切换**（第 0–4 步完成，第 4 步的 Entra / 邮件验收和第 5 步收尾未做）。
+状态：**2026-11-05 已切换，2026-11-11 完成第 5 步收尾**（第 4 步的 Entra / 邮件验收在 2026-11-05
+记为未做，之后未回写）。
 下面的步骤已按实际执行情况修正；执行中遇到的问题见文末「执行记录」。
 
 ## 为什么
@@ -9,7 +10,7 @@
 2. **恢复路径**：CLAUDE.md 的重建顺序第一步是「repo + YubiKey」，但 repo 现在住在要被重建的
    k3s 里。搬到云上后，lab 全挂时 repo 仍在，恢复不再依赖自身。
 
-目标机 `oci_arm`（`homelab-vm`，A1 2 OCPU / 12 GB / 100 GB，大阪）现在只跑 `outside_watcher`，
+目标机 `oci_arm`（`homelab-vm`，A1 2 OCPU / 12 GB / 100 GB，大阪）迁移前只跑 `outside_watcher`，
 load 0.2、空闲内存 9.9 GiB、磁盘空余 92 GB。Gitea 数据约 0.9 GB（actions_artifacts 712 MB、
 git 82 MB、attachments 68 MB、actions_log 47 MB），数据库很小。
 

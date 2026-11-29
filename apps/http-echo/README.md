@@ -5,7 +5,7 @@ Flux 将它部署到独立的 `gitops-canary` namespace。
 
 | 文件 | 说明 |
 | --- | --- |
-| `deployment.yaml` | 两个 `hashicorp/http-echo` 副本。 |
+| `deployment.yaml` | `hashicorp/http-echo` Deployment（副本数见该文件）。 |
 | `service.yaml` | 只在集群内可达的 ClusterIP Service。 |
 | `kustomization.yaml` | Flux 实际构建入口；明确排除历史 HTTPRoute。 |
 | `httproute.yaml` | 保留的历史 Contour 示例，**不在 Kustomization 中，不会部署**。 |

@@ -96,7 +96,7 @@ To re-test: create a tap on `br0`, run a diskless QEMU VM with `-boot n`, and wa
   with libvirt's own dnsmasq on `virbr0`/`virbr1`.
 - `config/menus/local-vars.ipxe` sets `use_proxydhcp_settings true` so proxyDHCP clients
   boot without a keypress prompt.
-- The NEC IX router needs **no PXE configuration** — proxyDHCP handles everything.
+- Apart from `next-server` (see *Required NEC IX router setting*), proxyDHCP handles the PXE options.
 - Editing `dnsmasq.conf` requires `docker restart netboot-dnsmasq` (compose won't
   auto-recreate on a bind-mounted file content change).
 
@@ -106,4 +106,3 @@ To re-test: create a tap on `br0`, run a diskless QEMU VM with `-boot n`, and wa
 - `dnsmasq.conf` — proxyDHCP + arch detection
 - `config/` — netbootxyz appliance state (menus, nginx conf); managed by the container
 - `assets/` — optional locally-mirrored distro images
-- `buildout/` — leftover from an earlier manual build; **no longer used** (safe to delete)

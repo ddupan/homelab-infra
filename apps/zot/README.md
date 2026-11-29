@@ -5,31 +5,23 @@
 `zot-reader` 已不挂路由，观察后删除。使用官方 Helm chart（版本见
 `helmrelease.yaml`），zot 镜像 tag 与 digest 固定在 `values.yaml`（多架构 index digest，原因见该文件注释）。
 
-## 当前工作状态（2026-09-16 核验）
+## 状态与授权
 
-| 项目 | 状态 |
-|---|---|
-| 匿名拉取 | `zot.ad.ddupan.top` 已上线；空 `DOCKER_CONFIG` 的 crane pull 通过 |
-| SPIRE 鉴权入口 | `zot-push.ad.ddupan.top` 已上线；真实 JWT-SVID 推送后可匿名拉取同一 digest |
-| GitOps | 双入口配置已合并；Flux `zot` Kustomization 已应用 `d15733c`，状态 Ready |
-| 运行与凭据同步 | `zot`、`zot-reader` HelmRelease 均 Ready，Pod 均 1/1；ESO SecretSynced |
-| 临时配置清理 | 两个 HelmRelease 均无 `spec.values` 临时覆盖；暂停回写标记、测试身份和临时写权限已清理 |
-| 接管复验 | 匿名拉取成功；推送入口无凭据返回 401，token realm 指向推送域名；接管未触发 Pod 重启 |
-
-后续工作是给实际 CI 的 SPIFFE ID 配置具体仓库的 `create`/`update` 权限。
-SPIRE 认证链路已经验证，但当前没有常驻 publisher 或删除授权；认证成功本身不代表
-可以推送。S3 侧仍使用 Bao 管理的静态 AK/SK，尚未接入 SPIRE/STS。
+运行状态以 `kubectl -n zot get helmrelease,pods,externalsecret,httproute` 为准。2026-09-16 曾按
+双入口设计完成匿名拉取、JWT-SVID 推送与接管复验（无 Pod 重启）。哪些 SPIFFE ID 对哪些仓库有
+`create`/`update` 权限见 `values.yaml` 的 `accessControl`；认证成功本身不代表可以推送。S3 侧仍使用
+Bao 管理的静态 AK/SK，尚未接入 SPIRE/STS。
 
 ## 存储与凭据
 
 制品、manifest 和 OCI layout 保存在现有 SeaweedFS 的 `zot` bucket，前缀为
-`registry/`，S3 endpoint 为 `https://s3.ad.ddupan.top`。**不创建 PVC**；chart 的
+`registry/`，S3 endpoint 见 `values.yaml` 的 `storageDriver`。**不创建 PVC**；chart 的
 `/var/lib/registry` 是 `emptyDir`，仅用于运行时本地工作数据。
 
 两个单副本实例共用同一 bucket 和前缀：`zot` 负责鉴权写入，`zot-reader` 负责匿名
 读取。关闭跨仓库 dedupe，不额外部署 Redis/DynamoDB 缓存。只有写入实例启用 GC。
-retention policy 只针对 `panxiao81/backstage`：仅保留 `latest`，历史 sha tag 与失去
-tag 的 digest 在 24h 后回收（dev 镜像由 Flux 跟踪 `latest` 的 digest）。其余仓库由
+按仓库的 retention policy 见 `values.yaml` 的 `retention` 块（例如 dev 镜像只保留 `latest`，历史
+sha tag 与失去 tag 的 digest 在 24h 后回收，因为 Flux 跟踪 `latest` 的 digest）。其余仓库由
 `**` 兜底策略保留全部 tag，行为与未配置 retention 时一致；新增按仓库的清理规则时，
 必须放在兜底策略之前，否则不会生效。增加副本、启用 dedupe 或搜索等
 扩展前，需要重新检查共享元数据与缓存的持久化要求。
@@ -70,7 +62,7 @@ Terraform 的 `tfstate` bucket。`kv/k8s/zot-s3` 的字段是 `access_key` 和
 | subject | `spiffe://ddupan.top/` 下的 workload SPIFFE ID |
 | token endpoint | `https://zot-push.lab.ddupan.top/zot/auth/token` |
 | 拉取入口 | 内网匿名读取所有仓库，不要求 SPIRE 身份 |
-| 推送入口当前权限 | 受信身份可以读取所有仓库；没有常驻写入或删除授权 |
+| 推送入口权限 | 受信身份可以读取所有仓库；写入授权按仓库列在 `values.yaml` 的 `accessControl` |
 
 zot 通过已配置的 issuer discovery/JWKS 验证 JWT-SVID，再以 `sub` 作为授权身份。
 不接受任意 issuer，不关闭 TLS/issuer 验证。新的 Kata CI 负责取得并更新自己的
