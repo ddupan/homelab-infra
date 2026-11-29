@@ -1,45 +1,33 @@
 ---
-# Install lego, obtain the DC's LDAPS cert from OpenBao's ACME, deploy it into
-# Samba's TLS dir, and enable a renewal timer. Idempotent.
+# Obtain the DC's LDAPS cert from OpenBao's ACME, deploy it into Samba's TLS dir,
+# and enable a renewal timer. Idempotent.
+# lego itself is NOT installed here: Cinc homelab_base provides it as part of dc1's
+# node baseline (/opt/lego-<version> + the /usr/local/bin/lego symlink, also used by
+# spire-node-cert). This role only calls it. Installing it here too made two owners
+# overwrite each other's /usr/local/bin/lego with different versions (#10).
 
-- name: Check installed lego version
+- name: Check that the lego binary from Cinc homelab_base is present
+  ansible.builtin.stat:
+    path: "{{ samba_ad_acme_bin }}"
+    # It is a symlink into /opt/lego-<version>; follow it so a dangling link
+    # (target removed) counts as missing instead of passing the check.
+    follow: true
+  register: lego_bin
+
+- name: Fail if lego is missing or not executable
+  ansible.builtin.fail:
+    msg: >-
+      {{ samba_ad_acme_bin }} is missing or not executable on {{ inventory_hostname }}.
+      lego is installed by Cinc homelab_base as part of dc1's baseline
+      (/opt/lego-<version> + the /usr/local/bin/lego symlink); this role only calls it
+      and never installs it. Converge dc1 first:
+      infrastructure/chef/converge.py -l dc1
+  when: not lego_bin.stat.exists or not (lego_bin.stat.executable | default(false))
+
+- name: Record the lego version in use (read-only)
   ansible.builtin.command: "{{ samba_ad_acme_bin }} --version"
   register: lego_installed
   changed_when: false
-  failed_when: false
-
-- name: Install lego when missing or version mismatch
-  when: samba_ad_acme_version not in (lego_installed.stdout | default(''))
-  block:
-    - name: Download lego release tarball (checksum-verified)
-      ansible.builtin.get_url:
-        url: "{{ samba_ad_acme_url }}"
-        dest: "/tmp/lego_{{ samba_ad_acme_version }}.tar.gz"
-        checksum: "{{ samba_ad_acme_checksum }}"
-        mode: "0644"
-      retries: 3
-      delay: 10
-
-    - name: Create lego staging dir
-      ansible.builtin.file:
-        path: "/tmp/lego_{{ samba_ad_acme_version }}"
-        state: directory
-        mode: "0755"
-
-    - name: Extract lego
-      ansible.builtin.unarchive:
-        src: "/tmp/lego_{{ samba_ad_acme_version }}.tar.gz"
-        dest: "/tmp/lego_{{ samba_ad_acme_version }}"
-        remote_src: true
-
-    - name: Install lego binary
-      ansible.builtin.copy:
-        src: "/tmp/lego_{{ samba_ad_acme_version }}/lego"
-        dest: "{{ samba_ad_acme_bin }}"
-        remote_src: true
-        owner: root
-        group: root
-        mode: "0755"
 
 - name: Create ACME state directory
   ansible.builtin.file:
