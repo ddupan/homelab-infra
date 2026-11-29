@@ -1,21 +1,15 @@
 # Sandbox External Secrets Operator
 
-本目录在 sandbox 集群部署独立的 External Secrets Operator `2.8.0`，并通过
+本目录在 sandbox 集群部署独立的 External Secrets Operator（版本见 `operator/helmrelease.yaml`），并通过
 `ClusterSecretStore/openbao` 读取 OpenBao KV v2 中共享的 OpenSandbox API key。它不复用
 homelab 集群的 ESO Pod、ServiceAccount 或 Kubernetes auth backend。
 
-## 当前状态
+## 管理边界
 
-- OpenBao `auth/kubernetes-sandbox`、backend config、`external-secrets` role 与
-  `sandbox-external-secrets` policy 已于 2026-09-18 由 Terraform 创建；apply 后 plan
-  为 zero-diff；
-- `kv/k8s/opensandbox-api` 已由本机 `spiffe://ddupan.top/dev/panxiao81` 身份生成并写入，
-  值未输出或落盘；
 - sandbox ESO operator、`ClusterSecretStore/openbao` 与 OpenSandbox `ExternalSecret`
-  由 Flux 管理；
-- 线上 `ClusterSecretStore/openbao` 为 `Valid/Ready`，`ExternalSecret/opensandbox-api-key`
-  为 `SecretSynced/Ready`；
-- OpenSandbox 已切换到 API key：无 key 请求返回 `401`，正确 key 请求返回 `200`；
+  由 Flux 管理；运行状态以 `kubectl get clustersecretstore,externalsecret -A` 为准；
+- `kv/k8s/opensandbox-api` 的值由人生成并写入 Bao（见下方重建顺序），不经过 Git、日志或文件；
+- OpenSandbox 使用该 API key 认证：无 key 请求应返回 `401`，正确 key 请求返回 `200`；
 - homelab runner 对同一 key 的投影不在本目录，留给 runner 项目管理。
 
 OpenBao 的 `auth/kubernetes-sandbox`、对应 role、policy、sandbox API 地址与公开 CA

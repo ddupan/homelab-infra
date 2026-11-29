@@ -3,7 +3,7 @@
 Gives LAN services on `ad.ddupan.top` real, auto-renewing X.509 certs. Added 2026-07-25
 so NetBox could be served at `https://netbox.ad.ddupan.top` without a hand-issued cert.
 
-- Chart: `jetstack/cert-manager` **v1.21.0**, namespace `cert-manager`
+- Chart: `jetstack/cert-manager` (version pinned in `helmrelease.yaml`), namespace `cert-manager`
 - Two `ClusterIssuer`s, because the homelab has two ACME sources
 
 | issuer | CA | challenge | use it when |
@@ -51,11 +51,11 @@ the only challenge that can issue a wildcard.
 
 ## Deploy
 
-### Flux 接管状态
+### Flux 接管
 
-现有 release 为 chart/app `v1.21.0`，Git 中固定同一版本并已由 Flux HelmRelease
-完成接管。第一阶段暂停登记后确认 chart artifact Ready、Helm revision 保持为 1，且
-三个 workload Pod 均未被替换；随后通过独立 PR 解除暂停。
+release 由 Flux HelmRelease 管理，chart 版本以 `helmrelease.yaml` 为准。接管时先以
+暂停状态登记，确认 chart artifact Ready、Helm revision 未变且 workload Pod 均未被替换，
+再通过独立 PR 解除暂停。
 
 Issuer 与 Certificate 清单随本目录的 Kustomization 由 Flux 管理；现有 Cloudflare
 token Secret 只被引用，本次接管不改变其所有权。删除保护期间保持 `prune: false`，且
@@ -68,7 +68,8 @@ Cloudflare token 平时由 ESO 从 Bao `kv/k8s/cert-manager-cloudflare` 同步�
 
 ```bash
 helm repo add jetstack https://charts.jetstack.io && helm repo update jetstack
-helm upgrade --install cert-manager jetstack/cert-manager --version v1.21.0 \
+# <version> 取 helmrelease.yaml 的 spec.chart.spec.version
+helm upgrade --install cert-manager jetstack/cert-manager --version <version> \
   -n cert-manager --create-namespace -f cert-manager/values.yaml
 
 cp cert-manager/secret.example.yaml cert-manager/secret.yaml   # then fill in the token

@@ -38,16 +38,14 @@ see `metrics/README-reload.md`) and that VL/VT CRDs are served under `.../v1`.
 Metrics、Logs、Traces 和 Grafana，避免多个 reconciler 争夺共享 namespace、Helm source
 或 VictoriaMetrics CRD。brownfield 迁移期间保持 `prune: false`。
 
-VictoriaMetrics Operator 已固定 chart `0.66.2` / app `v0.73.1` 完成分阶段 Flux
-HelmRelease 接管，保存 values 与 `operator/values.yaml` 一致。阶段一确认 Helm revision
-保持为 2、Operator Pod UID 未变、24 个 CRD 及 6 个核心 VM/VL/VT CR 未变化；随后
-通过独立 PR 解除暂停。
+各 chart 版本以对应 HelmRelease 为准：Operator 见 `operator/helmrelease.yaml`，Logs
+Collector 见 `logs/helmrelease.yaml`，Grafana 见 `grafana/helmrelease.yaml`。
 
-其余已部署资源也已统一完成接管：Metrics CR、rules、scrapes、node-exporter，Logs 的
-VLSingle 与固定 `0.3.6` 的 Collector，以及 Traces 的 VTSingle、OTel Collector，最后是
-固定 `10.5.15` 的 Grafana 与 dashboard ConfigMap。阶段一确认 11 个 Pod UID、4 个 PVC、
-6 个核心 CR、17 个 rule/scrape 对象及 dashboard 哈希均未变化，Collector 和 Grafana
-Helm revision 均保持为 1；随后在同一独立 PR 中解除两个 HelmRelease 的暂停。
+接管方法（Operator 先行，随后 Metrics CR、rules、scrapes、node-exporter，Logs 的
+VLSingle 与 Collector，Traces 的 VTSingle、OTel Collector，最后 Grafana 与 dashboard
+ConfigMap）：先以暂停状态登记，确认保存的 values 与 Git 一致，且 Helm revision、Pod
+UID、PVC、CRD、核心 VM/VL/VT CR、rule/scrape 对象及 dashboard 哈希均未变化，再通过
+独立 PR 解除暂停。
 
 首次 Grafana Helm reconcile 暴露了本地 ZFS RWO 卷限制：chart 默认 `RollingUpdate`
 会先创建新 Pod，但 CSI 拒绝在旧 Pod 仍挂载 PVC 时再次 mount，使 upgrade 卡在
@@ -55,8 +53,8 @@ Helm revision 均保持为 1；随后在同一独立 PR 中解除两个 HelmRele
 Grafana 升级会有一次短暂停机，但旧 Pod 会先退出，新 Pod 才挂载同一 PVC；不要改回
 RollingUpdate，除非存储改为真正支持并发挂载的 RWX。
 
-以下内容明确不属于本批接管：尚未部署的 kube-state-metrics，以及
-仅作 standalone chart 参考的 `traces-values.yaml`。Grafana 的 OIDC 客户端
+`traces-values.yaml` 仅作 standalone chart 参考，不由 Flux 部署。kube-state-metrics 后来
+单独加入（`metrics/exporters/kube-state-metrics-helmrelease.yaml`）。Grafana 的 OIDC 客户端
 由 `apps/iam-login/terraform` 注册，secret 写入 bao `kv/k8s/grafana-sso`，经
 `grafana/sso-external-secret.yaml` 同步为 `grafana-sso` Secret。
 

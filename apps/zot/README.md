@@ -2,8 +2,8 @@
 
 拉取用 `https://zot.lab.ddupan.top`（匿名），推送用 `https://zot-push.lab.ddupan.top`
 （SPIRE 鉴权）；两个域名现在都指向同一个 `zot` 实例，匿名拉取见下文「匿名 pull token」。
-`zot-reader` 已不挂路由，观察后删除。使用官方 Helm chart `0.1.124`，运行
-zot `v2.1.21`，镜像固定到官方 linux/amd64 digest。
+`zot-reader` 已不挂路由，观察后删除。使用官方 Helm chart（版本见
+`helmrelease.yaml`），zot 镜像 tag 与 digest 固定在 `values.yaml`（多架构 index digest，原因见该文件注释）。
 
 ## 当前工作状态（2026-09-16 核验）
 
@@ -155,7 +155,7 @@ JWT-SVID 推送不受影响。
 
 ```bash
 helm template zot --repo https://zotregistry.dev/helm-charts \
-  --version 0.1.124 --namespace zot -f apps/zot/values.yaml --skip-tests
+  --version <helmrelease.yaml 的 chart 版本> --namespace zot -f apps/zot/values.yaml --skip-tests
 sudo k3s kubectl -n zot get helmrelease,pods,externalsecret,httproute
 sudo k3s kubectl -n zot get pvc
 ```

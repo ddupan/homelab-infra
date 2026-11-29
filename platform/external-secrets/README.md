@@ -6,12 +6,12 @@ JWT 登录 OpenBao，不在 Git 中保存长期凭据。
 
 ## Flux 接管
 
-现有 release 是 2026-07-28 手工安装的 chart `external-secrets` `2.8.0`，Helm
-revision 1。接管前审计确认：本目录 `values.yaml` 与 Helm stored user values 一致；
-用固定 chart 生成的 33,528 行 manifest 与 stored manifest 只有末尾空行差异。
+release 最初于 2026-07-28 手工安装，现由 Flux HelmRelease 管理，chart 版本以
+`helmrelease.yaml` 为准。接管前审计确认：本目录 `values.yaml` 与 Helm stored user values
+一致；用固定 chart 渲染的 manifest 与 stored manifest 只有末尾空行差异。
 
 接管分两阶段。第一阶段以 `suspend: true` 登记 HelmRepository、values ConfigMap 与
-HelmRelease；合并后已确认 source Ready、release 仍为 revision 1，三个 Pod UID 保持
+HelmRelease；合并后确认 source Ready、release revision 未变，Pod UID 保持
 不变且零重启。第二阶段只移除 `suspend`，允许 Flux 修正 Helm stored ownership 并
 启用 drift detection；chart、values 和子 Kustomization 的 `prune: false` 均不变。
 

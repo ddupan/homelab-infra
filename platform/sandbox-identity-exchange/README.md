@@ -2,7 +2,7 @@
 
 GitHub 上的 job 跑在 homelab 的 ARC runner（`platform/sandbox-arc`）上，但 homelab 的服务（Bao、zot）
 只认 SPIFFE 身份。本目录部署 SPIFFE 官方的 [spire-identity-exchange](https://github.com/spiffe/spire-identity-exchange)
-（v0.6.0，上游标注实验性；CI 不是核心负载，接受这个风险）：job 交两个 token，换一个 JWT-SVID。
+（版本见 `deployment.yaml` 的镜像 tag；上游标注实验性；CI 不是核心负载，接受这个风险）：job 交两个 token，换一个 JWT-SVID。
 
 ```
 runner Pod ── PSAT(aud=spire-identity-exchange) + GitHub OIDC(aud=spire-identity-exchange) ──▶ exchange

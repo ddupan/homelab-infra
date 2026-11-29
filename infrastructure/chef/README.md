@@ -49,8 +49,10 @@ registry（`default_source :supermarket`），按 cookbook 自己的版本固定
 `cinc install` 直接按旧 lock 安装，不会重新解析。
 
 ```bash
+# 镜像取 ansible/inventory/group_vars/all.yml 的 cinc_workstation（CI 的 regenerate.yml 用同一个）
+WORKSTATION=docker.io/cincproject/workstation:<tag>
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/policies:/p" -w /p \
-  docker.io/cincproject/workstation:26.3.0 cinc update <policy>.rb
+  "$WORKSTATION" cinc update <policy>.rb
 ```
 
 只改 policy 的属性时用 `cinc update --attributes <policy>.rb`，不会重新解析 cookbook。它要求

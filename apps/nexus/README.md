@@ -1,8 +1,8 @@
 # Nexus Repository POC
 
 本目录声明一个 Nexus Repository Community Edition POC，用来验证一次性 CI runner 通过
-网络服务复用 Ansible Galaxy、Go Modules 与 OCI/BuildKit 缓存。Nexus 固定为 `3.96.1`，
-镜像固定到官方 multi-arch index digest；LAN 入口为
+网络服务复用 Ansible Galaxy、Go Modules 与 OCI/BuildKit 缓存。Nexus 镜像 tag 与官方 multi-arch
+index digest 固定在 `deployment.yaml`；LAN 入口为
 `https://nexus.lab.ddupan.top`（旧名 `nexus.ad.ddupan.top` 仍由同一 HTTPRoute 服务，新配置一律用 lab 名）。
 
 ## POC 边界
@@ -59,7 +59,7 @@ TF_VAR_nexus_username=admin
 TF_VAR_nexus_password=<kv/infra/terraform/nexus 的 nexus_password>
 ```
 
-`terraform/` 使用 `sonatype-nexus-community/sonatyperepo` 1.19.3（1.18 起有 OCI resource，
+`terraform/` 使用 `sonatype-nexus-community/sonatyperepo`（版本见 `terraform/versions.tf`；1.18 起有 OCI resource，
 此前由已退役的 `reconcile-oci.sh` 调和；三个 OCI repository 以 `import` 块接管），当前声明：
 
 - `ansible-galaxy-proxy` → `https://galaxy.ansible.com`，`ansible-public` group

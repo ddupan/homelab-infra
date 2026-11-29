@@ -21,7 +21,9 @@ k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNP
 laptop ZFS 使用 recordsize=16K、lz4、atime=off。预算不是容量或 SLA 承诺，standby 的 16 GiB
 小于主库 quota，扩容应以较小容量为约束。PG prod/dev 分别为 `pgprod`/`pgdev`，配置和 socket 隔离。
 初始 prod shared_buffers=128 MiB / max_connections=80；dev 为 32 MiB / 30。
-现场版本为 PostgreSQL 18.6、Patroni 4.1.5、pgBackRest 2.59.1。
+PostgreSQL 主版本为 18（minor 随 PGDG 包更新，现场以 `psql --version` 为准）；Patroni 与
+pgBackRest 版本固定在 `ansible/inventory/group_vars/all.yml`（`pg_patroni_version`、
+`pg_pgbackrest_version`）。
 
 客户端必须使用自己的业务凭据及 `sslmode=verify-full`。本轮仅建立 Ayatori 非 superuser
 管理账号（CREATEDB/CREATEROLE），未交付普通应用账号。公开中央 CA 位于 `platform/trust-manager/bundle/internal-ca.pem`（仓库唯一一份，集群内由 trust-manager 分发）。

@@ -27,7 +27,8 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
 ## 恢复设计
 
 原变量、模块意图、provider 精确版本和生命周期规则无法从 state 完整恢复。
-本次选择并锁定 `oracle/oci 9.1.0`，提交 lockfile；这不是声称找回了原 provider 版本。
+恢复时选择并锁定了 `oracle/oci 9.1.0`，提交 lockfile；这不是声称找回了原 provider 版本
+（此后版本由 Renovate 升级，当前约束见 `terraform/versions.tf`）。
 资源间的 VCN、路由表、安全列表、子网和 DHCP 引用已重建。
 启动镜像固定为现有 image OCID，避免数据源选中更新镜像导致 VM 替换。
 新增 `prevent_destroy` 保护现有 VM；没有用 `ignore_changes` 掩盖配置差异。

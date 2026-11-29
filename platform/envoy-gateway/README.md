@@ -3,9 +3,9 @@
 The cluster's HTTP entry point for services on `ad.ddupan.top`. Envoy's LoadBalancer
 holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
 
-- Chart: `oci://docker.io/envoyproxy/gateway-helm` **v1.5.6**, ns `envoy-gateway-system`
+- Chart: `oci://docker.io/envoyproxy/gateway-helm` (version pinned in `helmrelease.yaml`), ns `envoy-gateway-system`
 - `gateway.yaml` — `GatewayClass eg` + `Gateway eg` (`:80` plaintext, `:443` wildcard TLS)
-- Gateway API **v1.3.0**
+- Gateway API CRDs ship with that chart, so their version follows it
 - Replaced Contour on 2026-07-25 (see [Why not Contour](#why-not-contour))
 
 ## Adding a service
@@ -46,12 +46,11 @@ Traefik would have meant reverting to `IngressRoute` + `Middleware`.
 
 ## Install
 
-### Flux 接管状态
+### Flux 接管
 
-现有 release 为 OCI chart/app `v1.5.6`，且没有 user-supplied values。Git 中固定
-同一版本并已完成分阶段 Flux HelmRelease 接管。第一阶段确认 Kustomization Ready、
-Helm revision 保持为 1，controller/data-plane Pod UID 与入口响应均未变化后，再通过
-独立 PR 解除暂停。OCI 类型 HelmRepository 是按需 chart generator，本身不产生
+release 由 Flux HelmRelease 管理，chart 版本以 `helmrelease.yaml` 为准。接管时分两
+阶段：先暂停登记，确认 Kustomization Ready、Helm revision 未变、controller/data-plane
+Pod UID 与入口响应均未变化后，再通过独立 PR 解除暂停。OCI 类型 HelmRepository 是按需 chart generator，本身不产生
 artifact 或 Ready condition；解除暂停后由 HelmRelease 请求并验证 chart。
 
 `GatewayClass eg` 与 `Gateway eg` 随本目录 Kustomization 由 Flux 管理。接管期间保持
@@ -67,12 +66,13 @@ Git 中声明且值相同的字段，没有改变 listener spec。不得用 `for
 #   "conflict with kubectl-client-side-apply: .spec.versions".
 # Transfer ownership WITHOUT deleting the CRDs (deleting them would delete every
 # Gateway and HTTPRoute):
-helm pull oci://docker.io/envoyproxy/gateway-helm --version v1.5.6 --untar
+# <version> 取 helmrelease.yaml 的 spec.chart.spec.version
+helm pull oci://docker.io/envoyproxy/gateway-helm --version <version> --untar
 kubectl apply --server-side --force-conflicts --field-manager=helm \
   -f gateway-helm/crds/gatewayapi-crds.yaml
 
 helm upgrade --install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \
-  --version v1.5.6 -n envoy-gateway-system --create-namespace
+  --version <version> -n envoy-gateway-system --create-namespace
 
 kubectl apply -f envoy-gateway/gateway.yaml
 ```

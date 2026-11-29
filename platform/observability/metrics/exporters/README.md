@@ -1,11 +1,11 @@
 # 主机与进程内存采集
 
-2026-09-16 已增加 `process-exporter.yaml`，固定上游 0.8.7，以 DaemonSet 运行，
+`process-exporter.yaml`（2026-09-16 加入；镜像版本见该文件）以 DaemonSet 运行，
 只读挂载宿主机 `/proc`，每 60 秒由 VMPodScrape 抓取，不开宿主机端口。
 NetworkPolicy 仅放行同 namespace 的 vmagent。进程按名称分组，QEMU 按 guest 名，
 VS Code 按路径归组；不把完整命令行或 PID 放进指标标签。
 
-当前 live 使用 `gather-smaps=true`，导出 RSS、VmSwap、PSS、SwapPss 与进程数。
+清单启用 `-gather-smaps=true`，导出 RSS、VmSwap、PSS、SwapPss 与进程数。
 `apparmor/homelab-process-exporter` 已安装到 `/etc/apparmor.d/homelab-process-exporter`
 并以 enforce 加载。用户明确批准了跨进程读取：SYS_PTRACE、DAC_READ_SEARCH 与
 `ptrace (read) peer=**`；文件权限限于指标需要的 proc 文件，不允许 ptrace trace，

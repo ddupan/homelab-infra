@@ -1,8 +1,8 @@
 # laptop Incus
 
 Ansible 管理 Ubuntu 24.04 amd64 上的 Zabbly stable APT 源、公钥、固定包版本和
-Incus 本地服务。当前版本为 `7.5.1`，完整 Debian 版本见
-`ansible/group_vars/incus_hosts.yml`。使用系统包，不使用 snap。
+Incus 本地服务。固定的完整 Debian 包版本见
+`ansible/group_vars/incus_hosts.yml` 的 `incus_package_version`。使用系统包，不使用 snap。
 
 ```bash
 ANSIBLE_LOCAL_TEMP=/tmp/ansible-incus ansible-playbook -i infrastructure/incus/ansible/inventory/hosts.yml infrastructure/incus/ansible/site.yml --syntax-check
@@ -133,7 +133,7 @@ python3 infrastructure/incus/run.py terraform output containers
 python3 infrastructure/incus/run.py terraform plan -detailed-exitcode
 ```
 
-provider 固定 1.2.0 并保留 lockfile。镜像跟随 `images:ubuntu/24.04/cloud` 最新构建，
+provider 版本固定在 `terraform/main.tf` 并保留 lockfile。镜像跟随 `images:ubuntu/24.04/cloud` 最新构建，
 只在创建时使用（`ignore_changes`）；不固定指纹，因为上游会下架旧构建，2026-10-01
 重建时固定指纹已无法获取。
 cloud-init 用户设置主要在首次启动执行，修改声明不能替代后续用户/密钥轮换流程。

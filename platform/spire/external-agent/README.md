@@ -21,8 +21,8 @@ join token 的 Agent **不能重新证明**（`Can re-attest: false`）：它用
 
 ## 安装
 
-二进制与 laptop 宿主机相同：SPIRE 官方 `linux-amd64-musl` 1.15.3 release 中的 `spire-agent`
-（checksum 见 `../README.md`「宿主机本地开发身份」）。
+二进制与 laptop 宿主机相同：与中央 SPIRE 同版本的官方 `linux-amd64-musl` release 中的
+`spire-agent`（核对方式见 `../README.md`「宿主机本地开发身份」）。
 
 ```bash
 install -m 0755 spire-agent /usr/local/bin/spire-agent

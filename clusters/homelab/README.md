@@ -1,7 +1,8 @@
 # Homelab 集群
 
-这里是单节点 k3s 集群的 Flux reconciliation 入口。集群当前运行 Kubernetes
-`v1.36.4+k3s1`，Flux 固定为 `v2.9.5`。
+这里是单节点 k3s 集群的 Flux reconciliation 入口。Flux 版本固定在
+`flux-system/gotk-components.yaml`；k3s 不由本仓库安装，运行版本以
+`kubectl version` 为准。
 
 ## 首次 bootstrap
 
@@ -36,24 +37,13 @@ sudo k3s kubectl -n flux-system get gitrepositories,kustomizations
 四个 controller、GitRepository 和 root Kustomization 都必须为 Ready，随后才能
 通过单独 PR 引入低风险 canary workload。
 
-## 当前状态
+## 状态与 prune 策略
 
-- Flux `v2.9.5`、GitRepository 和 root Kustomization 均为 Ready；
-- `http-echo` canary 已验证 merge 后自动部署和 replicas 漂移修复；
-- `http-echo` 的专用测试 ConfigMap 已在 `prune: true` 生效后重新纳管，并由下一
-  revision 自动删除；
-- `http-echo` 保持 `prune: true`，root 保持 `prune: false`；
-- `gitea-actions`、`gitea` 与 External Secrets 已由 Flux HelmRelease 接管，Gitea 已升级到 `1.27.3`；
-- cert-manager 已固定现有 `v1.21.0` 并完成分阶段 Flux HelmRelease 接管；
-- Envoy Gateway 已固定现有 `v1.5.6` 并完成分阶段 Flux HelmRelease 接管；
-- OpenEBS 已固定现有 `4.4.0` 并完成分阶段 Flux HelmRelease 接管；
-- VictoriaMetrics Operator 已固定现有 chart `0.66.2` 并完成分阶段 Flux HelmRelease
-  接管；Metrics、Logs、Traces 与 Grafana 也已统一完成 Flux 接管；
-- External Secrets Operator 已固定 chart `2.8.0` 并完成分阶段接管；
-- SPIRE 已按 hardened chart 内部 fork `0.30.2-ddupan.1`（基于上游 `0.30.2`，SPIRE
-  `1.15.3`）声明，使用共享
-  PostgreSQL 与独立 signing-key PVC；首次上线和 OpenBao JWT-SVID PoC 尚待合并后验证；
-- Nexus Repository CE POC 已加入 GitOps 声明，计划验证 Ansible Galaxy、Go Modules 与
-  OCI/BuildKit 缓存；尚未部署或完成现场验收，现有 zot 保持不变；
-- NetBox 已于 2026-10-04 下线，地址分配改由 `infrastructure/network/ipam.yml` 承担；
-- root Kustomization 与所有 brownfield 子 Kustomization 继续保持 `prune: false`。
+本文不记录各组件的接管进度或版本：哪些组件已纳入 Flux 见本目录 `kustomization.yaml`
+与 `apps/*.yaml`，运行状态以 `flux get kustomizations,helmreleases -A` 为准，版本以各组件
+HelmRelease / source 清单为准。
+
+root Kustomization（`flux-system/gotk-sync.yaml`）保持 `prune: false`；子 Kustomization
+是否开启 prune 由各自 `apps/<name>.yaml` 的 `spec.prune` 决定，brownfield 组件在逐项
+审计 field ownership 之前保持 `false`。`http-echo` 是最早验证 merge 后自动部署、replicas
+漂移修复与 `prune: true` 删除行为的 canary。

@@ -33,8 +33,8 @@ cookbook `homelab_data`），:9109 改用发行版 node_exporter。本目录的 
 证书在不足 14 天时由原自动续签任务处理，10 天阈值给重试留出余量；critical 不重复触发 warning。
 36 小时适用于现有每日快照/full/续签检查计划。dev 未新增备份，异地备份仍后置。
 
-node_exporter 当前版本为 1.9.1；下载包与官方 `sha256sums.txt` 均由
-`data_monitor_exporter_version` 生成，Ansible 按包名匹配摘要，升级只改版本变量；保留上游 LICENSE。
+node_exporter 版本由 `ansible/site.yml` 的 `data_monitor_exporter_version` 固定；下载包与官方
+`sha256sums.txt` 均由该变量生成，Ansible 按包名匹配摘要，升级只改版本变量；保留上游 LICENSE。
 仅启用 textfile，使用 DynamicUser，绑定各主机内网地址的 9109，与现有 9100 不冲突。
 采集程序以 root 运行，以便读取快照元数据和切换为 pgdev/pgbackup；systemd 限制文件系统写入
 到 textfile 目录，限制执行时间与内存。无需 Bao 登录；数据库和 etcd 不因部署监控重启。
