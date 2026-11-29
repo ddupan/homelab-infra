@@ -402,5 +402,6 @@ current default's id (`bao read ssh-client-signer/config/issuers`):
   one back, as an OCI admin on a machine with the YubiKey:
   `oci os object get -bn bao-snapshot --name <object> --file s.snap.gpg && gpg -d -o s.snap s.snap.gpg`.
   Restoring it also needs the seal key: see "TPM seal" recovery.
-- The listener uses a **self-signed bootstrap cert**; replace it with a cert issued by
-  OpenBao's own PKI engine in the bootstrap play.
+- The listener cert is issued via ACME (Let's Encrypt, DNS-01) — see "Publicly-trusted TLS
+  (ACME DNS-01)" above. The self-signed cert is only the bootstrap placeholder until that
+  play has run; the OpenBao-PKI listener cert option was not adopted.
