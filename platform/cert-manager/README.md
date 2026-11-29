@@ -64,19 +64,19 @@ CRD 同时启用 chart 的 `crds.keep` 与 Flux Helm action 的 `CreateReplace`�
 Cloudflare token 平时由 ESO 从 Bao `kv/k8s/cert-manager-cloudflare` 同步（`external-secret.yaml`），
 下面的 `secret.yaml` 只在 Bao 不可用时使用。
 
-以下命令保留为 break-glass 手工恢复流程；正常变更应提交 Git：
+以下命令保留为 break-glass 手工恢复流程；正常变更应提交 Git。命令以仓库根为 cwd：
 
 ```bash
 helm repo add jetstack https://charts.jetstack.io && helm repo update jetstack
 # <version> 取 helmrelease.yaml 的 spec.chart.spec.version
 helm upgrade --install cert-manager jetstack/cert-manager --version <version> \
-  -n cert-manager --create-namespace -f cert-manager/values.yaml
+  -n cert-manager --create-namespace -f platform/cert-manager/values.yaml
 
-cp cert-manager/secret.example.yaml cert-manager/secret.yaml   # then fill in the token
-kubectl apply -f cert-manager/secret.yaml
-kubectl apply -f cert-manager/clusterissuer-letsencrypt.yaml \
-               -f cert-manager/clusterissuer-bao-acme.yaml
-kubectl apply -f cert-manager/certificate-wildcard-ad.yaml
+cp platform/cert-manager/secret.example.yaml platform/cert-manager/secret.yaml   # then fill in the token
+kubectl apply -f platform/cert-manager/secret.yaml
+kubectl apply -f platform/cert-manager/clusterissuer-letsencrypt.yaml \
+               -f platform/cert-manager/clusterissuer-bao-acme.yaml
+kubectl apply -f platform/cert-manager/certificate-wildcard-ad.yaml
 ```
 
 The Cloudflare token is the same one `cloudflared/terraform` uses. Extract it with:
