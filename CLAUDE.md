@@ -25,6 +25,10 @@ netboot.xyz appliance — i.e. the single point of failure for most of the lab.
 
 - **Comment the WHY, not the what.** Roles here explain why a setting exists and what breaks
   without it. Match that density; it is the main defence against re-learning the same traps.
+- **文档不记录易过时的事实。** 版本更新往往不会同时修正文档：版本号、pin、digest、当前状态、
+  阶段进度、数量这类值必然与 Git 里的清单脱节。改写为指向权威源的指针（如"版本见
+  `platform/<component>/helmrelease.yaml`"），运行状态让读者去 Flux/监控查；文档只写清单
+  表达不了的 WHY 与陷阱。带日期的实测/事故记录可以保留，但要写成历史，不要写成现状。
 - **Idempotency is the acceptance test.** A second run must report `changed=0`. If a task cannot
   be idempotent (a reconcile action), say so in a comment rather than leaving it ambiguous.
 - **Terraform roots stay per-service, never merged into one central root.** Considered and
