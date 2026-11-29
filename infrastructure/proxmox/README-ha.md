@@ -24,30 +24,37 @@ wired but nothing could answer, so snapshots could not filesystem-freeze and no 
 IPs were reported. Installing it would mean adding Debian repos to the only router, and
 would be wiped by the next `add system image`.
 
-## ⚠ The watchdog is still `softdog` — finish this
+## Hardware watchdog (done; verified 2026-11-29)
 
-`softdog` is a **software** watchdog: a kernel timer. **It cannot fire when the kernel
-itself is frozen**. That was the failure that motivated HA here — pve2's Raven Ridge idle
-freeze — which has since been fixed at the source (BIOS "Power Supply Idle Control" →
-*Typical Current Idle*, 2026-07-25), so it is no longer a known live risk. Today's HA covers
-clean crashes, power loss and network partition, but still not a hung kernel of any cause.
+All three nodes now fence through their hardware watchdog: on 2026-11-29 each was
+checked to have `iTCO_wdt` / `sp5100_tco` loaded (per the table below), `softdog`
+blacklisted, and to have been rebooted since the config was written.
 
-Hardware watchdogs are present and verified (2026-07-26):
+Background — why softdog was not enough: `softdog` is a **software** watchdog, a kernel
+timer, so **it cannot fire when the kernel itself is frozen**. That was the failure that
+motivated HA here — pve2's Raven Ridge idle freeze — which was also fixed at the source
+(BIOS "Power Supply Idle Control" → *Typical Current Idle*, 2026-07-25). While the nodes
+were still on softdog, HA covered clean crashes, power loss and network partition, but not
+a hung kernel; the hardware watchdog closes that gap.
+
+Hardware watchdogs per node (verified 2026-07-26):
 
 | node | module | timeout |
 |---|---|---|
 | pve1 (Intel i3-6100U) | `iTCO_wdt` | 30s |
 | pve2 / pve3 (Ryzen 2400GE) | `sp5100_tco` | 60s |
 
-`ansible/ha.yml` already writes the config (`WATCHDOG_MODULE` + a `blacklist softdog`
+`ansible/ha.yml` writes the config (`WATCHDOG_MODULE` + a `blacklist softdog`
 in `/etc/modprobe.d/pve-ha-watchdog.conf`). **Both are needed**: `watchdog-mux` opens
 `/dev/watchdog`, which belongs to whichever watchdog registered *first*, and PVE loads
 softdog at boot — so setting `WATCHDOG_MODULE` alone leaves the hardware module sitting
 unused as `watchdog1`.
 
-It takes effect on **the next reboot of each node**. The play deliberately does not
+It takes effect on **the next reboot of the node**. The play deliberately does not
 reboot: a surprise rolling reboot of all three nodes is not something an idempotent
-baseline run should do.
+baseline run should do. So a rebuilt or newly joined node runs on softdog until it is
+rebooted or hand-swapped as below; check with
+`cat /sys/class/watchdog/watchdog0/identity`.
 
 ### Live swap, without rebooting (do it in this order)
 

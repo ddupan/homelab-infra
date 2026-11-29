@@ -166,8 +166,9 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   disposable. **One exception (2026-07-26): `vm:100` (`vyos-rtr`) is an HA resource**, because
   it gateways both SDN VNets and speaks BGP to the IX. Consequence to remember: **fencing is now armed
   cluster-wide**, so a node losing quorum self-reboots — and corosync has a single ring on the
-  flat 1G LAN. See `infrastructure/proxmox/README-ha.md`; the watchdog is still `softdog` (cannot fence a
-  frozen kernel) until each node is rebooted or hand-swapped.
+  flat 1G LAN. See `infrastructure/proxmox/README-ha.md`. All nodes fence through their hardware watchdog
+  (verified 2026-11-29); a rebuilt node is back on `softdog` — which cannot fence a frozen
+  kernel — until it is rebooted after `ha.yml` or hand-swapped.
 
 ## Working rules
 
