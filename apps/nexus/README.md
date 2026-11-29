@@ -1,17 +1,18 @@
 # Nexus Repository POC
 
-本目录声明一个 Nexus Repository Community Edition POC，用来验证一次性 CI runner 通过
-网络服务复用 Ansible Galaxy、Go Modules 与 OCI/BuildKit 缓存。Nexus 镜像 tag 与官方 multi-arch
+本目录声明 Nexus Repository Community Edition。它源于一个 POC——验证一次性 CI runner 通过
+网络服务复用 Ansible Galaxy、Go Modules 与 OCI/BuildKit 缓存——现已有消费者在用，暂无下线计划；
+下面的边界与约束仍然成立。Nexus 镜像 tag 与官方 multi-arch
 index digest 固定在 `deployment.yaml`；LAN 入口为
 `https://nexus.lab.ddupan.top`（旧名 `nexus.ad.ddupan.top` 仍由同一 HTTPRoute 服务，新配置一律用 lab 名）。
 
-## POC 边界
+## 边界与约束
 
 - 单副本 Deployment，`Recreate` 更新，避免一个 RWO 卷被两个 Pod 同时挂载。
 - `/nexus-data` 使用 `localpv-zfs-ceph` 上的 RWO PVC（容量见 `pvc.yaml`）。
 - 资源 request/limit 与 JVM heap 上限见 `deployment.yaml`；heap 必须留在 memory limit 之内。
-- 使用容器默认的 embedded H2。它只用于 POC；正式接管 OCI 制品前必须迁移到外部
-  PostgreSQL，并验证备份恢复。
+- 使用容器默认的 embedded H2。扩大接管范围（如正式接管 OCI 制品、替代 zot）前，必须先迁移到
+  外部 PostgreSQL，并验证备份恢复。
 - 入口只在 LAN wildcard Gateway 上发布，不创建公网 DNS 或 Cloudflare route。
 - 前面不加任何登录代理；它会破坏 Go、Ansible 与 OCI 非浏览器客户端。
 - 现有 zot 保持不变。Nexus 完成 OCI、BuildKit cache 和恢复验收前不得迁移或删除 zot。
@@ -68,7 +69,7 @@ TF_VAR_nexus_password=<kv/infra/terraform/nexus 的 nexus_password>
   组成 `oci-public` group（按此顺序）；`oci-hosted`
 - LDAP 连接 `ad`、`LdapRealm`、内部 CA 进 Nexus truststore、`platform-admins` → `nx-admin`
 
-provider credential 不写入 HCL 或 tfvars。Nexus 已由 POC 转为正式使用；state 自 2026-10-04 起
+provider credential 不写入 HCL 或 tfvars。state 自 2026-10-04 起
 位于 SeaweedFS S3 `tfstate/nexus/terraform.tfstate`（`backend.tf`），与其他 root 相同，使用
 Bao `kv/k8s/seaweedfs-s3` 中受限的 `terraform` 身份，以 `AWS_ACCESS_KEY_ID` /
 `AWS_SECRET_ACCESS_KEY` 环境变量注入。离线验证命令：
@@ -124,7 +125,7 @@ ansible-galaxy collection install -r collections/requirements.yml \
   -p .ansible/collections
 ```
 
-Go POC 使用：
+Go 使用：
 
 ```bash
 GOPROXY=https://nexus.lab.ddupan.top/repository/go-public/ go mod download
@@ -153,12 +154,12 @@ binary SHA-256 `4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71
 
 ## 数据与恢复
 
-POC 的数据库、配置、blob、初始管理员状态都位于 `nexus-data` PVC。删除 Deployment
-不会删除 PVC；删除 PVC 会永久删除整个 POC。当前没有独立备份，不能将它用于唯一副本的
-正式制品。
+数据库、配置、blob、初始管理员状态都位于 `nexus-data` PVC。删除 Deployment
+不会删除 PVC；删除 PVC 会永久删除整个实例。没有独立备份，所以不能把只存在于这里的唯一副本
+制品交给它。
 
 恢复验证至少包括：停止写入、取得一致备份、在独立 PVC/实例恢复、登录、列出 repository、
-拉取已缓存的 Ansible/Go 制品，并核对 OCI digest/referrers。正式化时再把数据库迁移至
+拉取已缓存的 Ansible/Go 制品，并核对 OCI digest/referrers。扩大接管范围前把数据库迁移至
 外部 PostgreSQL，并分别定义数据库与 blob 的备份、恢复顺序和 RPO。
 
 参考：
