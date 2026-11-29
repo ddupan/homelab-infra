@@ -46,5 +46,6 @@ terraform plan     # review: only the hostnames you changed should move
 terraform apply
 ```
 
-State is local (`terraform.tfstate`, gitignored). Move to a remote backend (r2/s3) if this
-grows.
+State is remote (SeaweedFS S3, see `backend.tf` for why). The root is in CI's `TF_ROOTS`
+(`.github/workflows/terraform.yml`), so normally a merge applies it; the commands above are for
+local plans and break-glass.

@@ -82,7 +82,7 @@ ANSIBLE_CONFIG=ansible.cfg ANSIBLE_COLLECTIONS_PATH=collections ANSIBLE_LOCAL_TE
 ```
 
 执行接入需要本机 kubectl 及现有集群管理凭据；DNS 另需
-既有 Samba Ansible vault 与 SSH 权限。首次入口 namespace 不存在时 check 使用
+`VAULT_TOKEN`（Samba play 启动时从 Bao 读取）与 SSH 权限。首次入口 namespace 不存在时 check 使用
 客户端 dry-run；存在后使用 kubectl diff。后续实际重跑要求 `changed=0`。
 
 ### 故障与迁移

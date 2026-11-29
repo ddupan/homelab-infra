@@ -36,8 +36,9 @@ Cinc（`homelab_loadbalancer` cookbook）负责，`lb_*` 配置段由 Ayatori �
    ansible-playbook converge.yml --check -l 'lb-*,localhost'
    ansible-playbook converge.yml -l 'lb-*,localhost'
    ```
-3. **VyOS 接入**：`LB-PROD`/`LB-DEV` peer-group 与每台主机的静态邻居（另行变更）。
-4. **OSPF→BGP 切换**（网络规划迁移清单第 1 条）：在此之前 IX 没有 10.62 的路由，LAN 访问不到 VIP。
-5. **Ayatori 侧**：凭据 ExternalSecret，以及部署 inventory 中的 `ayatori_loadbalancer.hosts`（每台主机的
+3. **VyOS 接入**：`LB-PROD`/`LB-DEV` peer-group 与每台主机的静态邻居，在
+   `infrastructure/proxmox/ansible/roles/vyos_router/defaults/main.yml` 的 LB 邻居列表中加一行。
+   （IX 经 BGP 学到 10.62 的汇总后 LAN 才能访问 VIP；OSPF→BGP 已于 2026-10-16 完成。）
+4. **Ayatori 侧**：凭据 ExternalSecret，以及部署 inventory 中的 `ayatori_loadbalancer.hosts`（每台主机的
    `name`、`data_plane_url`、`agent_url`），部署 role 据此创建 LoadBalancerHost。Data Plane API 必须以 lab
    名访问：服务端证书经 ACME 签发，没有 IP SAN。

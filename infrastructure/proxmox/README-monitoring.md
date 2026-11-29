@@ -82,7 +82,7 @@ Run order: `vyos.yml` (enables the exporters and creates the textfile dir) → `
 
 | source | where | covers |
 |---|---|---|
-| LINSTOR controller `/metrics` | `192.168.10.4:3370` (pve1, the only controller) | satellite state, per-node volume/resource state, storage-pool capacity, error reports |
+| LINSTOR controller `/metrics` | the controller VIP on `:3370` (target in `platform/observability/metrics/scrapes/linstor.yaml`) | satellite state, per-node volume/resource state, storage-pool capacity, error reports |
 | `drbd-reactor` Prometheus plugin | each node `:9942`, installed by `monitoring.yml` | DRBD connection state, quorum, suspended IO, out-of-sync bytes, failed/unintentionally-diskless disks |
 
 Why both: the controller only reports each node's **local** disk state. If the replication
@@ -96,7 +96,7 @@ copy and the controller shows nothing. Only DRBD's own connection state reveals 
 - Do not add a `node` target label to the controller scrape: LINSTOR's metrics already carry
   `node` (the satellite), and a target label would overwrite it with `pve1` for every series.
 - `Diskless` devices are intentional DRBD clients (14 of them on 2026-10-09), not degraded disks.
-- The controller is HA since 2026-10-09 (#295, `README-linstor-ha.md`): the scrape covers all
-  three nodes on 3370 — only the promoter-elected one listens, so `up=0` on the others is normal
-  — and `LinstorNoActiveController` / `LinstorMultipleControllers` alert on anything but one.
+- The controller is HA since 2026-10-09 (#295, `README-linstor-ha.md`): the scrape follows the
+  VIP rather than every node (see the comment in `scrapes/linstor.yaml`), and
+  `LinstorNoActiveController` / `LinstorMultipleControllers` alert on anything but one active controller.
 

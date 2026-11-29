@@ -162,7 +162,7 @@ WAN 没有 IPv6，因此 IPv6 只在内部使用，地址取本站 dn42 ULA `fdd
   而不是单独的脚本），变化后手动改配置。
 - 主机同时有 ULA 和公网地址，RFC 6724 会让内部目的用 ULA、公网目的用公网地址，不需要额外配置。
 
-## 与规划不符的现状（迁移清单，未执行）
+## 与规划不符的现状（迁移清单）
 
 1. ~~OSPF 退休，改为 BGP~~（2026-10-16 完成）。VyOS 与 IX 以 eBGP 互联（VyOS 侧 local-as
    65002），VyOS 只发三条汇总（`IX-OUT`）、不收（`IX-IN`，默认路由仍是静态）；IX 侧
@@ -173,11 +173,12 @@ WAN 没有 IPv6，因此 IPv6 只在内部使用，地址取本站 dn42 ULA `fdd
 2. ~~VyOS 上的 HAProxy 服务~~（2026-11-03 完成）：sandbox-k3s-api、opensandbox-api 迁到 `sandbox/k8s`，
    sandbox-postgresql 迁到 `sandbox/postgresql`，客户端经 `sandbox-k8s` / `pg-sandbox.lab.ddupan.top`
    的 CNAME 访问；VyOS 不再有 `load-balancing haproxy`。
-3. **pg-prod 解析到 VyOS（192.168.10.2）。** 随上一条一起改为 VIP。
+3. ~~pg-prod 解析到 VyOS（192.168.10.2）~~：`pg-prod.lab` 已指向 Ayatori LB（`infrastructure/dns/terraform/hosts.tf`），
+   VyOS 上的 pg 代理已移除。
 4. ~~IX 的 laptop 邻居未过滤~~（2026-10-16 完成）：IX 对 laptop 用入方向 prefix 过滤，只收 NAIST 两条。
-5. **docker 自动分配会撞 dn42。** docker 默认地址池含 172.17–172.31，laptop 已自动用到
-   172.18/172.19，下一个自动网络就是 172.20.0.0/16，与 dn42 路由重叠。在 laptop 的
-   `daemon.json` 设 `default-address-pools`，指向一个登记过的 host-local block。
+5. ~~docker 自动分配会撞 dn42~~：docker 默认地址池含 172.17–172.31，下一个自动网络就是
+   172.20.0.0/16，与 dn42 路由重叠；已由 `infrastructure/docker/ansible/site.yml` 的
+   `docker_address_pools` 设 `default-address-pools`。
 6. ~~ayatori-dev/prod LXC 在 LAN~~：它们在 laptop 的 Incus 上，只能接 LAN，符合规划，不迁移。
 7. **IX 在 LAN 上发 RA**（`ipv6 nd ra other-config-flag`、DHCPv6 server）。在 IPv6 方向落地前
    不动；落地时改为不再充当默认路由器。laptop 上"有 v6 默认路由却没有全局地址"的现象见

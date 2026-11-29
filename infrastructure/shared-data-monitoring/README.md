@@ -1,6 +1,7 @@
 # 共享数据服务维护监控
 
-为 laptop、etcd-pve1（10.60.0.20）、etcd-pve2（10.60.0.21）补齐备份、磁盘证书、
+为共享数据服务主机（最初为 laptop、etcd-pve1、etcd-pve2；当前目标见
+`platform/observability/metrics/scrapes/shared-data-maintenance.yaml`）补齐备份、磁盘证书、
 续签检查与 dev SQL 的指标。复用现有 VictoriaMetrics/Alertmanager；不部署新监控栈。
 实现由 [PR #166](https://git.ddupan.top/panxiao81/homelab-infra/pulls/166) 发布。
 
@@ -61,7 +62,7 @@ sudo journalctl -u homelab-data-collect.service --since '2 hours ago'
 ```
 
 主机端 `check_success` 应全为 1、`dev_sql_ready=1`，`node_textfile_scrape_error=0`。
-日常检查 `up{job="shared-data-maintenance"}` 三个目标及 `shared-data-maintenance` 规则组。
+日常检查 `up{job="shared-data-maintenance"}` 的全部目标及 `shared-data-maintenance` 规则组。
 告警声明使用 `monitoring.coreos.com/v1` 的 `PrometheusRule`，由现有 converter 生成 VMRule；
 静态主机抓取使用 VMStaticScrape。Kubernetes 资源由现有 observability Kustomization 纳管；
 主机端由此 Ansible 独立维护。

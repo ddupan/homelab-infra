@@ -14,8 +14,8 @@ Only for non-domain LAN devices that resolve via the router. Domain-joined machi
 and the DC itself must use `192.168.10.5` directly as primary DNS — pointing an AD
 member at the router breaks Kerberos/SRV autodiscovery.
 
-No loop: the router forwards `ad.ddupan.top` → DC, and the DC's `smb.conf`
-`dns forwarder = 192.168.10.1` sends non-AD queries back to the router. Different
+No loop: the router forwards `ad.ddupan.top` → DC, and the DC forwards non-AD queries to
+`samba_ad_dns_forwarder` (`group_vars/all/vars.yml`; Blocky, not the router). Different
 zones, so they don't ping-pong.
 
 ## Config

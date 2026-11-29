@@ -100,12 +100,12 @@ ansible-playbook join.yml -l lb-dev-1.lab.ddupan.top \
 | etcd-pve1 | etcd-pve1（含共享数据维护指标，2026-11-04） | 2026-10-09 |
 | etcd-pve2 | etcd-pve2（含共享数据维护指标，2026-11-04） | 2026-10-09 |
 | etcd-pve3 | etcd-pve3（取代 etcd-laptop，#570） | 2026-11-04 |
-| lb-prod-1、lb-prod-2 | loadbalancer-prod | 待部署 |
-| lb-dev-1、lb-dev-2 | loadbalancer-dev | 待部署 |
+| lb-prod-1、lb-prod-2 | loadbalancer-prod | 已加入（日期未记录） |
+| lb-dev-1、lb-dev-2 | loadbalancer-dev | 已加入（日期未记录） |
 | ayatori-dev | ayatori-dev | 2026-11-03 |
 | ayatori-prod | ayatori-prod | 2026-11-03 |
 | dc1 | samba-dc | 2026-11-04 |
-| compute-dev-1、compute-dev-2、compute-dev-3 | compute-dev（暂只有节点基线） | 2026-11-13 |
+| compute-dev-1、compute-dev-2、compute-dev-3 | compute-dev（run list 见 `policies/compute-dev.rb`） | 2026-11-13 |
 
 新节点：加进 `ansible/inventory/hosts.yml` 和 `known_hosts`，并把 `<名字>:9100` 加进
 `platform/observability/metrics/scrapes/cinc-nodes.yaml`。

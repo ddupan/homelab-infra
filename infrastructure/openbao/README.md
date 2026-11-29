@@ -32,7 +32,8 @@ ansible/
 ```
 
 `provision-openbao.yml` **only deploys the daemon**. It does not initialize, unseal, or
-configure any secrets engines/auth methods — that is a separate bootstrap play (later).
+configure any secrets engines/auth methods — that is `terraform/` plus the separate
+`bootstrap-openbao.yml` play (see below).
 
 ```
 terraform/                     # OpenBao's API-level CONFIGURATION (see below)
@@ -62,9 +63,6 @@ Why the exceptions stay in Ansible:
   resource treats drift as *regenerate*, which would silently invalidate every
   issued certificate and every `TrustedUserCAKeys` line on every host. Generated
   once, never reconciled.
-- **The OIDC client secret.** Terraform cannot read it back from the API, so
-  managing it would put the plaintext into `terraform.tfstate` **and** produce a
-  permanent diff. It lives in `group_vars/all/vault.yml` (ansible-vault).
 - **Snapshot token + timer.** A systemd unit on a host, and a token that would
   otherwise land in state.
 
@@ -80,7 +78,7 @@ material needs its mount to exist first):
 1. `ansible-playbook provision-openbao.yml` — daemon, TLS, systemd
 2. `bao operator init` + unseal — manual, PGP-wrapped to the YubiKey
 3. `terraform apply` — mounts, roles, policies, ACME
-4. `ansible-playbook bootstrap-openbao.yml` — root CA, SSH CA key, OIDC secret, snapshots
+4. `ansible-playbook bootstrap-openbao.yml` — root CA, SSH CA key, snapshots
 
 For the **existing** instance, `terraform/imports.tf` adopts what is already
 running; the plan must read *"N to import, 0 to destroy"*. A proposed destroy or
@@ -97,8 +95,7 @@ Sandbox 集群使用独立的 `auth/kubernetes-sandbox`。其 API 地址、公�
 ESO role 与只读 `kv/k8s/opensandbox-api` policy 全部由 Terraform 管理；CA 位于
 `terraform/certs/sandbox-kubernetes-ca.crt`。集群重建并轮换 CA 后，先更新该文件并
 apply，再让 Flux 恢复 ESO reconciliation。该 backend 不保存 reviewer JWT，而是使用
-ESO 的短期登录 JWT 执行 TokenReview。该组资源已于 2026-09-18 apply，随后复验 plan
-为 zero-diff。
+ESO 的短期登录 JWT 执行 TokenReview。
 
 ## DNS
 
@@ -115,9 +112,8 @@ samba-tool dns add 192.168.10.5 ad.ddupan.top bao A 192.168.10.8 -U administrato
 ```
 
 For remote/off-LAN clients, resolution rides your existing setup: the DC (`192.168.10.5`)
-is reachable over the tailnet via the `192.168.10.0/24` subnet route, so point
-`ad.ddupan.top` at it in Tailscale **split-DNS** (as you already do for other internal
-names). LAN clients that use the DC as resolver get it directly.
+is reachable over the tailnet via the `192.168.10.0/24` subnet route, and Tailscale **split-DNS**
+points `ad.ddupan.top` at it (`infrastructure/tailscale/terraform/main.tf`). LAN clients that use the DC as resolver get it directly.
 
 ## Create the host
 
@@ -273,8 +269,10 @@ client secret; after a rebuild, use the root token until that root has applied.
 Idempotent — safe to re-run. Selective runs via tags: `kv,ssh_ca,pki,k8s,policies,snapshots`.
 Debug a step with `-e openbao_no_log=false`.
 
+On by default: **Kubernetes auth** (`openbao_enable_k8s_auth`, see the role defaults for why and its
+prerequisites — ESO authenticates through it, so every cluster Secret depends on it).
+
 Off by default (need extra inputs, enable when ready):
-- **Kubernetes auth** — `openbao_enable_k8s_auth: true` + reviewer JWT/CA (for in-cluster agents like hermes).
 - **PKI listener cert** — `openbao_pki_replace_listener_cert: true` swaps the self-signed
   cert for a PKI-issued one (clients must then trust the PKI root CA; a Shamir node
   re-seals on the restart).
@@ -292,10 +290,9 @@ the Cloudflare `ddupan.top` zone, LE validates, and issues for the **internal** 
 no permanent record, no IP leak. `bao.lab.ddupan.top` is a second SAN on the same cert
 (`openbao_acme_extra_domains`), validated the same way; lab is not publicly delegated either. Renewal reloads bao via **SIGHUP** (no restart/reseal).
 
-By default it **reuses the Cloudflare token already managed for the tunnel**
-(`cloudflared/terraform/terraform.tfvars` — it has `Zone:DNS:Edit` on ddupan.top), so
-there's nothing new to store. To use a dedicated least-privilege token instead, set
-`vault_openbao_cf_dns_token` in `vault.yml`.
+It needs `vault_openbao_cf_dns_token` (a Cloudflare token with `Zone:DNS:Edit` on ddupan.top) in
+`group_vars/all/vault.yml` — the play has no fallback (`roles/openbao_acme/defaults/main.yml`).
+This stays in ansible-vault on purpose: bao cannot read its own TLS bootstrap secret from itself.
 
 ```bash
 ansible-playbook acme-openbao.yml --ask-vault-pass

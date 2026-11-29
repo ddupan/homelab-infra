@@ -9,6 +9,8 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
 - State：namespace `axckv9ylwqxr`，bucket `oci-k8s-free-tier-tfstate`，key `terraform.tfstate`。
 - 恢复源：2026-08-15 12:26:24 UTC 对象，25,261 字节，serial `249`，
   lineage `c945c6c4-ee01-d7b7-23f5-37207ea60609`，Terraform `1.15.8`。
+以下为 2026-08-15 恢复时的 state 内容（此后新增的资源以 `terraform/` 为准）：
+
 - 7 个受管资源保留原地址：`oci_core_instance.vm`、`oci_core_vcn.vcn`、
   `oci_core_subnet.public`、`oci_core_internet_gateway.igw`、`oci_core_route_table.public`、
   `oci_core_security_list.public`、`oci_limits_quota.free_tier_quota`。
