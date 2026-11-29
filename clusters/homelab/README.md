@@ -33,7 +33,8 @@ sudo k3s kubectl -n flux-system get pods
 sudo k3s kubectl -n flux-system get gitrepositories,kustomizations
 ```
 
-四个 controller、GitRepository 和 root Kustomization 都必须为 Ready，随后才能
+`gotk-components.yaml` 头部 `Components` 列出的全部 controller、GitRepository 和 root
+Kustomization 都必须为 Ready，随后才能
 通过单独 PR 引入低风险 canary workload。
 
 ## 状态与 prune 策略

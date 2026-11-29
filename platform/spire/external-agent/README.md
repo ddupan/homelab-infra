@@ -1,8 +1,7 @@
 # 集群外 SPIRE Agent
 
 给不在任何 Kubernetes 集群里的主机发 SPIFFE 身份。目前没有工作负载在用：iam-login 的 native
-构建和发布 2026-11-09 迁回了 Pod，身份由 dynamic-runner 按 job 下发。pve1 LXC 104
-（`iam-spike-build`，Gitea runner 标签 `iam-build`）还在跑 conformance，但不需要身份。
+构建和发布 2026-11-09 迁回了 Pod，身份由 dynamic-runner 按 job 下发。
 
 ## 证明方式：join token
 

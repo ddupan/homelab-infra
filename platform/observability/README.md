@@ -25,7 +25,8 @@ Grafana 由 Flux 管理；修改 values 后通过 Git 合并触发 HelmRelease�
 
 ## 初始部署记录（2026-07-10）
 
-Live and verified in the `monitoring` namespace (operator chart 0.66.2):
+Verified on 2026-07-10 in the `monitoring` namespace (operator chart 0.66.2 at the time;
+the Tailscale ingress and Authelia mentioned below have since been retired):
 metrics (data queryable), logs (pods ingesting), traces (VTSingle CRD, verified via
 Jaeger API), Grafana (3 datasources healthy, VM dashboard loaded, Tailscale ingress
 `grafana.tail7e769.ts.net`, Authelia OIDC client registered). All PVCs on
@@ -68,7 +69,7 @@ RollingUpdate，除非存储改为真正支持并发挂载的 RWX。
 | Collect  | vmagent (metrics), vlagent (logs), OTel Collector (traces) | native to each backend |
 | Visualize| **Grafana**, one instance, 3 datasources | single pane |
 | Manage   | **victoria-metrics-operator** | VMSingle/VMAgent/VMAlert/VMAlertmanager/VMRule **and** VLSingle as CRDs |
-| Expose   | **Tailscale ingress** (private) + **iam-login OIDC** | admin tool: private + SSO |
+| Expose   | **Envoy Gateway** (LAN, `grafana/httproute.yaml`) + **iam-login OIDC** | admin tool: private + SSO |
 
 VictoriaMetrics Operator 的 Prometheus converter 已启用；官方
 `prometheus-operator-crds` chart 由 `operator/` 一并管理。因此应用 chart 可以原生
@@ -104,13 +105,13 @@ VM 资源，不需要每个应用额外维护一份 `VM*Scrape`。
   这种情况不指定端口，用 relabelings 把 `__address__` 改成 `<podIP>:<port>`（见 cloudflared）。
 - 目标标签不要和指标自带的标签同名（如 LINSTOR 指标自带 `node`），否则会被覆盖、原值改名为 `exported_*`。
 
-2026-10 之前留下的 `VMNodeScrape`（kubelet / cadvisor / node-exporter）与若干 `VMStaticScrape`
-（blocky、shared-*）尚未迁移。
+2026-10 之前留下的部分 `VMNodeScrape` / `VMStaticScrape` 尚未迁移；现存清单用
+`grep -rl 'kind: VM.*Scrape' metrics/` 查询。
 
 ## Architecture
 
 ```
- Grafana (grafana.<tailnet>.ts.net, iam-login OIDC)
+ Grafana (root_url in grafana/values.yaml, iam-login OIDC)
    ├── VictoriaMetrics datasource → VMSingle  ← vmagent (k8s SD, node-exporter, kubelet/cAdvisor, KSM)
    ├── VictoriaLogs   datasource → VLSingle   ← vlagent DaemonSet (pod logs)
    └── Jaeger         datasource → VictoriaTraces ← OTel Collector (OTLP 4317/4318) ← apps
@@ -125,12 +126,13 @@ observability/
   operator/                 victoria-metrics-operator (Helm)
   metrics/
     vmsingle|vmagent|vmalert|vmalertmanager.yaml   core CRs
-    rules/                  VMRules migrated from the retired Compose stack (source in Git history)
-    exporters/              node-exporter (+VMNodeScrape), kube-state-metrics (Helm)
-    scrapes/               kubelet + cAdvisor VMNodeScrapes
+    rules/                  alerting / recording rules
+    exporters/              exporters (node-exporter, kube-state-metrics, …)
+    scrapes/                scrape objects
+    probes/                 blackbox probes
   logs/                     VLSingle CR + victoria-logs-collector (Helm)
-  traces/                   victoria-traces-single (Helm) + OTel Collector
-  grafana/                  Grafana (Helm) values, OIDC secret, install script
+  traces/                   VTSingle CR + OTel Collector
+  grafana/                  Grafana (Helm) values, dashboards, OIDC secret
 ```
 
 ## Docker hosts
@@ -142,6 +144,10 @@ metrics from kubelet's cAdvisor. Compose stacks that need metrics get their own 
 `metrics/scrapes/blocky.yaml`).
 
 ## Deploy order
+
+Flux manages the whole stack (`clusters/homelab/apps/observability.yaml`). The order below is
+the original scaffold-era manual sequence, kept only as a break-glass reference; the `helm.sh`
+scripts must use the versions pinned in the HelmReleases.
 
 ```bash
 # 1. Operator (installs CRDs) + namespace
@@ -168,13 +174,10 @@ cd grafana && ./helm.sh && cd ..
 
 - **OIDC client.** `homelab_oidc_client.grafana` in `apps/iam-login/terraform/clients.tf`; its secret
   reaches Grafana via bao and ESO (`grafana-sso`). Nothing to create by hand.
-- **Tailnet FQDN.** This scaffold assumes `grafana.tail7e769.ts.net` (your existing tailnet,
-  per `seaweedfs-admin`). If the operator assigns a different name, update it in
-  `grafana/values.yaml` (`root_url`) **and** the client's `redirect_uris` in `apps/iam-login/terraform/clients.tf`.
+- **Grafana URL.** `grafana/values.yaml` `root_url` and the client's `redirect_uris` in
+  `apps/iam-login/terraform/clients.tf` must change together.
 - **Chart value names.** `logs/collector-values.yaml` and `traces/traces-values.yaml` note a
   `helm show values` check — verify the keys against the installed chart versions.
-- **Pin chart + image versions** after first install (all `helm.sh` scripts note this;
-  `otel-collector.yaml` pins the collector image — bump to current).
 
 ## Follow-ups
 
@@ -188,8 +191,6 @@ cd grafana && ./helm.sh && cd ..
   `overview.json` (the home dashboard, COVERAGE Z2) is hand-written, not imported.
   The Blocky board's enable/disable buttons are left unwired (`$blocky_url`): the API is
   unauthenticated, and Grafana viewers should not be able to switch off DNS filtering.
-- Wire real Alertmanager receivers in `metrics/vmalertmanager.yaml` (email via
-  `../../apps/smtp-relay/`), replacing the ported `blackhole`.
 - 旧 Compose 监控栈已于 2026-09-16 按维护者要求清理：原先已无容器，本次移除
   旧配置及 `victoriametrics_vmdata`、`victoriametrics_vmagentdata`、
   `victoriametrics_grafanadata` 三个无引用 Docker 卷。没有创建备份或迁移旧数据，

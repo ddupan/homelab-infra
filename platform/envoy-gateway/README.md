@@ -1,18 +1,18 @@
 # Envoy Gateway — LAN ingress
 
-The cluster's HTTP entry point for services on `ad.ddupan.top`. Envoy's LoadBalancer
+The cluster's HTTP entry point for LAN services (`*.lab.ddupan.top`; legacy `*.ad.ddupan.top`). Envoy's LoadBalancer
 holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
 
 - Chart: `oci://docker.io/envoyproxy/gateway-helm` (version pinned in `helmrelease.yaml`), ns `envoy-gateway-system`
-- `gateway.yaml` — `GatewayClass eg` + `Gateway eg` (`:80` plaintext, `:443` wildcard TLS)
+- `gateway.yaml` — `GatewayClass eg` + `Gateway eg` (`:80` plaintext plus the TLS listeners; see that file)
 - Gateway API CRDs ship with that chart, so their version follows it
 - Replaced Contour on 2026-07-25 (see [Why not Contour](#why-not-contour))
 
 ## Adding a service
 
-1. an `HTTPRoute` with `parentRefs` → `eg` / `envoy-gateway-system`, `sectionName: https`
-2. DNS: attach the route to the `https-lab` listener as well and external-dns publishes
-   `<name>.lab.ddupan.top` by itself. Do not add new `ad.ddupan.top` names.
+1. an `HTTPRoute` with `parentRefs` → `eg` / `envoy-gateway-system`, `sectionName: https-lab`
+2. DNS: external-dns publishes `<name>.lab.ddupan.top` for routes on that listener by itself.
+   Do not add new `ad.ddupan.top` names (the `https` listener only serves the legacy ones).
 3. **a health probe**: add the service's health endpoint (one that answers `200` without a
    redirect — not `/` if that bounces to a login page) to `lan-https` in
    `../observability/metrics/probes/probes.yaml`. Without it, nothing notices when the route
@@ -28,8 +28,8 @@ holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
    `hostnames[0]` and `rules[0].matches[0]`, which is the old `ad` name on most routes
    and crashes on routes with no `matches`. See `../../apps/homepage/README.md`.
 
-No certificate work: the `:443` listener already serves the `*.ad.ddupan.top` wildcard
-from `../cert-manager`.
+No certificate work: the `https-lab` listener already serves the `*.lab.ddupan.top` wildcard
+from `../cert-manager` (listeners and their certs: `gateway.yaml`).
 
 No authentication either: the Gateway has no forward-auth. An app that needs login or
 AD-group access control does it itself, as an OIDC client of iam-login

@@ -2,8 +2,8 @@
 
 CI 负载一高，laptop 上的服务就跟着挂。这里在 sandbox 集群部署一个只运行
 `kubernetes-worker` 的 dynamic-runner 实例，把 Pod job 分流到 sandbox。它是 pod 池
-的成员 `pod-sandbox`：以自己的 Gitea runner registration（`TASK_SOURCE=gitea`）声明与
-池内其他成员相同的 label，只在本地容量池有空位时 `FetchTask`。哪个成员有空位，
+的成员 `pod-sandbox`：以自己的 Gitea runner registration（`TASK_SOURCE=gitea`）声明 pod 池的
+label（见 `deployment.yaml` 的 `POD_RUNNER_LABELS`），只在本地容量池有空位时 `FetchTask`。哪个成员有空位，
 Gitea 就把 job 交给谁，不需要额外的调度配置（见 gitea-dynamic-runner
 `docs/runner-registration-migration.md`）。
 
@@ -16,7 +16,7 @@ Gitea 就把 job 交给谁，不需要额外的调度配置（见 gitea-dynamic-
 - **capability key 独立生成**：它只把 executor 绑定到创建它的 worker，由 ESO
   Password generator 在本集群生成，不与 homelab 共享。
 - **自己的 runner 凭据**：`kv/k8s/dynamic-runner-pod-sandbox`（`uuid`、`token`），由
-  gitea-dynamic-runner `scripts/register-runner pod-sandbox self-hosted,pod,container,kubernetes`
+  gitea-dynamic-runner `scripts/register-runner pod-sandbox <POD_RUNNER_LABELS 的值>`
   一次注册生成。sandbox ESO policy 只读这一个路径，不读 NATS 或 homelab scheduler
   的 secret；sandbox 被攻破时可在 Gitea 单独停用 `pod-sandbox`。
 - **executor 身份**：parent 由 `SPIRE_CLUSTER=sandbox` 与 Pod 所在节点 UID 推导，

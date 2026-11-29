@@ -26,7 +26,7 @@ GitHub App（org `ddupan`，只有 Organization → Self-hosted runners 读写�
 scale set 和签发 JIT runner 配置，不能读写仓库。
 
 job 的身份不来自这里：homelab 服务要的 SPIFFE 身份由 spire-identity-exchange 用 runner Pod 的
-PSAT + GitHub OIDC token 换取（后续接入）。
+PSAT + GitHub OIDC token 换取，见 `platform/sandbox-identity-exchange/README.md`。
 
 ## 固定版本
 

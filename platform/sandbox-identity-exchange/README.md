@@ -12,8 +12,8 @@ Agent ── 匹配 platform/spire/github-ci.yaml 的 entry ──▶ JWT-SVID(a
 
 - 组合 stack `arc`：PSAT 证明请求来自 sandbox 的 ARC runner Pod（TokenReview），GitHub token
   证明是哪个仓库、workflow、ref、event。只有 PSAT 换不到。
-- stack `hosted`：只凭 GitHub token，给经 tailnet 进来的 GitHub 托管 runner（目前只有 homelab-infra
-  的 terraform.yml，2026-11-27 起试运行）。每条 entry 都带 `stack:name:<stack>` selector，所以 `arc`
+- stack `hosted`：只凭 GitHub token，给经 tailnet 进来的 GitHub 托管 runner（使用方即
+  `platform/spire/github-ci.yaml` 中带 `stack:name:hosted` selector 的 entry）。每条 entry 都带 `stack:name:<stack>` selector，所以 `arc`
   的身份在这里签不出来，只有专为 `hosted` 登记的 entry 匹配。
 - SPIFFE ID 只由 SPIRE entry 决定（`ci/github/<owner>/<repo>/<workflow>`），exchange 配置里没有。
 - 可签发的 audience 由各 stack 的 `mintAudiences` 限定；`hosted` 不含 `zot`。

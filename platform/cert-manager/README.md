@@ -11,21 +11,21 @@ so NetBox could be served at `https://netbox.ad.ddupan.top` without a hand-issue
 | `letsencrypt` | Let's Encrypt (public) | DNS-01 via Cloudflare | browsers must trust it with no CA install |
 | `bao-acme` | OpenBao internal PKI (`../../infrastructure/openbao`) | HTTP-01 via the shared gateway | no WAN dependency, or the name must stay out of CT logs |
 
-Both were verified `Ready=True` (ACME account registered) on creation.
+## The wildcards, and why
 
-## The wildcard, and why
-
-`certificate-wildcard-ad.yaml` issues **one** `*.ad.ddupan.top` cert into
-`envoy-gateway-system/wildcard-ad-ddupan-top-tls`, which the shared Gateway's `https`
-listener serves for every LAN service (`../envoy-gateway/gateway.yaml`).
+`certificate-wildcard-lab.yaml` and `certificate-wildcard-ad.yaml` each issue **one** wildcard
+cert into `envoy-gateway-system`, served by the shared Gateway's `https-lab` (`*.lab.ddupan.top`,
+for new names) and `https` (legacy `*.ad.ddupan.top`) listeners. The few exact public names
+have their own `certificate-*.yaml`; which listener uses which Secret is in
+`../envoy-gateway/gateway.yaml`.
 
 Consequences worth understanding:
 
-- **Adding a service costs no certificate work.** An `HTTPRoute` plus an A record in
-  `samba_ad_extra_a_records` (`../../infrastructure/samba-ad`) is the whole job. No Gateway edit.
+- **Adding a service costs no certificate work.** An `HTTPRoute` on the `https-lab` listener is
+  the whole job; external-dns publishes its `lab.ddupan.top` name. No Gateway edit.
 - **Internal hostnames stay out of Certificate Transparency logs.** Every Let's Encrypt
   issuance is published publicly; per-host certs would make the internal estate
-  enumerable by anyone. One wildcard entry leaks one name.
+  enumerable by anyone. One wildcard entry leaks one name per zone.
 - The Secret **must** live in `envoy-gateway-system` (the Gateway's namespace): a listener may only reference a
   Secret in the Gateway's own namespace unless a `ReferenceGrant` exists.
 - `*.ad.ddupan.top` matches one label only, so the apex `ad.ddupan.top` is listed as an

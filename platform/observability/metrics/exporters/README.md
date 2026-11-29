@@ -11,7 +11,7 @@ VS Code 按路径归组；不把完整命令行或 PID 放进指标标签。
 `ptrace (read) peer=**`；文件权限限于指标需要的 proc 文件，不允许 ptrace trace，
 不开放 `/proc/<pid>/mem`、`environ`，不关闭 AppArmor，也未修改虚拟机或容器默认 profile。
 
-当前只部署到 laptop。其他节点必须先安装同名 profile，再扩展 nodeSelector：
+部署范围由 `process-exporter.yaml` 的 nodeSelector 决定。扩展到其他节点前必须先安装同名 profile：
 
 ```bash
 sudo install -m 0644 apparmor/homelab-process-exporter /etc/apparmor.d/homelab-process-exporter
@@ -37,8 +37,7 @@ Grafana 新增 `Homelab 内存与 Swap`（UID `homelab-memory`），由 sidecar 
 仅使用 `job="node-exporter"` 查询主机指标。（曾有 `docker-hosts` job 重复抓取同一 9100
 端口，2026-11-03 随未部署的 docker-hosts 栈一并删除。）
 
-所有新增 manifest 已纳入对应 Kustomization，并已单独应用到 live；尚未提交到远端，
-Flux source 尚未包含这些新增资源。修改 exporter ConfigMap 后需滚动重启 DaemonSet，
+修改 exporter ConfigMap 后需滚动重启 DaemonSet，
 程序不会自动重载进程匹配配置。
 
 ## node-exporter 的 AppArmor profile（systemd collector）

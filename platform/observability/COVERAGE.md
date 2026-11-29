@@ -56,7 +56,8 @@ PR 号**；新发现的盲区直接追加。
 - [ ] **H3** 10.60.0.20/21（共享 PG/etcd 节点）主机层面 node-exporter（现在只有 PG/etcd 指标）
 - [ ] **H4** ayatori-dev/prod（Incus .11/.12）node-exporter —— 只装 exporter，**不碰 Ayatori 本身**
 - [ ] **H5** Incus 自身指标（`/1.0/metrics`）
-- [ ] **H6** sandbox 集群节点 node-exporter（现在只有 kata / spire-agent）
+- [ ] **H6** sandbox 集群节点主机指标——**不用 node-exporter**：LXC 内运行会重复采集宿主机（见
+  `platform/sandbox-monitoring/README.md`），应从 PVE 宿主侧覆盖
 - [ ] **H7** winadmin：windows_exporter
 - [ ] **H8** OCI 两台云主机（oci-arm / oci-amd）
 - [ ] **H9** retrolab（10.60.0.10，当前不在线）——在线时再决定

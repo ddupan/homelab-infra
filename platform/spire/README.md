@@ -27,7 +27,7 @@ API 或 Broker API。Trust domain 是 `ddupan.top`，Kubernetes cluster name 是
 controller-manager 与 bundle publisher 使用由 sandbox Ansible bootstrap 的独立、受限
 kubeconfig。Sandbox 不运行第二套 Server 或 OIDC Provider。
 
-集群外主机（当前只有 iam-login 构建 runner）以 `join_token` 证明，见
+集群外主机以 `join_token` 证明，见
 [external-agent/README.md](external-agent/README.md)。
 
 OCI 实例使用自写插件 `oci_instance` 证明，插件仓库为
@@ -113,8 +113,8 @@ Workload API 获取 JWT-SVID。二进制来自 SPIRE 官方 `linux-amd64-musl` r
 - zot 接受 `aud=zot`，允许本机开发身份对所有 repository 执行
   `read/create/update/delete`；其他 SPIFFE 身份仍保持全仓库只读。
 
-当前没有其他服务直接消费 SPIFFE 身份；Gitea runner 与 dynamic runner 是独立身份
-使用方，NATS、SeaweedFS 等服务尚未通过 SPIFFE 做认证或授权。
+其他消费 SPIFFE 身份的 OpenBao role 见 `infrastructure/openbao/terraform/auth-spire.tf`，
+注册项见本目录的 `ClusterStaticEntry` / `ClusterSPIFFEID` 清单（如 `github-ci.yaml`）。
 
 JWT issuer：
 

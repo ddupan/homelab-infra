@@ -20,8 +20,9 @@ SPIRE Server（trust domain: ddupan.top）
   └─ JWT public keys    → OIDC Discovery Provider
                             │
                             ▼
-                 https://spire-oidc.lab.ddupan.top
-                            │ discovery + JWKS
+                 https://spire-oidc.lab.ddupan.top/keys
+                            │ JWKS only（issuer 为 spire-oidc.ddupan.top，
+                            │ 见 infrastructure/openbao/terraform/auth-spire.tf）
                             ▼
                  OpenBao auth/jwt-spire/login
                             │ exact sub + aud + role
@@ -394,7 +395,7 @@ sudo k3s kubectl -n spire-system logs daemonset/spire-spiffe-csi-driver \
 ### Server 无法连接 PostgreSQL
 
 ```bash
-# pg-prod 主库与入口（Patroni；pg-prod.lab.ddupan.top:5432 → VyOS → 当前 primary）
+# pg-prod 主库与入口（Patroni；入口见 clusters/ayatori-prod/pg-prod.yaml，只送当前 primary）
 infrastructure/shared-postgresql/switchover.py
 sudo k3s kubectl -n spire-server get externalsecret spire-server-pgprod
 sudo k3s kubectl -n spire-server get secret spire-server-pgprod \
@@ -427,7 +428,7 @@ SPIRE 会自动轮换 X.509 CA 与 JWT signing key；OIDC Provider 从 Workload 
 不要以空数据库或空 PVC“修复”启动失败。若确实需要重建 trust domain，应把它作为
 全体下游重新建立信任的灾难恢复事件处理。
 
-## 10. 当前 PoC 结论与后续工作
+## 10. PoC 记录（2026-09-14）
 
 2026-09-14 已完成并清理一次临时 PoC：
 
@@ -439,10 +440,5 @@ SPIRE 会自动轮换 X.509 CA 与 JWT signing key；OIDC Provider 从 Workload 
   均已删除；
 - Terraform 完整 plan 最终为 `No changes`。
 
-下一步不是重复 PoC，而是为真实 CI/AI Agent 定义：
-
-- 独立 ServiceAccount 和稳定 SPIFFE ID；
-- 按能力拆分的 OpenBao policy（例如 SSH CA、S3 state、数据库动态凭据）；
-- 通用 credential-exec 包装器；
-- token 获取失败、过期与 cleanup 的客户端重试语义；
-- Kubernetes 外 host/VM/microVM 的 SPIRE Agent attestation 方案。
+PoC 之后的真实 CI/AI Agent 身份（独立 SPIFFE ID、按能力拆分的 OpenBao policy）已落地，
+见 `github-ci.yaml` 等注册项与 `infrastructure/openbao/terraform/auth-spire.tf` 的 role。

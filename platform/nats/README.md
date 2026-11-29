@@ -4,7 +4,7 @@
 但 Account、subject 与部署位置均不与 CI controller 绑定，其他服务可按独立 Account
 复用。
 
-**当前状态：已缩容到 0（2026-10-05）。** 唯一的使用方 gitea-dynamic-runner 已改为每个
+**2026-10-05 缩容到 0**（是否仍停用以 `values.yaml` 的 `statefulSet.merge.spec.replicas` 为准）。唯一的使用方 gitea-dynamic-runner 已改为每个
 worker 用自己的 Gitea runner registration 直接领取 task，不再使用 JetStream 队列，CI
 Account 没有任何客户端。`values.yaml` 用 `statefulSet.merge.spec.replicas: 0` 停掉服务，
 配置、PVC 与 Service 保留以便回滚；NATS 告警规则与单测已删除，PodMonitor 抓取已停用。重新启用时把 replicas
@@ -14,8 +14,9 @@ Account 没有任何客户端。`values.yaml` 用 `statefulSet.merge.spec.replic
 ## 当前拓扑
 
 - 单节点 NATS；当前 homelab 没有资源运行有意义的三副本 JetStream quorum。
-- JetStream file store 使用 `localpv-zfs-ceph`，PVC 2 GiB。
-- 服务通过 k3s ServiceLB 在 `nats.ad.ddupan.top:4222` 暴露给内网；集群内客户端
+- JetStream file store 使用 `localpv-zfs-ceph`（PVC 容量见 `values.yaml`）。
+- 服务通过 k3s ServiceLB 暴露给内网，新客户端用 `tls://nats.lab.ddupan.top:4222`（证书同时
+  带 lab 与 ad 名，见 `certificate.yaml`）；集群内客户端
   使用 `nats.nats.svc.cluster.local:4222`。访问控制由 TLS、Account 与用户权限负责，
   不额外维护易漂移的源 IP 白名单。
 - TLS 证书由 `bao-acme` 签发。PVE 节点已信任内部 CA。

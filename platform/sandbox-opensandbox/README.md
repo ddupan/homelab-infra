@@ -14,8 +14,8 @@ Renovate 把 commit pin 升过了这次重构，HelmRelease 连续 11 天无法�
 
 server 只提供集群内 `opensandbox-server.opensandbox-system.svc:80` ClusterIP，不部署
 Gateway、Ingress 或 LoadBalancer。sandbox workload 位于 `opensandbox` namespace，
-默认使用 `kata-clh-runtime-rs`；CI Pool、runner 镜像、动态 SPIFFE registration 均由
-runner 项目后续声明，本目录不预制。
+默认使用 `kata-clh-runtime-rs`；CI Pool、runner 镜像、动态 SPIFFE registration 由
+`platform/sandbox-ci-runners/` 等 runner 项目声明，本目录不预制。
 
 ## API 认证
 
@@ -47,5 +47,5 @@ kubectl -n opensandbox-system get deploy,pod,svc
 kubectl get runtimeclass kata-clh-runtime-rs
 ```
 
-控制面上线不创建 CI Pool，也不产生 sandbox workload。首个 runner 集成应另行提交 Pool
-与完整的 Lifecycle API smoke test。
+控制面本身不创建 CI Pool，也不产生 sandbox workload；Pool 与 Lifecycle API smoke test
+随 runner 项目（`platform/sandbox-ci-runners/`）提交。

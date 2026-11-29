@@ -10,14 +10,14 @@ Flux 匿名读取公开仓库，地址见 `infrastructure/sandbox-cluster/ansibl
 长期 Git 凭据。root Kustomization 从 `./clusters/sandbox` 开始 reconciliation，
 初始保持 `prune: false`。
 
-Root bootstrap 之后，workload 按依赖顺序分别引入（各组件是否已接入以本目录的
-Kustomization 为准）：
+Root bootstrap 之后，workload 按依赖顺序分别引入（实际接入的组件与依赖关系以
+`apps/*.yaml` 及其 `dependsOn` 为准）：
 
 1. 监控 CRD、kube-state-metrics 以及 kubelet/cAdvisor 抓取配置；
 2. SPIRE Agent、SPIFFE CSI Driver 与 workload registration；
-3. Kata Containers、`block-plain` RuntimeClass；
+3. Kata Containers 与 `kata-clh-runtime-rs` RuntimeClass（`emptyDir` 使用 `block-plain`）；
 4. 独立 External Secrets Operator 与 sandbox 专用 OpenBao auth backend；
-5. OpenSandbox controller/server；CI Pool 与 runner 调度器随后独立接入。
+5. OpenSandbox controller/server；CI Pool、runner 调度器等其余 workload 各自独立接入。
 
 每一阶段单独合并并等待对应 Flux Kustomization Ready，不在 bootstrap 时一次性部署。
 第一阶段监控拆为 `monitoring-operator` 与依赖它的 `monitoring`，防止 VM CR 在
