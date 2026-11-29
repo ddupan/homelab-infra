@@ -66,7 +66,9 @@ is **not published** — only Blocky reaches it — so the router forwards the z
 
 Before this, anything resolving through the router got an empty answer for `*.lab`. The laptop
 only worked by accident (Tailscale's DNS answered on `tailscale0`), and `br0`'s DNS still pointed
-at the router because the 2026-10-05 netplan change has not been applied.
+at the router because the 2026-10-05 netplan change had not been applied yet. Verified applied
+2026-11-29: `br0` now uses Blocky first with the router as fallback (source of truth:
+`/etc/netplan/50-cloud-init.yaml` on the laptop).
 
 ```
 configure
