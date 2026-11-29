@@ -7,8 +7,8 @@
 # re-pins the sha256 below it from that release's own checksums file (github-release-attachments
 # datasource). The value must be the exact git tag; the bare version is derived from it.
 # renovate-attachment: depName=openbao/openbao
-openbao_release: "v2.7.2"
-openbao_download_checksum: "sha256:582b1f3c2fdc5afd443b2d57a225ef654de75adea609fdb66731fd582a9cbc96"
+openbao_release: "v2.7.3"
+openbao_download_checksum: "sha256:131df9a21cf3dd2dff47107110b369c9974cbdaa482bcbc723b81b3403c68ecd"
 openbao_version: "{{ openbao_release | regex_replace('^v', '') }}"
 
 # pkcs11 KMS plugin (README "TPM seal"). The binary sha256 is what bao re-verifies before exec.
