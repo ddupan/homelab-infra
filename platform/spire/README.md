@@ -10,8 +10,9 @@ iam-login（sso.ddupan.top）提供；SPIRE 不替代人类 OIDC，也不承担�
 
 Flux 安装 SPIFFE hardened charts：
 
-- `spire-crds` `0.6.1`；
-- 内部 fork 的 `spire` `0.30.2-ddupan.1`（SPIRE `1.15.3`），OCI chart
+- `spire-crds`（版本见 `helmrelease-crds.yaml`）；
+- 内部 fork 的 `spire`（tag 见 `ocirepository-fork.yaml`，形如 `<上游版本>-ddupan.N`；
+  SPIRE 版本即该 chart 的 appVersion），OCI chart
   `oci://git.ddupan.top/panxiao81/spire`，由 fork 的 `publish-chart` 工作流在推 tag
   `spire-<version>` 时打包发布；
 - SPIRE Server、Agent、Controller Manager、SPIFFE CSI Driver；
@@ -26,7 +27,7 @@ API 或 Broker API。Trust domain 是 `ddupan.top`，Kubernetes cluster name 是
 controller-manager 与 bundle publisher 使用由 sandbox Ansible bootstrap 的独立、受限
 kubeconfig。Sandbox 不运行第二套 Server 或 OIDC Provider。
 
-集群外主机（当前只有 iam-login 构建 runner）以 `join_token` 证明，见
+集群外主机以 `join_token` 证明，见
 [external-agent/README.md](external-agent/README.md)。
 
 OCI 实例使用自写插件 `oci_instance` 证明，插件仓库为
@@ -43,7 +44,7 @@ OCI 实例使用自写插件 `oci_instance` 证明，插件仓库为
   把返回的裸 base64 DER 包成 PEM，替换 `oci-instance-roots.pem` 后合并即可。目录挂载会跟随
   ConfigMap 更新，插件每次证明都会重新读取文件，不需要重启。
 
-内部 fork 仅在上游 `spire-0.30.2` 基础上暴露
+内部 fork 仅在同版本上游 chart 基础上暴露
 `use_pod_uid_for_agent_id`。现有 `sandbox` profile 保持 node UID 模式，供 DaemonSet
 Agent 使用；独立的 `sandbox-kata` profile 复用同一 kubeconfig，但启用 Pod UID 模式，
 供每个 Kata guest 内的临时 Agent 使用。不得把现有 `sandbox` profile 切换为 Pod UID，
@@ -94,11 +95,10 @@ Agent 已启用 Unix workload attestor，并为本机用户 `panxiao81`（UID `1
 export SPIFFE_ENDPOINT_SOCKET=unix:///run/spire/agent-sockets/spire-agent.sock
 ```
 
-宿主机已安装与 Agent Pod 同版本的 `/usr/local/bin/spire-agent` 1.15.3，供本地进程从
+宿主机已安装与 Agent Pod 同版本的 `/usr/local/bin/spire-agent`，供本地进程从
 Workload API 获取 JWT-SVID。二进制来自 SPIRE 官方 `linux-amd64-musl` release，安装时
-核对 tarball SHA-256
-`ca1a4d1155317bdd2afc7f36663828a10410c7c840e54725b90b4064b0a301c7`。升级 chart 时应
-同步升级这个 CLI 并重新核对官方 checksum，不能长期混用版本。
+按该 release 附带的 `SHA256SUMS` 核对 tarball。升级 chart 时应同步升级这个 CLI 并
+重新核对官方 checksum，不能长期混用版本；实际安装版本以 `spire-agent --version` 为准。
 
 该身份仅按 Unix UID 匹配，不是 SPIRE admin，也不会匹配 `sudo` 后以 root 运行的
 进程。`ClusterStaticEntry.spec.parentID` 绑定当前 `laptop` Kubernetes node UID；若
@@ -113,8 +113,8 @@ Workload API 获取 JWT-SVID。二进制来自 SPIRE 官方 `linux-amd64-musl` r
 - zot 接受 `aud=zot`，允许本机开发身份对所有 repository 执行
   `read/create/update/delete`；其他 SPIFFE 身份仍保持全仓库只读。
 
-当前没有其他服务直接消费 SPIFFE 身份；Gitea runner 与 dynamic runner 是独立身份
-使用方，NATS、SeaweedFS 等服务尚未通过 SPIFFE 做认证或授权。
+其他消费 SPIFFE 身份的 OpenBao role 见 `infrastructure/openbao/terraform/auth-spire.tf`，
+注册项见本目录的 `ClusterStaticEntry` / `ClusterSPIFFEID` 清单（如 `github-ci.yaml`）。
 
 JWT issuer：
 

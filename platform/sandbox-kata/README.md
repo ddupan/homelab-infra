@@ -1,9 +1,9 @@
 # Sandbox Kata Containers
 
-本目录通过 Flux 安装 Kata Containers 4.1.0，只启用 Cloud Hypervisor 的 Rust
+本目录通过 Flux 安装 Kata Containers（版本见 `repository.yaml`），只启用 Cloud Hypervisor 的 Rust
 runtime，并创建明确命名的 `kata-clh-runtime-rs` RuntimeClass。OpenSandbox 的 VM
 Pool 必须显式选择该 RuntimeClass；不创建含义不明确的 `kata` 默认别名。
-OCI chart 同时固定到已验证的 4.1.0 artifact digest，升级时必须重新执行本页验收。
+OCI chart 在 `repository.yaml` 中同时固定 tag 与已验证的 artifact digest，升级时必须重新执行本页验收。
 
 安装使用官方 `kata-deploy` chart 的 `job` 模式。每次 install/upgrade 由 dispatcher
 逐个节点创建短生命周期、可修改 host 的安装 Job，写入 Kata artifacts 和 K3s containerd
@@ -51,15 +51,16 @@ guest 内启动临时 SPIRE Agent，并满足以下约束：
 `spiffe://ddupan.top/ci/poc/task/build` X.509-SVID，Pod 正常退出。PoC 资源随后全部清理，
 中央 SPIRE 恢复声明式配置。
 
-SPIRE 1.15.3 已支持 `use_pod_uid_for_agent_id`，但当前使用的 hardened chart 0.30.2
-尚未把它暴露到 values/template。正式部署应先给 chart 补齐该字段并向上游提交，随后
-采用包含修复的 release；不得把手工修改 Server ConfigMap 作为运行方案。
+SPIRE Server 本身支持 `use_pod_uid_for_agent_id`，但上游 hardened chart 未把它暴露到
+values/template，因此中央 SPIRE 使用补齐该字段的内部 fork chart，并以独立的
+`sandbox-kata` profile 启用（见 `platform/spire/README.md` 与 `platform/spire/values.yaml`）；
+不得把手工修改 Server ConfigMap 作为运行方案。
 
 ## 上线验收
 
 Flux reconciliation 完成后至少确认：
 
-1. 两个节点重新回到 Ready，`RuntimeClass/kata-clh-runtime-rs` 存在；
+1. 所有节点重新回到 Ready，`RuntimeClass/kata-clh-runtime-rs` 存在；
 2. Kata Pod 内核与 LXC host 内核不同，且 `/dev/kvm` 可用；
 3. Cloud Hypervisor API 的 `vm.info.config.memory.shared` 为 `true`；
 4. Kata Pod 内层 Agent 的 ID 包含该 Pod UID；只有调度器创建的业务 entry 所匹配的
@@ -69,7 +70,7 @@ Flux reconciliation 完成后至少确认：
    `mknod /dev/kmsg c 1 11`；
 6. 删除测试 Pod 后，Cloud Hypervisor 进程、backing file 和临时数据全部回收，且
    LXC 没有新增 OOM 事件；
-7. 中央 VictoriaMetrics 中两个 `kata-monitor` target 均为 `up=1`。
+7. 中央 VictoriaMetrics 中每个节点的 `kata-monitor` target 均为 `up=1`。
 
 不要依赖手工修改 `/opt/kata` 或 K3s containerd 配置；任何修复都必须回写 chart
 values 并由 Flux reconciliation。

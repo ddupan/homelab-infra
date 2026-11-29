@@ -1,6 +1,6 @@
 # Poweradmin — UI for PowerDNS
 
-`https://dns.ad.ddupan.top` (moves to `dns.lab.ddupan.top` with the other services).
+`https://dns.lab.ddupan.top` (the old `dns.ad.ddupan.top` is still served; names in `httproute.yaml`).
 Web UI for the PowerDNS that serves `lab.ddupan.top` (`../blocky/`, README there).
 
 ## How it fits
@@ -31,7 +31,8 @@ and external-dns deletes only records it holds a TXT marker for.
   `internal-ca` ConfigMap distributed by `platform/trust-manager`). The search filter admits **direct** members of `platform-admins`
   only. That group and the `svc-poweradmin` bind account are in
   `infrastructure/samba-ad/ansible/group_vars/all/vars.yml`.
-- **4.4 cannot auto-provision LDAP users (4.5 can).** Each person needs a local
+- **LDAP users are not auto-provisioned** — this deployment does not enable it
+  (env in `deployment.yaml`, which also pins the image). Each person needs a local
   stub first: log in as `admin`, then Users → Add, give the AD username, tick
   "LDAP authentication", and pick a permission template. From then on they log in
   with their AD password.
@@ -46,13 +47,14 @@ and external-dns deletes only records it holds a TXT marker for.
 `external-secret.yaml`). Two values are copies, so rotate them together:
 
 - `PA_PDNS_API_KEY` = `kv/k8s/powerdns` `api_key`, which pdns also reads.
-- `PA_LDAP_BIND_PASSWORD` = `vault_poweradmin_bind_password` in the samba-ad
-  ansible vault. Re-run `provision-dc.yml --tags accounts` after changing it.
+- `PA_LDAP_BIND_PASSWORD` = Bao `kv/infra/poweradmin-ldap` (the `svc-poweradmin` entry's
+  `bao_path` in samba-ad `group_vars/all/vars.yml`). Re-run `provision-dc.yml --tags accounts`
+  after changing it.
 
 ## Deploy order
 
 1. pdns running (`../blocky/`).
-2. Secrets in bao and the samba-ad vault (above).
+2. Secrets in bao (above).
 3. `ansible-playbook provision-dc.yml --tags accounts,dns` in
    `infrastructure/samba-ad/ansible`. This creates `svc-poweradmin`, `platform-admins`
    and the `dns.ad.ddupan.top` A record.

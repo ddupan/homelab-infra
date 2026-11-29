@@ -1,8 +1,7 @@
 # CI/CD — what we are building
 
-Status: **partly built.** Stage 1、Kubernetes runner 与 Flux 已上线；credentialed
-stages 尚未实现。
-Started 2026-07-28.
+> 历史设计记录（始于 2026-07-28），正文中的现状描述未随实施更新；现行 CI 以
+> `.github/workflows/` 与 `platform/dynamic-runner/` 为准。
 
 ## Goal
 
@@ -21,15 +20,11 @@ to make drift between this repo and reality visible when it happens.
 
 ## Current state
 
-| | |
-|---|---|
-| git | `homelab-infra` is hosted on the local Gitea; an independent off-site mirror is still missing |
-| stage 1 | Gitea runner 上的 `yamllint`、`ansible-lint`、Terraform fmt/validate 已上线；三个 workflow 按路径触发，feature push 不再与 PR 事件重复运行 |
-| gitea | 1.27.3，Actions 已启用；一个 instance-scoped Kubernetes runner 以 capacity 4 运行 |
-| ansible | 33 roles across `infrastructure/proxmox/`, `infrastructure/samba-ad/`, `infrastructure/openbao/` |
-| terraform | 4 roots, **local state**, each with **different interactive auth** (`bao login -method=oidc`, `az login`) |
-| k8s | Flux 已接管 Gitea、Gitea Actions 与 http-echo canary；其余 brownfield release 逐项迁移 |
-| secrets | 4 config files are gitignored because they embed live secrets, so their contents are **not** version controlled |
+Not recorded here — a snapshot table in this section went stale within weeks (Gitea moved to
+OCI A1, the repo moved to GitHub, the Kubernetes runner was replaced). Read the current state
+from Git: workflows in `.github/workflows/` (Terraform roots in `TF_ROOTS` of `terraform.yml`),
+runners in `platform/dynamic-runner/` and `platform/sandbox-arc/`, Flux-managed components in
+`clusters/homelab/apps/`.
 
 ## The four stages
 

@@ -12,7 +12,7 @@ what is already recorded there.
 
 | stack | folders | pattern |
 |---|---|---|
-| Ansible | `infrastructure/proxmox/`, `infrastructure/samba-ad/`, `infrastructure/openbao/` | `<component>/ansible/{ansible.cfg,inventory/hosts.yml,group_vars/,roles/,*.yml}` |
+| Ansible | `infrastructure/*/ansible/` | `<component>/ansible/{ansible.cfg,inventory/hosts.yml,group_vars/,roles/,*.yml}` |
 | Terraform | per-component roots under `apps/` and `infrastructure/` | `<component>/terraform/{versions,main,variables,outputs}.tf`; states remain isolated |
 | Kubernetes | `platform/` and `apps/` | manifests or Helm `values.yaml` owned by each component |
 | Cinc (Chef) | `infrastructure/chef/` (cookbooks in the `homelab-cookbooks` repo) | policies + locks; `converge.py` bootstraps the client over SSH and converges nodes in parallel (`--why-run` = preview); first SPIRE enrollment is `ansible/enroll.yml`; no server; CI (`chef.yml`) why-runs PRs and applies on merge |
@@ -25,6 +25,10 @@ netboot.xyz appliance — i.e. the single point of failure for most of the lab.
 
 - **Comment the WHY, not the what.** Roles here explain why a setting exists and what breaks
   without it. Match that density; it is the main defence against re-learning the same traps.
+- **文档不记录易过时的事实。** 版本更新往往不会同时修正文档：版本号、pin、digest、当前状态、
+  阶段进度、数量这类值必然与 Git 里的清单脱节。改写为指向权威源的指针（如"版本见
+  `platform/<component>/helmrelease.yaml`"），运行状态让读者去 Flux/监控查；文档只写清单
+  表达不了的 WHY 与陷阱。带日期的实测/事故记录可以保留，但要写成历史，不要写成现状。
 - **Idempotency is the acceptance test.** A second run must report `changed=0`. If a task cannot
   be idempotent (a reconcile action), say so in a comment rather than leaving it ambiguous.
 - **Terraform roots stay per-service, never merged into one central root.** Considered and
@@ -162,8 +166,9 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   disposable. **One exception (2026-07-26): `vm:100` (`vyos-rtr`) is an HA resource**, because
   it gateways both SDN VNets and speaks BGP to the IX. Consequence to remember: **fencing is now armed
   cluster-wide**, so a node losing quorum self-reboots — and corosync has a single ring on the
-  flat 1G LAN. See `infrastructure/proxmox/README-ha.md`; the watchdog is still `softdog` (cannot fence a
-  frozen kernel) until each node is rebooted or hand-swapped.
+  flat 1G LAN. See `infrastructure/proxmox/README-ha.md`. All nodes fence through their hardware watchdog
+  (verified 2026-11-29); a rebuilt node is back on `softdog` — which cannot fence a frozen
+  kernel — until it is rebooted after `ha.yml` or hand-swapped.
 
 ## Working rules
 
@@ -253,7 +258,8 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   installed, dropping `UsePAM yes`, and locked-password accounts are then refused. Restarting
   `incus.service` is safe for running instances (`KillMode=process`).
 - `platform/envoy-gateway/` — **the LAN ingress**. Gateway API; Envoy holds 192.168.10.127 and
-  routes `*.ad.ddupan.top` by Host header. Adding a service = an `HTTPRoute` (external-dns
+  routes by Host header. Services default to `*.lab.ddupan.top`; `*.ad.ddupan.top` is only for
+  machines actually joined to AD. Adding a service = an `HTTPRoute` (external-dns
   publishes its `*.lab.ddupan.top` name; no new `ad.ddupan.top` records) + a health probe in `platform/observability/metrics/probes/probes.yaml`
   (and removing one = deleting its probe); no cert work (see `platform/cert-manager/`). There is **no
   forward-auth** at the Gateway (it went with Authelia): an app needing login or AD-group→role
@@ -264,8 +270,8 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   `authorizationEndpoint`/`tokenEndpoint`: without them EG fetches discovery once, never retries, and a
   failed fetch silently drops the OIDC filter (policy `Accepted=False`, users see "Jwt is missing").
 - `platform/cert-manager/` — two ClusterIssuers: `letsencrypt` (DNS-01 via Cloudflare) and
-  `bao-acme` (OpenBao internal PKI). One `*.ad.ddupan.top` wildcard serves every LAN
-  service, deliberately, so per-host names stay out of Certificate Transparency logs.
+  `bao-acme` (OpenBao internal PKI). One wildcard per LAN zone (`*.lab.ddupan.top`, the
+  service default, and legacy `*.ad.ddupan.top`) serves every LAN service, deliberately, so per-host names stay out of Certificate Transparency logs.
 - **IPAM keeps only address pools** (`infrastructure/network/ipam.yml`; plan and routing roles in its README); the
   used set is **DNS** — creators register their own names in `lab.ddupan.top`, and
   `generate.py --next-free <prefix>` reads the live zone (needs `PDNS_API_KEY`).

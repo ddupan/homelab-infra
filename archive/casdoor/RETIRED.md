@@ -1,5 +1,8 @@
 # Casdoor — RETIRED (2026-07-10)
 
+> Authelia 本身也已于 2026-10-11 退役，`apps/authelia/`、`apps/gitea/` 均已删除；现行 IdP 是
+> `apps/iam-login/`。下文按退役当时的状态保留。
+
 Casdoor was an SSO/IdP experiment, evaluated and rejected in favour of **Authelia**
 (see `../../apps/authelia/`). Decommissioned:
 

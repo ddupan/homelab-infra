@@ -19,7 +19,7 @@ ansible-playbook monitor-openbao.yml
 sudo systemctl start openbao-snapshot.service
 ```
 
-快照脚本在 `/var/lib/prometheus/node-exporter/` 原子更新两个 `.prom` 文件：
+快照脚本在 `/var/lib/prometheus/node-exporter/` 原子更新 `.prom` 文件，例如：
 
 - `openbao_snapshot_result.prom`：最近一次运行结果（0/1）及完成时间。
 - `openbao_snapshot_success.prom`：最后一次成功生成完整本地快照的时间。
@@ -29,10 +29,10 @@ sudo systemctl start openbao-snapshot.service
 首次成功前成功指标缺失，不用既有文件 mtime 冒充已验证成功。
 Bao sealed 或 token 失效时，独立 exporter 仍能报告失败及超时。
 
-`PrometheusRule/openbao` 包含：采集不可用（3 分钟）、内部健康异常（3 分钟）、
-健康 gauge 缺失（5 分钟）、快照失败（5 分钟）、快照超过 36 小时或无成功记录
-（持续 15 分钟）、快照监控缺失/损坏（5 分钟）。内部健康规则按当前**单节点**设计，
-以后增加 standby 必须先调整 active 判定。快照指标仅证明本地任务成功，不能证明异地备份或可恢复性。
+告警规则与阈值见 `platform/observability/metrics/rules/openbao.yaml`（`PrometheusRule/openbao`，
+覆盖采集、内部健康、本地与异地快照）。内部健康规则按当前**单节点**设计，以后增加 standby 必须先
+调整 active 判定。快照指标只证明快照任务成功（异地上传另有 `openbao_snapshot_offsite.prom`
+与对应告警），不能证明可恢复性。
 
 检查与恢复入口：
 

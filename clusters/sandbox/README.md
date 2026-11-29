@@ -5,18 +5,19 @@ reconciliation 入口。LXC、PostgreSQL、K3s、固定版本的 Flux controller
 sync 由 `infrastructure/sandbox-cluster/` 中的 Ansible 管理；本目录只组合集群内
 workload。
 
-Flux 通过 `https://git.ddupan.top/panxiao81/homelab-infra.git` 读取公开仓库。
-Ansible 将 homelab CA 注入 `GitRepository/flux-system` 引用的同名 Secret，不使用
+Flux 匿名读取公开仓库，地址见 `infrastructure/sandbox-cluster/ansible/inventory/group_vars/all.yml`
+的 `sandbox_flux_repository_url`。Ansible 将 homelab CA 注入 `GitRepository/flux-system` 引用的同名 Secret，不使用
 长期 Git 凭据。root Kustomization 从 `./clusters/sandbox` 开始 reconciliation，
 初始保持 `prune: false`。
 
-Root bootstrap 已完成。后续按依赖顺序分别引入：
+Root bootstrap 之后，workload 按依赖顺序分别引入（实际接入的组件与依赖关系以
+`apps/*.yaml` 及其 `dependsOn` 为准）：
 
 1. 监控 CRD、kube-state-metrics 以及 kubelet/cAdvisor 抓取配置；
 2. SPIRE Agent、SPIFFE CSI Driver 与 workload registration；
-3. Kata Containers、`block-plain` RuntimeClass；
+3. Kata Containers 与 `kata-clh-runtime-rs` RuntimeClass（`emptyDir` 使用 `block-plain`）；
 4. 独立 External Secrets Operator 与 sandbox 专用 OpenBao auth backend；
-5. OpenSandbox controller/server；CI Pool 与 runner 调度器随后独立接入。
+5. OpenSandbox controller/server；CI Pool、runner 调度器等其余 workload 各自独立接入。
 
 每一阶段单独合并并等待对应 Flux Kustomization Ready，不在 bootstrap 时一次性部署。
 第一阶段监控拆为 `monitoring-operator` 与依赖它的 `monitoring`，防止 VM CR 在
@@ -50,7 +51,8 @@ attestation。Server 使用 external bundle publisher 持续维护 sandbox
 `platform/sandbox-kata/README.md`。测试 Pod 临时创建并在验收后删除，普通 Pod 的身份
 声明保留。
 
-Kata 阶段使用官方 4.1.0 `kata-deploy` chart 的短生命周期 `job` 模式，逐节点安装并
+Kata 阶段使用官方 `kata-deploy` chart（版本与 digest 见
+`platform/sandbox-kata/repository.yaml`）的短生命周期 `job` 模式，逐节点安装并
 重启 K3s。只启用 `kata-clh-runtime-rs`，不创建默认 `kata` 别名；该 handler 的
 `emptyDir` 固定使用 `block-plain`，为 Docker/BuildKit overlay2 与 kind 提供 guest
 内块设备文件系统。详细限制与上线验收见 `platform/sandbox-kata/README.md`。
@@ -59,7 +61,8 @@ Sandbox 的 ESO 通过独立 `auth/kubernetes-sandbox` 向 OpenBao 证明 Servic
 身份，只能读取共享的 `kv/k8s/opensandbox-api`。它不保存 reviewer JWT 或长期 Bao token；相关
 Terraform 与 Flux 边界见 `platform/sandbox-external-secrets/README.md`。
 
-OpenSandbox 阶段固定官方源码 commit 与 umbrella chart `0.2.2`，只部署 controller、
+OpenSandbox 阶段从官方源码仓库的 release tag 取 umbrella chart（tag 见
+`platform/sandbox-opensandbox/repository.yaml`，由 Renovate 升级），只部署 controller、
 ClusterIP server 和 CRD。API key 由 ESO 从 OpenBao 投影，明文不进入 Git。
 
 ## 监控边界

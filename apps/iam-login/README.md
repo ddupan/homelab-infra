@@ -7,13 +7,14 @@
 ```text
 浏览器 ─ Cloudflare ─ tunnel ─┐
                               ├─→ Service iam-login:8080 ─→ Samba AD（LDAPS，同用户 bind）
-集群内 RP（Gitea）─ Envoy ────┘                          └─→ pg-prod（iam_login，Ayatori 供应）
+集群内 RP ─ Envoy ────────────┘                          └─→ pg-prod（iam_login，Ayatori 供应）
 ```
 
 - 公网：Cloudflare tunnel 直达 Service（`infrastructure/cloudflared/terraform/main.tf`），
   CNAME 与 tunnel 路由同在该文件。
 - LAN 与 Pod：split horizon 解析到 Envoy `https-sso` listener，证书
-  `platform/cert-manager/certificate-sso-ddupan.yaml`。Gitea 换 token 与启动时取 discovery 都不经 WAN。
+  `platform/cert-manager/certificate-sso-ddupan.yaml`。集群内 RP 换 token 与取 discovery 都不经 WAN
+  （Gitea 已迁到 OCI A1，走公网入口）。
 - TLS 在 Envoy 或 Cloudflare 终止，应用信任两者的 `X-Forwarded-Proto`；NetworkPolicy 只放行这两个 namespace。
 - 会话存数据库（Spring Session JDBC，表由应用 Flyway 创建），重启不登出；WebAuthn challenge 存 `webauthn_challenge` 表。
 

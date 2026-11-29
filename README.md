@@ -24,7 +24,7 @@ or Terraform root, and service-specific Terraform states must remain isolated.
 - Run Terraform plan and Ansible check/diff before mutation.
 - Existing resources require a zero-change adoption plan before CI may apply.
 - Never commit Terraform plans/states, live Kubernetes Secrets or plaintext keys.
-- Kubernetes will be reconciled by Flux; Backstage is a portal, not a deployer.
+- Kubernetes is reconciled by Flux (`clusters/`); Backstage is a portal, not a deployer.
 - Recovery of PVE, OpenBao and Git must not depend on k3s being healthy.
 
 See [the redesign record](docs/homelab-gitops-redesign.md) for the target

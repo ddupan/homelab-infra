@@ -4,8 +4,7 @@
 开发与生产共用 laptop，但使用独立 OS 用户、数据集、端口与配置。没有部署 Pigsty 全栈。
 
 **2026-09-25 已上线新生产主从、独立开发实例、稳定入口与本地备份。**
-k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNPG 随即退役（`archive/cnpg-shared-postgresql/RETIRED.md`）。Ayatori 按维护者决定沿用独立控制面规划，本轮只备齐接入材料，
-未向现有 k3s 部署 Ayatori 或 Instance CR，也不能宣称 Instance Ready。
+k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNPG 随即退役（`archive/cnpg-shared-postgresql/RETIRED.md`）。Ayatori 按维护者决定沿用独立控制面规划（接入方式见下文第 10 步）。
 
 ## 入口与拓扑
 
@@ -21,14 +20,16 @@ k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNP
 laptop ZFS 使用 recordsize=16K、lz4、atime=off。预算不是容量或 SLA 承诺，standby 的 16 GiB
 小于主库 quota，扩容应以较小容量为约束。PG prod/dev 分别为 `pgprod`/`pgdev`，配置和 socket 隔离。
 初始 prod shared_buffers=128 MiB / max_connections=80；dev 为 32 MiB / 30。
-现场版本为 PostgreSQL 18.6、Patroni 4.1.5、pgBackRest 2.59.1。
+PostgreSQL 主版本为 18（minor 随 PGDG 包更新，现场以 `psql --version` 为准）；Patroni 与
+pgBackRest 版本固定在 `ansible/inventory/group_vars/all.yml`（`pg_patroni_version`、
+`pg_pgbackrest_version`）。
 
-客户端必须使用自己的业务凭据及 `sslmode=verify-full`。本轮仅建立 Ayatori 非 superuser
-管理账号（CREATEDB/CREATEROLE），未交付普通应用账号。公开中央 CA 位于 `platform/trust-manager/bundle/internal-ca.pem`（仓库唯一一份，集群内由 trust-manager 分发）。
+客户端必须使用自己的业务凭据及 `sslmode=verify-full`。Ayatori 使用非 superuser 管理账号
+（CREATEDB/CREATEROLE），应用账号由 Ayatori 按租户申请创建。公开中央 CA 位于 `platform/trust-manager/bundle/internal-ca.pem`（仓库唯一一份，集群内由 trust-manager 分发）。
 例如，在已获管理身份的受控终端用交互密码提示验证，不在命令行填写密码：
 
 ```bash
-psql 'host=pg-prod.ad.ddupan.top hostaddr=192.168.10.2 port=5432 dbname=postgres user=ayatori sslmode=verify-full sslrootcert=../../platform/trust-manager/bundle/internal-ca.pem' -W
+psql 'host=pg-prod.lab.ddupan.top port=5432 dbname=postgres user=ayatori sslmode=verify-full sslrootcert=../../platform/trust-manager/bundle/internal-ca.pem' -W
 ```
 
 生产采用异步复制，自动切换可能损失未复制的已提交事务；最大候选落后阈值 1 MiB 不是精确 RPO。
@@ -68,7 +69,8 @@ Ayatori 单独使用 `kv/infra/postgresql/ayatori/{prod,dev}`，仅有 username/
 5. `bootstrap.yml -e pg_allow_initialize=true` 显式初始化空目录，先 laptop 后 standby；未知数据不接管。
 6. `bootstrap-backup.yml` 验证 WAL 与首备成功后启用每日 timer。生产入口 pg-prod 由 Ayatori LoadBalancer 承载
    （homelab-infra `clusters/ayatori-prod/pg-prod.yaml`），按 Patroni `/primary` 只把流量送给 primary。
-7. DNS 由 `infrastructure/samba-ad/ansible/group_vars/all/dns.yml` 与 Samba `provision-dc.yml --tags dns` 管理。
+7. DNS：生产入口的 lab 名在 `infrastructure/dns/terraform/hosts.tf`；遗留的 ad 名仍在
+   `infrastructure/samba-ad/ansible/group_vars/all/dns.yml`（`provision-dc.yml --tags dns`）。
 8. `controller.yml` 安装 PG 证书每日续签调度，预检通过才启用。
 9. `monitoring.yml` 激活 SQL 指标：先由 `site.yml` 写入模板，再执行本 play。它只在配置未生效时
    向 Patroni 发 HUP、对 pending 成员 `patronictl restart --pending`（primary 原位重启，不 failover，
@@ -85,7 +87,7 @@ Ayatori 单独使用 `kv/infra/postgresql/ayatori/{prod,dev}`，仅有 username/
 
 ### 连接池（PgBouncer）
 
-应用默认连 **`pg-prod.ad.ddupan.top:6432`**（VyOS → 当前 primary 上的 PgBouncer → 本机 socket），
+应用默认连 **`pg-prod.lab.ddupan.top:6432`**（Ayatori LB → 当前 primary 上的 PgBouncer → 本机 socket），
 `sslmode=verify-full` 与租户凭据不变，只换端口。每个 prod 成员一个 `homelab-pgbouncer-prod`，
 transaction 模式，每（库, 角色）对最多 `pg_pooler.default_pool_size` 条服务端连接（group_vars）。
 账号不落文件：`auth_query` 经无密码的 `homelab_pooler`（peer + ident 映射）调用 SECURITY DEFINER

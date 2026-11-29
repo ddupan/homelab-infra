@@ -39,11 +39,11 @@ ssh-keygen -t ed25519               # if you don't have ~/.ssh/id_ed25519.pub ye
 ansible-playbook create-dc-vm.yml   # boots dc1 on br0 at 192.168.10.5
 
 # 4. provision the domain, then verify
-ansible-playbook provision-dc.yml --ask-vault-pass
-ansible-playbook provision-dc.yml --ask-vault-pass --tags verify
+ansible-playbook provision-dc.yml
+ansible-playbook provision-dc.yml --tags verify
 
 # 5. join + configure the Windows admin box (needs WinRM reachable)
-ansible-playbook join-windows.yml --ask-vault-pass
+ansible-playbook join-windows.yml
 ```
 
 Re-running is safe: domain provisioning is guarded by the `sam.ldb` database, so a
@@ -72,7 +72,7 @@ New service names go to `lab.ddupan.top` (PowerDNS), not here; this list only sh
 
 ## 0. Decisions — fill these in before touching anything
 
-These map 1:1 onto `ansible/group_vars/all.yml`.
+These map 1:1 onto `ansible/group_vars/all/vars.yml`.
 
 
 | Item | Value | Notes |
@@ -82,12 +82,12 @@ These map 1:1 onto `ansible/group_vars/all.yml`.
 | DC hostname (FQDN) | `dc1.ad.ddupan.top` | |
 | DC static IP | `192.168.10.5/24` | On `br0`; free in the `.2–.9` range. **Must stay static.** |
 | Gateway | `192.168.10.1` | |
-| Domain admin | `Administrator` | password from the vault |
-| Forwarder DNS | `192.168.10.1` | where the DC forwards non-AD lookups |
+| Domain admin | `Administrator` | password from Bao `kv/infra/samba-ad` |
+| Forwarder DNS | `samba_ad_dns_forwarder` in `group_vars/all/vars.yml` | where the DC forwards non-AD lookups |
 | Windows admin box | `192.168.10.6` | RSAT/GPMC station |
 
 > The example shell in §1–§2 still shows `example.com`-style placeholders for
-> readability; the **live values above** are what `group_vars/all.yml` actually sets.
+> readability; the **live values above** are what `group_vars/all/vars.yml` actually sets.
 
 ---
 
@@ -203,7 +203,7 @@ ansible-playbook create-windows-vm.yml    # ~30-45 min: install + reboots + WinR
 
 What it does:
 - Creates zvol `data/vm/winadmin`, **UEFI/GPT**, **virtio disk + virtio NIC**.
-- Renders `autounattend.xml` (edition index 2, locale zh-CN, GVLK, admin pw from vault),
+- Renders `autounattend.xml` (edition index 2, locale zh-CN, GVLK, admin pw from Bao),
   packs it on a seed ISO. **Injects virtio drivers** (`viostor`/`NetKVM`, 2k25) during
   Setup via `DriverPaths` off the `virtio-win` ISO so Setup sees the virtio disk.
 - `FirstLogonCommands`: static IP `192.168.10.6` → DC DNS, **WinRM-over-HTTPS** listener
@@ -392,7 +392,7 @@ samba-tool domain join ad.example.com DC \
 
 Modern Samba disables the old protocols these machines need (SMB1, NTLMv1, LANMAN,
 DES Kerberos). Support is **opt-in** via `samba_ad_legacy_clients: true` in
-`group_vars/all.yml`, which runs `roles/samba_ad_dc/tasks/legacy.yml` to inject the
+`group_vars/all/vars.yml`, which runs `roles/samba_ad_dc/tasks/legacy.yml` to inject the
 insecure knobs and restart the DC.
 
 > ⚠️ This materially weakens the **entire domain** — LM/NTLMv1 hashes are trivially

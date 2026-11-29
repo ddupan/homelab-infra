@@ -2,14 +2,14 @@
 
 **Purpose**
 - Deploy SeaweedFS as the S3-compatible object store with the official Helm chart.
-- Use chart-managed persistent storage and expose the admin UI through Tailscale.
+- Use chart-managed persistent storage; the admin UI is on the LAN gateway behind iam-login (`httproute-admin.yaml`).
 
 **Files**
 | File | Description |
 | --- | --- |
 | `values.yaml` | Helm values for the official SeaweedFS chart（经 ConfigMap `seaweedfs-values` 注入 HelmRelease）。 |
 | `helmrelease.yaml` / `helmrepository.yaml` | Flux HelmRelease，固定 chart 版本；chart 版本同时决定镜像版本。 |
-| `httproute-s3.yaml` | `s3.ad.ddupan.top` 入口。 |
+| `httproute-s3.yaml` | S3 的 LAN 入口（主机名见该文件，新配置用 `s3.lab.ddupan.top`）。 |
 | `terraform/` | bucket 与 IAM（用户 / access key / policy）经 AWS provider 直连 SeaweedFS。 |
 | `helm.sh` | 仅 break-glass：Flux 不可用时手工 upgrade，版本须与 HelmRelease 一致。 |
 
@@ -23,14 +23,15 @@
 **Flux 接管与 4.48 升级**
 - 2026-10-04 接管原 release（chart `4.22.0`，revision 4），同时升级到 chart `4.48.0`。`prune: false`。
 - 4.48 的两处 breaking：volume `idx` 不再允许 emptyDir（改为与 `.dat` 同一 PVC）；
-  `weed admin` >= 4.46 无认证拒绝非回环监听，暂用 `allowInsecureBind` 维持原状。
+  `weed admin` >= 4.46 无认证拒绝非回环监听，因此设 `allowInsecureBind`；登录后来由 gateway 的
+  SecurityPolicy 提供（见 `values.yaml` 注释）。
 - 回滚点：`data/ceph/<pvc>@pre-4.48` ZFS 快照（三个 PVC 同一原子快照）。
 
 **Access**
 - Inside the cluster, the S3 endpoint is `http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333`.
 - The filer UI is available at `http://seaweedfs-filer.seaweedfs.svc.cluster.local:8888`.
 - Public access is routed through Cloudflare Tunnel at `https://obj.ddupan.top`.
-- The admin UI is exposed through Tailscale on the `seaweedfs-admin` Ingress.
+- The admin UI is `httproute-admin.yaml`, with login enforced at the gateway (`securitypolicy-admin.yaml`).
 - For local testing, use port-forward:
   ```bash
   kubectl -n seaweedfs port-forward svc/seaweedfs-s3 8333:8333 \
@@ -56,7 +57,7 @@ KV compare-and-set 保留已有内容，不覆盖 Terraform 或其他应用的 A
 不要直接编辑生成的 Kubernetes Secret。该 ExternalSecret 随本目录的 Flux Kustomization
 部署（2026-11-03 起；此前为手工 apply）。
 
-运行版本 `4.22` 可在 Secret volume 更新后向 filer/内嵌 S3 的 `weed` 进程发送
+filer 可在 Secret volume 更新后向 filer/内嵌 S3 的 `weed` 进程发送
 SIGHUP，重新加载静态配置，无需重启共享 S3 服务。本次接入没有启用 SeaweedFS
 OIDC/STS；SPIRE 认证发生在 zot 的客户端入口。
 
@@ -87,7 +88,7 @@ Backstage），access key 由 Terraform 生成并写入 `kv/k8s/techdocs-s3-publ
 ## Terraform（bucket / IAM）
 
 S3 管理不进 Ayatori，由 `terraform/` 经 AWS provider 直接调用 SeaweedFS 的 S3 与内嵌
-IAM API（同一端点 `https://s3.ad.ddupan.top`）。已接入 CI（`TF_ROOTS`），合并即 apply。
+IAM API（端点见 `terraform/main.tf` 的 provider `endpoints`）。已接入 CI（`TF_ROOTS`），合并即 apply。
 
 - provider 身份是静态 `s3-admin`（Admin），只存在 `kv/k8s/seaweedfs-s3`，TF 用 vault
   provider 读取；backend 仍用 `terraform` 受限身份。本地运行：
@@ -111,7 +112,7 @@ IAM API（同一端点 `https://s3.ad.ddupan.top`）。已接入 CI（`TF_ROOTS`
 
 ### 首次设置
 
-1. 本地 apply `infrastructure/oci/terraform`（该 root 未接入 CI），取
+1. `infrastructure/oci/terraform` 已接入 CI（`TF_ROOTS`），合并即 apply；从其 state 取
    `tfstate_backup_access_key`、`tfstate_backup_secret_key` 两个 output。
 2. 生成 crypt 密码并用 `rclone obscure -` 处理（从 stdin 读，不进 argv），写入 Bao：
    `kv/k8s/tfstate-backup` 的 `oci_access_key`、`oci_secret_key`、`crypt_password`。

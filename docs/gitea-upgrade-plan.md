@@ -1,5 +1,8 @@
 # Gitea 1.25.5 → 1.27.3 升级计划
 
+> 已于 2026-09 执行完毕，本文是执行记录。之后 Gitea 于 2026-11-05 迁到 OCI A1（见
+> [gitea-oci-migration-plan.md](gitea-oci-migration-plan.md)），文中的 k3s / HelmRelease 描述均已不适用。
+
 ## 决策
 
 现有 release 为 chart `12.5.3` / Gitea `1.25.5`，已经由 Flux HelmRelease 接管。

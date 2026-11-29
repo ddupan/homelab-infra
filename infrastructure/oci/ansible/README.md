@@ -150,7 +150,7 @@ LAN 网关可能返回 ICMP Redirect，提示客户端将 VyOS 作为同网段�
 - 双 AFI 共用 IPv6 TCP 会话并启用 extended-nexthop；每 AFI maximum-prefix 10000，出口只允许注册 /27 和 /48。
 - 本机发起 DN42 流量使用注册地址作为 preferred source，不做 NAT。
 - Ubuntu 自带 FRR 8.4.4 不满足 [DN42 FRR 指南](https://dn42.dev/howto/frr) 的 link-local 版本要求。
-  `tasks/frr-dn42.yml` 使用官方 frr-10.7 软件源，固定 10.7.1；升级前配置仅在 AMD `/var/backups/frr-before-dn42` 备份。
+  `tasks/frr-dn42.yml` 使用官方 FRR 软件源并固定包版本（以该 task 为准）；升级前配置仅在 AMD `/var/backups/frr-before-dn42` 备份。
 
 原 `wg-oci:51820` 继续承载与 VyOS 的内部互联。
 

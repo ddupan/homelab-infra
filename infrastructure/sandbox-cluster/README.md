@@ -31,11 +31,13 @@ node_exporter：LXC 的 `/proc` 是 lxcfs 虚拟视图与宿主内核视图的�
 
 ## 声明拓扑
 
-| 对象 | PVE 节点 | VMID | 地址 | 资源 |
-|---|---:|---:|---|---|
-| `sandbox1` | pve1 | 148 | `10.60.0.11/24` | 4 vCPU / 6 GiB / 2 GiB swap |
-| `sandbox2` | pve2 | 149 | `10.60.0.12/24` | 4 vCPU / 4 GiB / 2 GiB swap |
-| K3s API 入口 | Ayatori LoadBalancer | — | `sandbox-k8s.lab.ddupan.top:6443` | `clusters/ayatori-prod/sandbox-k8s.yaml` |
+VMID、地址与 CPU/内存/rootfs 规格以 `ansible/inventory/hosts.yml` 为准，下表只列角色。
+
+| 对象 | PVE 节点 | 地址 | 说明 |
+|---|---:|---|---|
+| `sandbox1` | pve1 | `10.60.0.11/24` | K3s server + PostgreSQL 成员 |
+| `sandbox2` | pve2 | `10.60.0.12/24` | K3s server + PostgreSQL 成员 |
+| K3s API 入口 | Ayatori LoadBalancer | `sandbox-k8s.lab.ddupan.top:6443` | `clusters/ayatori-prod/sandbox-k8s.yaml` |
 
 节点与 API VIP 均位于现有 PVE `labnet`（VLAN 100，`10.60.0.0/24`），通过
 VyOS `10.60.0.1` 路由；不为 sandbox 新建 VNet，也不占用 `192.168.10.0/24`
@@ -89,8 +91,9 @@ etcd 强制 mTLS，客户端证书 60 天有效。`controller.yml` 在 laptop �
    串行，先 sandbox1（现主库，取得 leader key），后 sandbox2（Patroni 拒绝在没有
    leader 时接管一个 standby）。K3s 写入中断约为 sandbox1 上 PostgreSQL 停止到
    Patroni 拉起的几秒。
-3. 两个成员都在 Patroni 下以后，再跑 `infrastructure/proxmox` 的 VyOS play，把入口
-   改为跟随 `/primary`；顺序反过来入口会因为健康检查全失败而中断。
+3. 两个成员都在 Patroni 下以后，入口才能改为跟随 `/primary`（当时是 VyOS play，现为 Ayatori LB
+   的健康检查，见 `clusters/ayatori-prod/sandbox-postgresql.yaml`）；顺序反过来入口会因为健康
+   检查全失败而中断。
 4. `ansible-playbook verify.yml`，然后 `ansible-playbook controller.yml` 安装续签 timer。
 
 ## Ansible
@@ -137,8 +140,9 @@ ansible-playbook verify.yml
 ```
 
 当前已经声明 LXC 生命周期、最小 OS baseline、PostgreSQL 和 K3s，包括系统级
-homelab CA trust。Flux `v2.9.5` controllers 与 root sync 也由 Ansible 通过 K3s
-server manifests 管理；root 使用 homelab CA 访问公开 Gitea 仓库，不保存 Git token。
+homelab CA trust。Flux controllers（版本见 `ansible/inventory/group_vars/all.yml` 的
+`sandbox_flux_version`）与 root sync 也由 Ansible 通过 K3s
+server manifests 管理；root 匿名读取公开仓库（`sandbox_flux_repository_url`），不保存 Git token。
 集群内 workload 由 `clusters/sandbox/` 分阶段纳入 Flux。root Kustomization 的健康检查
 timeout 为 40 分钟，用于覆盖 Kata 等首次安装时会逐节点重启 K3s 的子
 Kustomization；各子项仍保留自己的更短 timeout，故障会在对应子项先行暴露。

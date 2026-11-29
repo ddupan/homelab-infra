@@ -1,9 +1,9 @@
 # Sandbox OpenSandbox
 
 本目录在独立 sandbox k3s 集群部署 OpenSandbox controller、server 与 CRD。Flux 从
-上游 release tag 构建官方 umbrella chart（见下方版本）。不要改为跟随 branch 或 rc tag。
+上游 release tag 构建官方 umbrella chart。不要改为跟随 branch 或 rc tag。
 
-**版本：OpenSandbox `release-1.2.1`**（tag 指向 `db708c218771a8d311356f0e96552c15df6e097a`），chart 在
+**版本：以 `repository.yaml` 的 GitRepository `ref.tag` 为准**（Renovate 按 tag 升级），chart 在
 `manifests/charts/opensandbox`。上游从 1.1.0 起所有组件（server、chart、execd/egress 镜像、SDK）共用一个平台版本；
 GitRepository 跟随正式 `release-x.y.z` tag，不跟 rc。`values.yaml` 的 server `configToml` 必须显式写 execd 与
 egress 镜像，`renovate.json` 用同一个 depName 让它们与 tag 在同一个 PR 里一起升级。
@@ -14,8 +14,8 @@ Renovate 把 commit pin 升过了这次重构，HelmRelease 连续 11 天无法�
 
 server 只提供集群内 `opensandbox-server.opensandbox-system.svc:80` ClusterIP，不部署
 Gateway、Ingress 或 LoadBalancer。sandbox workload 位于 `opensandbox` namespace，
-默认使用 `kata-clh-runtime-rs`；CI Pool、runner 镜像、动态 SPIFFE registration 均由
-runner 项目后续声明，本目录不预制。
+默认使用 `kata-clh-runtime-rs`；CI Pool、runner 镜像、动态 SPIFFE registration 由
+`platform/sandbox-ci-runners/` 等 runner 项目声明，本目录不预制。
 
 ## API 认证
 
@@ -47,5 +47,5 @@ kubectl -n opensandbox-system get deploy,pod,svc
 kubectl get runtimeclass kata-clh-runtime-rs
 ```
 
-控制面上线不创建 CI Pool，也不产生 sandbox workload。首个 runner 集成应另行提交 Pool
-与完整的 Lifecycle API smoke test。
+控制面本身不创建 CI Pool，也不产生 sandbox workload；Pool 与 Lifecycle API smoke test
+随 runner 项目（`platform/sandbox-ci-runners/`）提交。

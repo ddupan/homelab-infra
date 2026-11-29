@@ -3,7 +3,7 @@
 Gives LAN services on `ad.ddupan.top` real, auto-renewing X.509 certs. Added 2026-07-25
 so NetBox could be served at `https://netbox.ad.ddupan.top` without a hand-issued cert.
 
-- Chart: `jetstack/cert-manager` **v1.21.0**, namespace `cert-manager`
+- Chart: `jetstack/cert-manager` (version pinned in `helmrelease.yaml`), namespace `cert-manager`
 - Two `ClusterIssuer`s, because the homelab has two ACME sources
 
 | issuer | CA | challenge | use it when |
@@ -11,21 +11,21 @@ so NetBox could be served at `https://netbox.ad.ddupan.top` without a hand-issue
 | `letsencrypt` | Let's Encrypt (public) | DNS-01 via Cloudflare | browsers must trust it with no CA install |
 | `bao-acme` | OpenBao internal PKI (`../../infrastructure/openbao`) | HTTP-01 via the shared gateway | no WAN dependency, or the name must stay out of CT logs |
 
-Both were verified `Ready=True` (ACME account registered) on creation.
+## The wildcards, and why
 
-## The wildcard, and why
-
-`certificate-wildcard-ad.yaml` issues **one** `*.ad.ddupan.top` cert into
-`envoy-gateway-system/wildcard-ad-ddupan-top-tls`, which the shared Gateway's `https`
-listener serves for every LAN service (`../envoy-gateway/gateway.yaml`).
+`certificate-wildcard-lab.yaml` and `certificate-wildcard-ad.yaml` each issue **one** wildcard
+cert into `envoy-gateway-system`, served by the shared Gateway's `https-lab` (`*.lab.ddupan.top`,
+for new names) and `https` (legacy `*.ad.ddupan.top`) listeners. The few exact public names
+have their own `certificate-*.yaml`; which listener uses which Secret is in
+`../envoy-gateway/gateway.yaml`.
 
 Consequences worth understanding:
 
-- **Adding a service costs no certificate work.** An `HTTPRoute` plus an A record in
-  `samba_ad_extra_a_records` (`../../infrastructure/samba-ad`) is the whole job. No Gateway edit.
+- **Adding a service costs no certificate work.** An `HTTPRoute` on the `https-lab` listener is
+  the whole job; external-dns publishes its `lab.ddupan.top` name. No Gateway edit.
 - **Internal hostnames stay out of Certificate Transparency logs.** Every Let's Encrypt
   issuance is published publicly; per-host certs would make the internal estate
-  enumerable by anyone. One wildcard entry leaks one name.
+  enumerable by anyone. One wildcard entry leaks one name per zone.
 - The Secret **must** live in `envoy-gateway-system` (the Gateway's namespace): a listener may only reference a
   Secret in the Gateway's own namespace unless a `ReferenceGrant` exists.
 - `*.ad.ddupan.top` matches one label only, so the apex `ad.ddupan.top` is listed as an
@@ -51,11 +51,11 @@ the only challenge that can issue a wildcard.
 
 ## Deploy
 
-### Flux 接管状态
+### Flux 接管
 
-现有 release 为 chart/app `v1.21.0`，Git 中固定同一版本并已由 Flux HelmRelease
-完成接管。第一阶段暂停登记后确认 chart artifact Ready、Helm revision 保持为 1，且
-三个 workload Pod 均未被替换；随后通过独立 PR 解除暂停。
+release 由 Flux HelmRelease 管理，chart 版本以 `helmrelease.yaml` 为准。接管时先以
+暂停状态登记，确认 chart artifact Ready、Helm revision 未变且 workload Pod 均未被替换，
+再通过独立 PR 解除暂停。
 
 Issuer 与 Certificate 清单随本目录的 Kustomization 由 Flux 管理；现有 Cloudflare
 token Secret 只被引用，本次接管不改变其所有权。删除保护期间保持 `prune: false`，且
@@ -64,18 +64,19 @@ CRD 同时启用 chart 的 `crds.keep` 与 Flux Helm action 的 `CreateReplace`�
 Cloudflare token 平时由 ESO 从 Bao `kv/k8s/cert-manager-cloudflare` 同步（`external-secret.yaml`），
 下面的 `secret.yaml` 只在 Bao 不可用时使用。
 
-以下命令保留为 break-glass 手工恢复流程；正常变更应提交 Git：
+以下命令保留为 break-glass 手工恢复流程；正常变更应提交 Git。命令以仓库根为 cwd：
 
 ```bash
 helm repo add jetstack https://charts.jetstack.io && helm repo update jetstack
-helm upgrade --install cert-manager jetstack/cert-manager --version v1.21.0 \
-  -n cert-manager --create-namespace -f cert-manager/values.yaml
+# <version> 取 helmrelease.yaml 的 spec.chart.spec.version
+helm upgrade --install cert-manager jetstack/cert-manager --version <version> \
+  -n cert-manager --create-namespace -f platform/cert-manager/values.yaml
 
-cp cert-manager/secret.example.yaml cert-manager/secret.yaml   # then fill in the token
-kubectl apply -f cert-manager/secret.yaml
-kubectl apply -f cert-manager/clusterissuer-letsencrypt.yaml \
-               -f cert-manager/clusterissuer-bao-acme.yaml
-kubectl apply -f cert-manager/certificate-wildcard-ad.yaml
+cp platform/cert-manager/secret.example.yaml platform/cert-manager/secret.yaml   # then fill in the token
+kubectl apply -f platform/cert-manager/secret.yaml
+kubectl apply -f platform/cert-manager/clusterissuer-letsencrypt.yaml \
+               -f platform/cert-manager/clusterissuer-bao-acme.yaml
+kubectl apply -f platform/cert-manager/certificate-wildcard-ad.yaml
 ```
 
 The Cloudflare token is the same one `cloudflared/terraform` uses. Extract it with:

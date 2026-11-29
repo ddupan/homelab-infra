@@ -9,7 +9,7 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
 - State：namespace `axckv9ylwqxr`，bucket `oci-k8s-free-tier-tfstate`，key `terraform.tfstate`。
 - 恢复源：2026-08-15 12:26:24 UTC 对象，25,261 字节，serial `249`，
   lineage `c945c6c4-ee01-d7b7-23f5-37207ea60609`，Terraform `1.15.8`。
-- 7 个受管资源保留原地址：`oci_core_instance.vm`、`oci_core_vcn.vcn`、
+- 恢复时 state 中的 7 个受管资源保留原地址（此后新增的资源以 `terraform/` 为准）：`oci_core_instance.vm`、`oci_core_vcn.vcn`、
   `oci_core_subnet.public`、`oci_core_internet_gateway.igw`、`oci_core_route_table.public`、
   `oci_core_security_list.public`、`oci_limits_quota.free_tier_quota`。
 - 2 个数据源：`oci_core_images.ubuntu`、`oci_identity_availability_domains.ads`；保留 4 个原输出。
@@ -27,7 +27,8 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
 ## 恢复设计
 
 原变量、模块意图、provider 精确版本和生命周期规则无法从 state 完整恢复。
-本次选择并锁定 `oracle/oci 9.1.0`，提交 lockfile；这不是声称找回了原 provider 版本。
+恢复时选择并锁定了 `oracle/oci 9.1.0`，提交 lockfile；这不是声称找回了原 provider 版本
+（此后版本由 Renovate 升级，当前约束见 `terraform/versions.tf`）。
 资源间的 VCN、路由表、安全列表、子网和 DHCP 引用已重建。
 启动镜像固定为现有 image OCID，避免数据源选中更新镜像导致 VM 替换。
 新增 `prevent_destroy` 保护现有 VM；没有用 `ignore_changes` 掩盖配置差异。

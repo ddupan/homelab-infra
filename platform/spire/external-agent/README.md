@@ -1,8 +1,7 @@
 # 集群外 SPIRE Agent
 
 给不在任何 Kubernetes 集群里的主机发 SPIFFE 身份。目前没有工作负载在用：iam-login 的 native
-构建和发布 2026-11-09 迁回了 Pod，身份由 dynamic-runner 按 job 下发。pve1 LXC 104
-（`iam-spike-build`，Gitea runner 标签 `iam-build`）还在跑 conformance，但不需要身份。
+构建和发布 2026-11-09 迁回了 Pod，身份由 dynamic-runner 按 job 下发。
 
 ## 证明方式：join token
 
@@ -21,8 +20,8 @@ join token 的 Agent **不能重新证明**（`Can re-attest: false`）：它用
 
 ## 安装
 
-二进制与 laptop 宿主机相同：SPIRE 官方 `linux-amd64-musl` 1.15.3 release 中的 `spire-agent`
-（checksum 见 `../README.md`「宿主机本地开发身份」）。
+二进制与 laptop 宿主机相同：与中央 SPIRE 同版本的官方 `linux-amd64-musl` release 中的
+`spire-agent`（核对方式见 `../README.md`「宿主机本地开发身份」）。
 
 ```bash
 install -m 0755 spire-agent /usr/local/bin/spire-agent

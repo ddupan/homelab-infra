@@ -1,18 +1,18 @@
 # Envoy Gateway — LAN ingress
 
-The cluster's HTTP entry point for services on `ad.ddupan.top`. Envoy's LoadBalancer
+The cluster's HTTP entry point for LAN services (`*.lab.ddupan.top`; legacy `*.ad.ddupan.top`). Envoy's LoadBalancer
 holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
 
-- Chart: `oci://docker.io/envoyproxy/gateway-helm` **v1.5.6**, ns `envoy-gateway-system`
-- `gateway.yaml` — `GatewayClass eg` + `Gateway eg` (`:80` plaintext, `:443` wildcard TLS)
-- Gateway API **v1.3.0**
+- Chart: `oci://docker.io/envoyproxy/gateway-helm` (version pinned in `helmrelease.yaml`), ns `envoy-gateway-system`
+- `gateway.yaml` — `GatewayClass eg` + `Gateway eg` (`:80` plaintext plus the TLS listeners; see that file)
+- Gateway API CRDs ship with that chart, so their version follows it
 - Replaced Contour on 2026-07-25 (see [Why not Contour](#why-not-contour))
 
 ## Adding a service
 
-1. an `HTTPRoute` with `parentRefs` → `eg` / `envoy-gateway-system`, `sectionName: https`
-2. DNS: attach the route to the `https-lab` listener as well and external-dns publishes
-   `<name>.lab.ddupan.top` by itself. Do not add new `ad.ddupan.top` names.
+1. an `HTTPRoute` with `parentRefs` → `eg` / `envoy-gateway-system`, `sectionName: https-lab`
+2. DNS: external-dns publishes `<name>.lab.ddupan.top` for routes on that listener by itself.
+   Do not add new `ad.ddupan.top` names (the `https` listener only serves the legacy ones).
 3. **a health probe**: add the service's health endpoint (one that answers `200` without a
    redirect — not `/` if that bounces to a login page) to `lan-https` in
    `../observability/metrics/probes/probes.yaml`. Without it, nothing notices when the route
@@ -28,8 +28,8 @@ holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
    `hostnames[0]` and `rules[0].matches[0]`, which is the old `ad` name on most routes
    and crashes on routes with no `matches`. See `../../apps/homepage/README.md`.
 
-No certificate work: the `:443` listener already serves the `*.ad.ddupan.top` wildcard
-from `../cert-manager`.
+No certificate work: the `https-lab` listener already serves the `*.lab.ddupan.top` wildcard
+from `../cert-manager` (listeners and their certs: `gateway.yaml`).
 
 No authentication either: the Gateway has no forward-auth. An app that needs login or
 AD-group access control does it itself, as an OIDC client of iam-login
@@ -46,12 +46,11 @@ Traefik would have meant reverting to `IngressRoute` + `Middleware`.
 
 ## Install
 
-### Flux 接管状态
+### Flux 接管
 
-现有 release 为 OCI chart/app `v1.5.6`，且没有 user-supplied values。Git 中固定
-同一版本并已完成分阶段 Flux HelmRelease 接管。第一阶段确认 Kustomization Ready、
-Helm revision 保持为 1，controller/data-plane Pod UID 与入口响应均未变化后，再通过
-独立 PR 解除暂停。OCI 类型 HelmRepository 是按需 chart generator，本身不产生
+release 由 Flux HelmRelease 管理，chart 版本以 `helmrelease.yaml` 为准。接管时分两
+阶段：先暂停登记，确认 Kustomization Ready、Helm revision 未变、controller/data-plane
+Pod UID 与入口响应均未变化后，再通过独立 PR 解除暂停。OCI 类型 HelmRepository 是按需 chart generator，本身不产生
 artifact 或 Ready condition；解除暂停后由 HelmRelease 请求并验证 chart。
 
 `GatewayClass eg` 与 `Gateway eg` 随本目录 Kustomization 由 Flux 管理。接管期间保持
@@ -67,12 +66,13 @@ Git 中声明且值相同的字段，没有改变 listener spec。不得用 `for
 #   "conflict with kubectl-client-side-apply: .spec.versions".
 # Transfer ownership WITHOUT deleting the CRDs (deleting them would delete every
 # Gateway and HTTPRoute):
-helm pull oci://docker.io/envoyproxy/gateway-helm --version v1.5.6 --untar
+# <version> 取 helmrelease.yaml 的 spec.chart.spec.version
+helm pull oci://docker.io/envoyproxy/gateway-helm --version <version> --untar
 kubectl apply --server-side --force-conflicts --field-manager=helm \
   -f gateway-helm/crds/gatewayapi-crds.yaml
 
 helm upgrade --install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \
-  --version v1.5.6 -n envoy-gateway-system --create-namespace
+  --version <version> -n envoy-gateway-system --create-namespace
 
 kubectl apply -f envoy-gateway/gateway.yaml
 ```
@@ -92,11 +92,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.10.127/    # 404 = servi
 `ss -lntp` shows **nothing** on `:80/:443` even when healthy — ServiceLB forwards via
 iptables/NodePort rather than binding. Test with `curl`, not `ss`.
 
-## Outstanding
+## Contour retirement (done)
 
-Contour source manifests were removed from the clean baseline. Live leftovers may
-still exist and must be inventoried before deletion; do not infer live state from
-the archive cleanup. The legacy Git history retains the retired manifests.
+Contour source manifests were removed from the clean baseline, and the live leftovers
+were cleaned up afterwards; on 2026-11-29 the cluster was checked and has no Contour
+resources left (see `clusters/homelab/contour-retirement.md`). The legacy Git history
+retains the retired manifests.
 
 ## 后端 TLS 版本
 
