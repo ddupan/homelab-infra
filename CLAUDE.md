@@ -12,7 +12,7 @@ what is already recorded there.
 
 | stack | folders | pattern |
 |---|---|---|
-| Ansible | `infrastructure/proxmox/`, `infrastructure/samba-ad/`, `infrastructure/openbao/` | `<component>/ansible/{ansible.cfg,inventory/hosts.yml,group_vars/,roles/,*.yml}` |
+| Ansible | `infrastructure/*/ansible/` | `<component>/ansible/{ansible.cfg,inventory/hosts.yml,group_vars/,roles/,*.yml}` |
 | Terraform | per-component roots under `apps/` and `infrastructure/` | `<component>/terraform/{versions,main,variables,outputs}.tf`; states remain isolated |
 | Kubernetes | `platform/` and `apps/` | manifests or Helm `values.yaml` owned by each component |
 | Cinc (Chef) | `infrastructure/chef/` (cookbooks in the `homelab-cookbooks` repo) | policies + locks; `converge.py` bootstraps the client over SSH and converges nodes in parallel (`--why-run` = preview); first SPIRE enrollment is `ansible/enroll.yml`; no server; CI (`chef.yml`) why-runs PRs and applies on merge |
@@ -268,8 +268,8 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   `authorizationEndpoint`/`tokenEndpoint`: without them EG fetches discovery once, never retries, and a
   failed fetch silently drops the OIDC filter (policy `Accepted=False`, users see "Jwt is missing").
 - `platform/cert-manager/` — two ClusterIssuers: `letsencrypt` (DNS-01 via Cloudflare) and
-  `bao-acme` (OpenBao internal PKI). One `*.ad.ddupan.top` wildcard serves every LAN
-  service, deliberately, so per-host names stay out of Certificate Transparency logs.
+  `bao-acme` (OpenBao internal PKI). One wildcard per LAN zone (`*.lab.ddupan.top` for new
+  names, legacy `*.ad.ddupan.top`) serves every LAN service, deliberately, so per-host names stay out of Certificate Transparency logs.
 - **IPAM keeps only address pools** (`infrastructure/network/ipam.yml`; plan and routing roles in its README); the
   used set is **DNS** — creators register their own names in `lab.ddupan.top`, and
   `generate.py --next-free <prefix>` reads the live zone (needs `PDNS_API_KEY`).
