@@ -163,6 +163,18 @@ resource "powerdns_record" "spire_bundle_a" {
   records = ["192.168.10.127"]
 }
 
+# Muse is an external VM with no inbound path, so it gets its pki-spire-nodes node
+# certificate (CN muse.lab.ddupan.top) via ACME DNS-01. Bao's resolver follows this
+# CNAME to the public zone, where lego writes the TXT via Cloudflare; the target name
+# needs no records of its own in this zone.
+resource "powerdns_record" "acme_challenge_muse_cname" {
+  zone    = powerdns_zone.lab.name
+  name    = "_acme-challenge.muse.lab.ddupan.top."
+  type    = "CNAME"
+  ttl     = 300
+  records = ["muse-acme.ddupan.top."]
+}
+
 # Droidian phone (Xperia 5 II) on WiFi; static outside the IX DHCP pool so the
 # k3s node-ip pinned on it and the planned TEE-backed seal endpoint stay put.
 resource "powerdns_record" "pdx206jp_a" {
