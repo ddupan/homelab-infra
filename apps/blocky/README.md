@@ -1,8 +1,9 @@
 # Blocky — LAN resolver, ad-blocker, split-horizon DNS
 
-**Status: DEPLOYED and verified 2026-07-28. NOT yet the LAN resolver** — DHCP still
-hands out the DC/router pair, so only clients querying 192.168.10.127 explicitly
-use it. Flip DHCP to adopt it; `docker compose down` to abandon it.
+**Blocky is the LAN's primary resolver** (192.168.10.127, with the NEC IX as the
+secondary — same wording as the header of `config.yml`). First deployed and verified
+2026-07-28; as of 2026-11-29 DHCP hands it out to clients. To abandon it, point DHCP
+back at the router before `docker compose down`.
 
 Solves three things at once:
 
