@@ -30,7 +30,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: cert-manager
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/cert-manager/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/cert-manager/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -45,7 +45,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: dynamic-runner
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/dynamic-runner/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/dynamic-runner/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -64,7 +64,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: envoy-gateway-system
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/envoy-gateway/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/envoy-gateway/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -79,7 +79,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: external-dns
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/external-dns/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/external-dns/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -94,7 +94,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: external-secrets
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/external-secrets/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/external-secrets/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -111,7 +111,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: flux-system
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/clusters/homelab/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/clusters/homelab/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -124,7 +124,7 @@ metadata:
   name: gitea
   description: Docker Compose on oci-arm, infrastructure/oci/ansible (role gitea)
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/oci/ansible/roles/gitea/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/oci/ansible/roles/gitea/
   links:
     - url: https://git.ddupan.top
       title: Gitea
@@ -145,7 +145,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: gitops-canary
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/http-echo/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/http-echo/
 spec:
   type: service
   owner: user:default/panxiao81
@@ -160,7 +160,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: hydra
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/hydra/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/hydra/
 spec:
   type: service
   owner: user:default/panxiao81
@@ -175,7 +175,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: iam-login
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/iam-login/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/iam-login/
   links:
     - url: https://sso.ddupan.top
       title: SSO
@@ -203,7 +203,7 @@ metadata:
   name: incus
   description: System containers and VMs on laptop (off-cluster)
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/incus/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/incus/
   links:
     - url: https://incus.ad.ddupan.top
       title: Incus UI
@@ -222,7 +222,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: nats
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/nats/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/nats/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -237,7 +237,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: nexus
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/nexus/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/nexus/
   links:
     - url: https://nexus.lab.ddupan.top
       title: Nexus
@@ -256,7 +256,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: monitoring
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/observability/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/observability/
   links:
     - url: https://grafana.lab.ddupan.top
       title: Grafana
@@ -277,7 +277,7 @@ metadata:
   name: openbao
   description: Secrets management and internal CA (off-cluster)
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/openbao/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/openbao/
   links:
     - url: https://bao.lab.ddupan.top:8200/ui/
       title: OpenBao UI
@@ -298,7 +298,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: openebs
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/openebs/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/openebs/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -313,7 +313,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: homepage
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/homepage/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/homepage/
   links:
     - url: https://home.lab.ddupan.top
       title: Homepage
@@ -332,7 +332,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: poweradmin
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/poweradmin/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/poweradmin/
   links:
     - url: https://dns.ad.ddupan.top
       title: Poweradmin (DNS)
@@ -351,7 +351,7 @@ metadata:
   name: proxmox
   description: Proxmox VE cluster (off-cluster)
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/proxmox/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/proxmox/
   links:
     - url: https://pve1.ad.ddupan.top:8006/
       title: Proxmox VE
@@ -370,7 +370,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: research-auto
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/research-auto/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/research-auto/
 spec:
   type: service
   owner: user:default/panxiao81
@@ -387,7 +387,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: seaweedfs
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/seaweedfs/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/seaweedfs/
   links:
     - url: https://s3.ad.ddupan.top
       title: S3 endpoint (API)
@@ -407,7 +407,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: smtp-relay
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/smtp-relay/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/smtp-relay/
 spec:
   type: service
   owner: user:default/panxiao81
@@ -422,7 +422,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: spire-mgmt
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/spire/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/spire/
   links:
     - url: https://spire-oidc.ddupan.top/.well-known/openid-configuration
       title: SPIRE OIDC discovery (API)
@@ -442,7 +442,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-namespace: zot
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/zot/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/zot/
   links:
     - url: https://zot.ad.ddupan.top/v2/
       title: Registry pull (API)
@@ -463,7 +463,7 @@ metadata:
   name: samba-ad
   description: Samba AD domain controller with directory, LDAPS and domain DNS (off-cluster)
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/samba-ad/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/samba-ad/
 spec:
   type: infrastructure
   owner: user:default/panxiao81
@@ -476,7 +476,7 @@ metadata:
   name: shared-postgresql
   description: Shared PostgreSQL — pg-prod / pg-dev (Patroni + PgBouncer, off-cluster); k3s CNPG retired 2026-10-13
   annotations:
-    backstage.io/source-location: url:https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/infrastructure/shared-postgresql/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/shared-postgresql/
 spec:
   type: database
   owner: user:default/panxiao81

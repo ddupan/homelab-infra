@@ -11,6 +11,6 @@ license:
 tags:
   - infrastructure
   - dns
-repository: https://git.ddupan.top/panxiao81/homelab-infra
+repository: https://github.com/ddupan/homelab-infra
 build_ignore:
   - .git
