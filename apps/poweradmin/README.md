@@ -31,7 +31,8 @@ and external-dns deletes only records it holds a TXT marker for.
   `internal-ca` ConfigMap distributed by `platform/trust-manager`). The search filter admits **direct** members of `platform-admins`
   only. That group and the `svc-poweradmin` bind account are in
   `infrastructure/samba-ad/ansible/group_vars/all/vars.yml`.
-- **4.4 cannot auto-provision LDAP users (4.5 can).** Each person needs a local
+- **LDAP users are not auto-provisioned** — this deployment does not enable it
+  (env in `deployment.yaml`, which also pins the image). Each person needs a local
   stub first: log in as `admin`, then Users → Add, give the AD username, tick
   "LDAP authentication", and pick a permission template. From then on they log in
   with their AD password.
