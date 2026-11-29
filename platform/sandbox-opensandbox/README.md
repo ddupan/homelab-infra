@@ -1,9 +1,9 @@
 # Sandbox OpenSandbox
 
 本目录在独立 sandbox k3s 集群部署 OpenSandbox controller、server 与 CRD。Flux 从
-上游 release tag 构建官方 umbrella chart（见下方版本）。不要改为跟随 branch 或 rc tag。
+上游 release tag 构建官方 umbrella chart。不要改为跟随 branch 或 rc tag。
 
-**版本：OpenSandbox `release-1.2.1`**（tag 指向 `db708c218771a8d311356f0e96552c15df6e097a`），chart 在
+**版本：以 `repository.yaml` 的 GitRepository `ref.tag` 为准**（Renovate 按 tag 升级），chart 在
 `manifests/charts/opensandbox`。上游从 1.1.0 起所有组件（server、chart、execd/egress 镜像、SDK）共用一个平台版本；
 GitRepository 跟随正式 `release-x.y.z` tag，不跟 rc。`values.yaml` 的 server `configToml` 必须显式写 execd 与
 egress 镜像，`renovate.json` 用同一个 depName 让它们与 tag 在同一个 PR 里一起升级。

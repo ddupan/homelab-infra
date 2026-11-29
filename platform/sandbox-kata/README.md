@@ -1,9 +1,9 @@
 # Sandbox Kata Containers
 
-本目录通过 Flux 安装 Kata Containers 4.1.0，只启用 Cloud Hypervisor 的 Rust
+本目录通过 Flux 安装 Kata Containers（版本见 `repository.yaml`），只启用 Cloud Hypervisor 的 Rust
 runtime，并创建明确命名的 `kata-clh-runtime-rs` RuntimeClass。OpenSandbox 的 VM
 Pool 必须显式选择该 RuntimeClass；不创建含义不明确的 `kata` 默认别名。
-OCI chart 同时固定到已验证的 4.1.0 artifact digest，升级时必须重新执行本页验收。
+OCI chart 在 `repository.yaml` 中同时固定 tag 与已验证的 artifact digest，升级时必须重新执行本页验收。
 
 安装使用官方 `kata-deploy` chart 的 `job` 模式。每次 install/upgrade 由 dispatcher
 逐个节点创建短生命周期、可修改 host 的安装 Job，写入 Kata artifacts 和 K3s containerd
@@ -51,9 +51,10 @@ guest 内启动临时 SPIRE Agent，并满足以下约束：
 `spiffe://ddupan.top/ci/poc/task/build` X.509-SVID，Pod 正常退出。PoC 资源随后全部清理，
 中央 SPIRE 恢复声明式配置。
 
-SPIRE 1.15.3 已支持 `use_pod_uid_for_agent_id`，但当前使用的 hardened chart 0.30.2
-尚未把它暴露到 values/template。正式部署应先给 chart 补齐该字段并向上游提交，随后
-采用包含修复的 release；不得把手工修改 Server ConfigMap 作为运行方案。
+SPIRE Server 本身支持 `use_pod_uid_for_agent_id`，但上游 hardened chart 未把它暴露到
+values/template，因此中央 SPIRE 使用补齐该字段的内部 fork chart，并以独立的
+`sandbox-kata` profile 启用（见 `platform/spire/README.md` 与 `platform/spire/values.yaml`）；
+不得把手工修改 Server ConfigMap 作为运行方案。
 
 ## 上线验收
 
