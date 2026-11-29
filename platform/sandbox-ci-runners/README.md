@@ -71,7 +71,7 @@ kubectl -n opensandbox logs deploy/opensandbox-identity -f
 - `401`：检查 homelab ExternalSecret Ready 和文件挂载，不打印 Secret；
 - `PoolCapacityExhausted`：检查 `ci-vm` 的 `poolMax` 及残留 BatchSandbox；
 - runner 等待 SVID：核对 allocation Pod UID、ClusterStaticEntry parentID、guest Agent 日志；
-- runner 等待 token：核对 `192.168.10.127:8787` 的 sandbox 到 homelab 路由；
+- runner 等待 token：核对 sandbox 到 homelab facade `192.168.10.127:30443` 的路由（facade 定义见 `platform/dynamic-runner/`）；
 - Docker 任务失败：检查 workflow 的 job-local dockerd 日志及
   `/var/run/docker.sock`；Pool 不提供共享或常驻 daemon。
 - kind node 的 systemd 报 `Failed to create /init.scope` 或 `Structure needs
