@@ -13,9 +13,8 @@ sudo k3s kubectl apply -f clusters/homelab/flux-system/gotk-components.yaml
 sudo k3s kubectl apply -f clusters/homelab/flux-system/gotk-sync.yaml
 ```
 
-`GitRepository/flux-system` 通过集群内 Gitea Service 读取公开仓库，不需要长期
-管理员 token，也不依赖 Cloudflare、公网 DNS 或 Envoy Gateway。Gitea 暂时不可用
-时，已经应用的资源继续运行，Flux 在 Gitea 恢复后重新同步。
+`GitRepository/flux-system` 匿名读取公开仓库（地址见 `flux-system/gotk-sync.yaml`），不需要
+长期 token。源暂时不可达时，已经应用的资源继续运行，Flux 在源恢复后重新同步。
 
 root Kustomization 从 `./clusters/homelab` 开始 reconciliation。初始设置
 `prune: false`；在逐项审计现有资源和 field ownership 之前不得开启全局 prune。

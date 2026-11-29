@@ -5,8 +5,8 @@ reconciliation 入口。LXC、PostgreSQL、K3s、固定版本的 Flux controller
 sync 由 `infrastructure/sandbox-cluster/` 中的 Ansible 管理；本目录只组合集群内
 workload。
 
-Flux 通过 `https://git.ddupan.top/panxiao81/homelab-infra.git` 读取公开仓库。
-Ansible 将 homelab CA 注入 `GitRepository/flux-system` 引用的同名 Secret，不使用
+Flux 匿名读取公开仓库，地址见 `infrastructure/sandbox-cluster/ansible/inventory/group_vars/all.yml`
+的 `sandbox_flux_repository_url`。Ansible 将 homelab CA 注入 `GitRepository/flux-system` 引用的同名 Secret，不使用
 长期 Git 凭据。root Kustomization 从 `./clusters/sandbox` 开始 reconciliation，
 初始保持 `prune: false`。
 
