@@ -92,11 +92,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.10.127/    # 404 = servi
 `ss -lntp` shows **nothing** on `:80/:443` even when healthy — ServiceLB forwards via
 iptables/NodePort rather than binding. Test with `curl`, not `ss`.
 
-## Outstanding
+## Contour retirement (done)
 
-Contour source manifests were removed from the clean baseline. Live leftovers may
-still exist and must be inventoried before deletion; do not infer live state from
-the archive cleanup. The legacy Git history retains the retired manifests.
+Contour source manifests were removed from the clean baseline, and the live leftovers
+were cleaned up afterwards; on 2026-11-29 the cluster was checked and has no Contour
+resources left (see `clusters/homelab/contour-retirement.md`). The legacy Git history
+retains the retired manifests.
 
 ## 后端 TLS 版本
 
