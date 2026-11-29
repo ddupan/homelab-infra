@@ -6,10 +6,6 @@ Ansible 管 LXC、etcd 账号与成员增删；独立 Terraform root 管现有 B
 不管理 CA 或秘密值。
 旧 Ansible Vault 不在本次迁移范围。
 
-状态：2026-09-25 已部署三成员 etcd，启用 Bao mTLS 和 RBAC；三个端点健康检查通过。
-PVE 两个 LXC 的 rootfs 已通过 `pct move-volume` 从 local-lvm 迁入 `pve-rg` SSD DRBD 池，
-保留容器与 etcd 数据。当前 PVE LXC 迁卷要求停止容器，维护入口按成员串行执行，回归健康后再处理下一个。
-
 | 成员 | 承载 | 地址 | 资源 |
 | --- | --- | --- | --- |
 | etcd-pve1 | pve1 新无特权 LXC 150 | 10.60.0.20 | 1 core / 1536 MiB / 8 GiB SSD DRBD |
@@ -87,6 +83,7 @@ IPAM 看到这些地址的唯一途径，见 `infrastructure/dns/README.md`。�
 
 Cinc 不重启 etcd：etcd.yml、unit 或二进制变化后 `homelab_data_restart_pending` 为 1
 （`SharedDataRestartPending`），逐个成员手动重启，每次确认全部端点健康、raft 追平后再下一个。
+PVE LXC 迁卷（`pct move-volume`）要求停止容器，同样按成员串行执行，回归健康后再处理下一个。
 
 原来的 laptop 续签控制端随 etcd-laptop 退出停用（etcd-pve1/2 的证书因此一度无人续签，直到 #791
 迁入 Cinc），它和 Ansible 的安装 role（`site.yml`、`shared_etcd`）已从仓库删除。
@@ -184,9 +181,10 @@ loopback 三成员集成测试随 role 一起删除；下面 2026-09-25 的记�
 2026-09-25 验证结果：Terraform validate 通过；Ansible lint 零文件级问题；隔离三成员测试通过，
 认证初始化与消费者第二次执行均 `changed=0`，包含 gateway 写入、密码漂移拒绝、快照离线恢复、
 停止一成员后继续写入。测试低负载 RSS 约 36.6–40.4 MiB/成员，仅作开销参考。
-现场验证：Bao PKI roles/policies 已应用，三成员已签发证书并启动；认证初始化与
-`patroni-pg-prod` 账号创建成功，随机密码已保存 Bao，实际 gateway 登录验证通过。
-两台 LXC 的 rootfs 均为 `pve-rg`，运行状态正常；迁移后全部端点成功提交健康探测。
+现场验证：Bao PKI roles/policies 已应用，三成员 etcd 已签发证书并启动，启用 Bao mTLS 和 RBAC，
+三个端点健康检查通过；认证初始化与 `patroni-pg-prod` 账号创建成功，随机密码已保存 Bao，
+实际 gateway 登录验证通过。PVE 两台 LXC 的 rootfs 经 `pct move-volume` 从 local-lvm 迁入
+`pve-rg` SSD DRBD 池，保留容器与 etcd 数据，运行状态正常；迁移后全部端点成功提交健康探测。
 现有监控已接入；自动续签已启用；备份/证书年龄告警于 2026-09-27 补齐并启用。PostgreSQL 部署状态见其 README。
 
 监控接入验收（2026-09-25）：三个 `up{job="shared-etcd"}` 均为 1，六条规则 health=ok，
