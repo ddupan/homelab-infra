@@ -67,9 +67,14 @@ set protocols bgp neighbor {{ n }} peer-group '{{ g.name }}'
 
 {# --- management --- #}
 set service ssh port 22
-set pki openssh bao-ssh-user-ca public type '{{ vyos_ssh_user_ca.split()[0] }}'
-set pki openssh bao-ssh-user-ca public key '{{ vyos_ssh_user_ca.split()[1] }}'
-set service ssh trusted-user-ca 'bao-ssh-user-ca'
+{# Bao's SSH user CAs as cert-authority lines in vyos's authorized_keys, not `pki openssh` +
+   `service ssh trusted-user-ca`: that path takes one CA and only type ssh-rsa (VyOS 2025.11). #}
+{% for ref in vyos_ssh_user_ca_issuers %}
+{%   set ca = lookup('ansible.builtin.url', vyos_ssh_user_ca_url ~ '/' ~ ref ~ '/public_key') | trim %}
+set system login user vyos authentication public-keys bao-ca-{{ ref }} type '{{ ca.split()[0] }}'
+set system login user vyos authentication public-keys bao-ca-{{ ref }} key '{{ ca.split()[1] }}'
+set system login user vyos authentication public-keys bao-ca-{{ ref }} options 'cert-authority'
+{% endfor %}
 {# --- monitoring: built-in exporters. node-exporter's textfile collector carries the
      unit states written by vyos-unit-metrics (vyos-monitoring.yml); VyOS's node_exporter
      runs only the default collectors, which have no systemd. --- #}

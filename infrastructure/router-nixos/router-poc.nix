@@ -83,7 +83,8 @@
   };
 
   # 只信 Bao 签发的短期证书（同 openbao_ssh_ca_trust），不放长期 authorized_keys。
-  # 公钥取自 bao 的未认证端点 /v1/ssh-client-signer/public_key，CA 轮换时要更新这里。
+  # 公钥取自 bao 的未认证端点 /v1/ssh-client-signer/issuer/<ref>/public_key，每个受信 issuer 一行；
+  # 与 openbao_ssh_ca_trust 的 openbao_ssh_ca_issuers 保持一致（openbao README「Rotating the SSH CA」）。
   services.openssh = {
     enable = true;
     settings = {
@@ -95,6 +96,7 @@
   };
   environment.etc."ssh/openbao_user_ca.pub".text = ''
     ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDKtYZFrLM4P/5PNXSI7230vmqzgwxQuWfsckv9LmSwDCUe1ZRXaxs5bt1wprrZsAspa8qEJvvDciC1z8wyMakDzSPHWAL1MoBVHD2rOtkOFTqfFQmg0FgUDSTy37DVEMAHKD/DEYJdRWSdk5Pv+XyCfQFFk1q2U5IDApGPonwtscHjgeowvXRXj2Omon0ac6kwK2xLMvMkSMBJv1Cz3cdD2vIxvtkaKriSPSuwPRhyK4Br4zN2uCrQu7VMYrf/nHPPyOr/U7hRXe46Z7hO/oAp1H/XqmbS+Mr63Uc9egzFmOedF3yjXS1IkYtEDfmwoLpytDvkiI7tbdez2iaa6SyPOy5W9uSnkP2XQIKXYYtN0QXziOFFrqmXg/VvY389YhYRirwSgqjnv+hOai7r3PQeQm7lmVxl+sQnRtey8gXV5GNUyKIG+Jwiu5z7QnnT1BG3JFCjfqN7Q43HdujvXWxFWKPj4fEoANFriOHQ/sJpx2Rf1LJQBh0zqB1Ziyq5D8eVpi342A2pS9Jqy0gxDBzN7ICBefvotw7a2bY3phtlpZFsblVXolXYUOHs5K6KKzMeJBZDdqk9sQ9uKJnPY1ci2BT/ZA6VkK5th5VlBBT5jj7vuUsWQezGGi8M7NCK4x/5x84dA8fy+3nyUHssIqhDSZ2cw8LVPNr9o7Bw3ie71w==
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAING6vi559rgSn0M5zoSX1HVD/blJRpihrsnjd1yHSyJN
   '';
 
   services.qemuGuest.enable = true;

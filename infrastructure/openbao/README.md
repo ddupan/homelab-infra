@@ -328,7 +328,72 @@ ssh -i /run/agent/id <user>@<node>
 ```
 
 Each no-root target trusts the CA via one line in `~/.ssh/authorized_keys` (the play
-prints it): `cert-authority,principals="<node>",restrict,pty <ca-pubkey>`.
+prints it): `cert-authority,principals="<node>",restrict,pty <ca-pubkey>` — one line per
+trusted issuer, so two during a rotation.
+
+## Rotating the SSH CA
+
+The `ssh-client-signer` mount holds several **issuers**; `sign/<role>` uses the default one
+(every role has `issuer_ref=default`, `algorithm_signer=default`, so the roles in
+`terraform/ssh.tf` need no change). Hosts trust a **list** of issuers, fetched from the
+unauthenticated `issuer/<ref>/public_key` endpoint and written one per line to
+`TrustedUserCAKeys`. The list lives in four places — keep them in step:
+
+| Where | What |
+|---|---|
+| `ansible/roles/openbao_ssh_ca_trust/defaults/main.yml` `openbao_ssh_ca_issuers` | bao1, laptop, PVE nodes, sandbox LXCs (`trust-ssh-ca.yml`) |
+| homelab-cookbooks `homelab_base` attribute `ssh_ca_issuers` | every Cinc node (dc1, etcd, LBs, compute, ayatori) |
+| `../proxmox/ansible/roles/vyos_router/defaults/main.yml` `vyos_ssh_user_ca_issuers` | VyOS: `cert-authority` keys on user `vyos` (its `pki openssh` takes only one ssh-rsa CA) |
+| `../router-nixos/router-poc.nix` `ssh/openbao_user_ca.pub` | the NixOS router PoC, keys inline |
+
+Done once (2026-11) to replace the original `ssh-rsa` CA, which SwiftNIO SSH (Tenohira)
+cannot parse, with `ed25519-2026`. A new install bootstraps ed25519 directly
+(`openbao_ssh_ca_issuer_name`). The steps, with `NEW` the new issuer's name and `OLD` the
+current default's id (`bao read ssh-client-signer/config/issuers`):
+
+1. **Create the new issuer, default unchanged.** Nothing signs with it yet.
+
+   ```bash
+   bao write ssh-client-signer/issuers/import/NEW generate_signing_key=true key_type=ed25519 set_default=false
+   bao read ssh-client-signer/config/issuers                                # default still OLD
+   curl -s https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer/NEW/public_key  # ssh-ed25519 …
+   ```
+
+   Never `bao write ssh-client-signer/config/ca …` for this: it replaces the default issuer,
+   and `bao delete ssh-client-signer/config/ca` deletes **all** issuers.
+
+2. **Trust both.** Put `[OLD, NEW]` in all four lists (one PR here, one in homelab-cookbooks),
+   then roll out, previewing first:
+   - `cd ansible && ansible-playbook trust-ssh-ca.yml --check --diff`, then without `--check`.
+     Run it **on the laptop**: its inventory entry is `ansible_connection: local`.
+   - Cinc: merge the cookbook PR and its release PR, bump `homelab_base` in
+     `../chef/policies/*.rb` + locks; `chef.yml` why-runs on the PR and converges on merge.
+   - `cd ../proxmox/ansible && ansible-playbook vyos.yml --check --diff`, then apply.
+   - router-nixos: rebuild the PoC (its README).
+
+   Check on a host: `ssh-keygen -lf /etc/ssh/openbao_user_ca.pub` lists two keys (RSA and ED25519).
+
+3. **Switch the default.** From here every new cert is signed by NEW.
+
+   ```bash
+   bao write ssh-client-signer/config/issuers default=NEW
+   ```
+
+   Rollback is the same write with `default=OLD`; both stay trusted until step 5.
+
+4. **Re-sign.** CI and agents sign per job and pick up NEW by themselves. Humans re-sign
+   (`human-dev`; Tenohira requests a fresh cert). Check: `ssh-keygen -Lf <cert>` shows
+   `Signing CA: ED25519`, and logging in to a host from each list above works.
+
+5. **Drop OLD after the longest cert TTL** (`human-dev` `max_ttl` 7d). Remove OLD from the
+   four lists and roll out as in step 2, then delete the issuer (irreversible):
+
+   ```bash
+   bao delete ssh-client-signer/issuer/OLD
+   ```
+
+   VyOS's `pki openssh bao-ssh-user-ca` entry was removed in step 2; its owned path in
+   `vyos_router` can go with OLD.
 
 ## Operational notes
 

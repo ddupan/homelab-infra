@@ -1,10 +1,11 @@
 ---
 # Trust bao's SSH user CA on this host. Requires root (writes sshd config).
 
-- name: Fetch bao's SSH CA public key (once, on the control node)
+- name: Fetch bao's SSH CA public keys (once, on the control node)
   ansible.builtin.uri:
-    url: "{{ openbao_ssh_ca_url }}"
+    url: "{{ openbao_addr }}/v1/{{ openbao_ssh_mount }}/issuer/{{ item }}/public_key"
     return_content: true
+  loop: "{{ openbao_ssh_ca_issuers }}"
   delegate_to: localhost
   run_once: true
   become: false
@@ -14,23 +15,26 @@
   register: _ssh_ca_fetch
   when: openbao_ssh_ca_pubkey | length == 0
 
-- name: Resolve the CA public key (an explicit var wins over the fetched one)
+- name: Resolve the CA public keys (an explicit var wins over the fetched ones)
   ansible.builtin.set_fact:
     _openbao_ssh_ca: >-
-      {{ openbao_ssh_ca_pubkey if (openbao_ssh_ca_pubkey | length > 0)
-         else (_ssh_ca_fetch.content | default('') | trim) }}
+      {{ (openbao_ssh_ca_pubkey.splitlines() if (openbao_ssh_ca_pubkey | length > 0)
+          else (_ssh_ca_fetch.results | map(attribute='content')))
+         | map('trim') | select | list }}
 
-- name: Assert we have a real SSH CA public key
+- name: Assert we have only real SSH CA public keys
   ansible.builtin.assert:
     that:
-      - _openbao_ssh_ca is search('^ssh-(rsa|ed25519|ecdsa)')
+      - _openbao_ssh_ca | length > 0
+      - _openbao_ssh_ca | reject('search', '^(ssh-(rsa|ed25519)|ecdsa-sha2-)') | list | length == 0
     fail_msg: >-
-      No valid SSH CA public key. Set openbao_ssh_ca_pubkey, or make
-      {{ openbao_ssh_ca_url }} reachable from the control node.
+      No valid SSH CA public keys. Set openbao_ssh_ca_pubkey, or make
+      {{ openbao_addr }}/v1/{{ openbao_ssh_mount }}/issuer/<ref>/public_key reachable from the
+      control node for each of {{ openbao_ssh_ca_issuers }}.
 
-- name: Install the SSH CA public key
+- name: Install the SSH CA public keys
   ansible.builtin.copy:
-    content: "{{ _openbao_ssh_ca }}\n"
+    content: "{{ _openbao_ssh_ca | join('\n') }}\n"
     dest: "{{ openbao_ssh_ca_file }}"
     owner: root
     group: root
