@@ -258,7 +258,8 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   installed, dropping `UsePAM yes`, and locked-password accounts are then refused. Restarting
   `incus.service` is safe for running instances (`KillMode=process`).
 - `platform/envoy-gateway/` — **the LAN ingress**. Gateway API; Envoy holds 192.168.10.127 and
-  routes `*.ad.ddupan.top` by Host header. Adding a service = an `HTTPRoute` (external-dns
+  routes by Host header. Services default to `*.lab.ddupan.top`; `*.ad.ddupan.top` is only for
+  machines actually joined to AD. Adding a service = an `HTTPRoute` (external-dns
   publishes its `*.lab.ddupan.top` name; no new `ad.ddupan.top` records) + a health probe in `platform/observability/metrics/probes/probes.yaml`
   (and removing one = deleting its probe); no cert work (see `platform/cert-manager/`). There is **no
   forward-auth** at the Gateway (it went with Authelia): an app needing login or AD-group→role
@@ -269,8 +270,8 @@ recovered, so `.vault_pass.gpg` is the authoritative recovery path.
   `authorizationEndpoint`/`tokenEndpoint`: without them EG fetches discovery once, never retries, and a
   failed fetch silently drops the OIDC filter (policy `Accepted=False`, users see "Jwt is missing").
 - `platform/cert-manager/` — two ClusterIssuers: `letsencrypt` (DNS-01 via Cloudflare) and
-  `bao-acme` (OpenBao internal PKI). One wildcard per LAN zone (`*.lab.ddupan.top` for new
-  names, legacy `*.ad.ddupan.top`) serves every LAN service, deliberately, so per-host names stay out of Certificate Transparency logs.
+  `bao-acme` (OpenBao internal PKI). One wildcard per LAN zone (`*.lab.ddupan.top`, the
+  service default, and legacy `*.ad.ddupan.top`) serves every LAN service, deliberately, so per-host names stay out of Certificate Transparency logs.
 - **IPAM keeps only address pools** (`infrastructure/network/ipam.yml`; plan and routing roles in its README); the
   used set is **DNS** — creators register their own names in `lab.ddupan.top`, and
   `generate.py --next-free <prefix>` reads the live zone (needs `PDNS_API_KEY`).
