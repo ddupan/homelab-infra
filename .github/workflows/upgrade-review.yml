@@ -45,8 +45,9 @@ jobs:
           # The PR author is Renovate: the action refuses bot-initiated runs unless the bot is listed,
           # and treats a non-collaborator's checkout as untrusted (no commands that run its code).
           # The job's `if` already limits this to Renovate's own branches in this repository, and
-          # building the upgraded code is part of the review.
-          allowed_bots: renovate
+          # building the upgraded code is part of the review. ddupan-bot is listed too because the
+          # regenerate workflow pushes lock-regeneration commits to these PRs as that bot.
+          allowed_bots: renovate,ddupan-bot
           restrict_untrusted_prs: 'false'
           use_sticky_comment: true
           additional_permissions: |
