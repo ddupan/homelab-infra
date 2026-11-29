@@ -24,6 +24,9 @@ openbao_kv_path: "kv"
 
 # --- SSH certificate authority (short-lived agent certs) ---
 openbao_ssh_mount: "ssh-client-signer"
+# Name of the issuer the first bootstrap generates (ed25519). Hosts trust issuers by ref,
+# see openbao_ssh_ca_issuers in roles/openbao_ssh_ca_trust.
+openbao_ssh_ca_issuer_name: "ed25519-2026"
 # Principals allowed at sign time. "*" is permissive — real per-node scoping is the
 # `principals="..."` option on each target's `cert-authority` authorized_keys line.
 # Tighten to an explicit list (e.g. "nodeA,nodeB,ansible") for a second gate.

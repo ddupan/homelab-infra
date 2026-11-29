@@ -6,11 +6,15 @@
 openbao_ssh_mount: "ssh-client-signer"
 openbao_addr: "https://bao.lab.ddupan.top:8200"
 
-# The CA public key. Leave empty to fetch it (once, from the control node) from bao's
-# UNAUTHENTICATED public_key endpoint — so it stays current even after a CA rotation.
-# Set it explicitly to pin a key or work offline.
+# Issuers whose public keys sshd trusts, one line each in openbao_ssh_ca_file. Fetched
+# (once, from the control node) from bao's UNAUTHENTICATED issuer/<ref>/public_key endpoint.
+# During a CA rotation this lists the old and the new issuer (README "Rotating the SSH CA");
+# the homelab_base cookbook, vyos_router and router-nixos carry the same list.
+openbao_ssh_ca_issuers:
+  - 2a23763d-fa0a-7d7f-d74e-f98d6d932066   # ssh-rsa, the original CA — remove after the rotation
+  - ed25519-2026
+# Set explicitly (one key per line) to pin the keys or work offline; skips the fetch.
 openbao_ssh_ca_pubkey: ""
-openbao_ssh_ca_url: "{{ openbao_addr }}/v1/{{ openbao_ssh_mount }}/public_key"
 
 openbao_ssh_ca_file: "/etc/ssh/openbao_user_ca.pub"
 openbao_ssh_ca_dropin: "/etc/ssh/sshd_config.d/50-openbao-ca.conf"

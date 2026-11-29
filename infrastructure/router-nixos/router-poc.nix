@@ -83,7 +83,8 @@
   };
 
   # 只信 Bao 签发的短期证书（同 openbao_ssh_ca_trust），不放长期 authorized_keys。
-  # 公钥取自 bao 的未认证端点 /v1/ssh-client-signer/public_key，CA 轮换时要更新这里。
+  # 公钥取自 bao 的未认证端点 /v1/ssh-client-signer/issuer/<ref>/public_key，每个受信 issuer 一行；
+  # 与 openbao_ssh_ca_trust 的 openbao_ssh_ca_issuers 保持一致（openbao README「Rotating the SSH CA」）。
   services.openssh = {
     enable = true;
     settings = {

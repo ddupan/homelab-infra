@@ -141,14 +141,18 @@ vyos_owned_paths:
   - policy
   - nat
   - service ssh (?:port|trusted-user-ca)
-  - pki openssh bao-ssh-user-ca
+  - pki openssh bao-ssh-user-ca   # unused since the ed25519 CA; owned so the old entry is deleted
+  - system login user vyos authentication public-keys bao-ca-\S+
   - service monitoring prometheus
   - service dhcp-server
   - service router-advert
   - service dns forwarding
 
-# Bao's SSH user CA ("ssh-rsa AAAA..."), fetched on the control node at render time like the Linux
-# role openbao_ssh_ca_trust does, so a CA rotation needs no edit here. Agents then reach the
-# router with 5-minute certs (principal vyos) instead of the operator's key.
-vyos_ssh_user_ca_url: https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/public_key
-vyos_ssh_user_ca: "{{ lookup('ansible.builtin.url', vyos_ssh_user_ca_url) | trim }}"
+# Bao's SSH user CAs, fetched on the control node at render time like the Linux role
+# openbao_ssh_ca_trust does, from the same issuer list (keep the two in step during a CA
+# rotation, README "Rotating the SSH CA"). Agents then reach the router with 5-minute certs
+# (principal vyos) instead of the operator's key.
+vyos_ssh_user_ca_issuers:
+  - 2a23763d-fa0a-7d7f-d74e-f98d6d932066   # ssh-rsa, the original CA — remove after the rotation
+  - ed25519-2026
+vyos_ssh_user_ca_url: https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer

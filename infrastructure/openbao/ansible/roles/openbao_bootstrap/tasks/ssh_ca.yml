@@ -22,7 +22,11 @@
   no_log: "{{ openbao_no_log }}"
 
 - name: Generate the SSH CA signing key (once)
-  ansible.builtin.command: "bao write {{ openbao_ssh_mount }}/config/ca generate_signing_key=true"
+  # ed25519, not the engine's default ssh-rsa: SwiftNIO SSH (the Tenohira iOS app) cannot parse
+  # certs from an RSA CA. A later rotation adds an issuer via issuers/import instead (README).
+  ansible.builtin.command: >-
+    bao write {{ openbao_ssh_mount }}/config/ca generate_signing_key=true
+    key_type=ed25519 issuer_name={{ openbao_ssh_ca_issuer_name }}
   environment: "{{ openbao_cli_env }}"
   when: ssh_ca_check.rc != 0
   register: ssh_ca_gen
