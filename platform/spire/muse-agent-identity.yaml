@@ -1,0 +1,21 @@
+# Muse (Meta Muse), an external AI agent on its own VM outside Kubernetes. The VM runs a host SPIRE
+# Agent attested by x509pop with a node certificate (CN muse.lab.ddupan.top, issued by Bao's
+# pki-spire-nodes CA), the same way as the Cinc hosts. This entry only issues the SVID; what it
+# can do is gated by Bao's jwt-spire role `muse-agent` (exact subject, SSH signing only).
+# unix:uid:0 hands this identity to every process on the VM: acceptable only while the VM stays
+# single-purpose and everything on it runs as root. Anything else landing there needs its own uid.
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: muse-agent
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  # Parent is the stable node alias node-muse in spire-node-aliases.yaml, not the raw agent ID:
+  # an x509pop agent ID embeds the leaf certificate fingerprint and changes on every renewal.
+  # No value here waits on enrollment; this can be merged as-is.
+  parentID: spiffe://ddupan.top/node/muse
+  spiffeID: spiffe://ddupan.top/agent/muse
+  selectors:
+    - unix:uid:0

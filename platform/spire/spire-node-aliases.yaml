@@ -170,3 +170,16 @@ spec:
   spiffeID: spiffe://ddupan.top/node/compute-dev-3
   selectors:
     - x509pop:subject:cn:compute-dev-3.lab.ddupan.top
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: node-muse
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/spire/server
+  spiffeID: spiffe://ddupan.top/node/muse
+  selectors:
+    - x509pop:subject:cn:muse.lab.ddupan.top

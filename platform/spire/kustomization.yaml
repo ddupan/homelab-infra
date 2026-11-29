@@ -26,6 +26,7 @@ resources:
   - httproute.yaml
   - certificate.yaml
   - local-development-identity.yaml
+  - muse-agent-identity.yaml
   - spire-node-aliases.yaml
   - github-ci.yaml
   - etcd-members.yaml

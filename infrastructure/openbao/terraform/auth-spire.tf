@@ -56,6 +56,28 @@ resource "vault_jwt_auth_backend_role" "local_development" {
   token_max_ttl           = 900
 }
 
+# Muse (Meta Muse), the external AI agent on its own VM outside Kubernetes. Its host SPIRE
+# Agent attests with an x509pop node certificate (platform/spire/muse-agent-identity.yaml). Keep the subject
+# exact: this role grants SSH certificate signing only (ai-agent-ssh), and deliberately
+# nothing else: no KV, no spire-poc, no default policy.
+resource "vault_jwt_auth_backend_role" "muse_agent" {
+  backend   = vault_jwt_auth_backend.spire.path
+  role_name = "muse-agent"
+  role_type = "jwt"
+
+  user_claim        = "sub"
+  bound_audiences   = ["openbao"]
+  bound_claims_type = "string"
+  bound_claims = {
+    sub = "spiffe://ddupan.top/agent/muse"
+  }
+
+  token_policies          = [vault_policy.ai_agent_ssh.name]
+  token_no_default_policy = true
+  token_ttl               = 300
+  token_max_ttl           = 900
+}
+
 # Every repository publishes TechDocs from a job named `techdocs` through
 # panxiao81/ci-actions/publish-techdocs. The job key comes from Gitea's trusted
 # task payload (gitea-dynamic-runner taskidentity), not from workflow input.
