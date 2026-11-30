@@ -29,4 +29,7 @@ infrastructure/oci/k0s/run.py apply
   特殊字符只用 `_`（DSN 不用转义，envsubst 不会当变量）。
 - **quota 满时替换节点**：先删后建，新启动盘创建会因旧盘尚未回收报 `400-QuotaExceeded bootVolumeQuota`，
   等旧盘从列表消失后重跑失败的 job。
+- **换镜像（`source_id`）是原地更新**：OCI 先建新启动盘再删旧盘，quota 满时直接 `bootVolumeQuota` 失败。
+  做法：`oci compute instance terminate --preserve-boot-volume false`，等启动盘回收，重跑 apply（refresh 发现实例
+  没了就新建）；新节点是新的 k0s CA，先 `DROP DATABASE kine` 再 `run.py apply`。2026-11-30 换 26.04 时这样做的。
 - busybox 的 `wget` 连 Bao 的 TLS 会失败，测网络用 `curlimages/curl`。
