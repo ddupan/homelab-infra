@@ -9,7 +9,7 @@ collections:
                                 # NOT community.general — see CLAUDE.md
   - name: community.hashi_vault
   - name: community.proxmox
-    version: 2.0.0
+    version: 2.1.0
   # The linbit.linstor modules need python-linstor on the controller host
   # (via linstor-client).
   - name: linbit.linstor
