@@ -5,3 +5,8 @@ output "arm_public_ip" {
 output "private_ips" {
   value = { for k, v in local.vms : k => v.ip }
 }
+
+output "win_admin_password" {
+  value     = random_password.win_admin.result
+  sensitive = true
+}

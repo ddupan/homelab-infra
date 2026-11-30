@@ -48,6 +48,20 @@ resource "azurerm_network_security_group" "this" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+
+  # WireGuard from vyos-rtr. It dials out from behind double NAT, so the source is the
+  # home WAN address, which is dynamic; WireGuard drops unauthenticated packets silently.
+  security_rule {
+    name                       = "wireguard"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Udp"
+    source_port_range          = "*"
+    destination_port_range     = "51820"
+    source_address_prefix      = "*"
+    destination_address_prefix = "10.0.1.10"
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "this" {
@@ -74,21 +88,25 @@ locals {
       sku  = "server-arm64"
       pip  = azurerm_public_ip.arm.id
       ip   = "10.0.1.10"
+      # Tunnel endpoint to vyos-rtr: forwards between the VNet and WireGuard.
+      forward = true
     }
     az-amd = {
-      size = "Standard_B2ats_v2"
-      sku  = "server"
-      pip  = null
-      ip   = "10.0.1.11"
+      size    = "Standard_B2ats_v2"
+      sku     = "server"
+      pip     = null
+      ip      = "10.0.1.11"
+      forward = false
     }
   }
 }
 
 resource "azurerm_network_interface" "vm" {
-  for_each            = local.vms
-  name                = each.key
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  for_each              = local.vms
+  name                  = each.key
+  location              = azurerm_resource_group.this.location
+  resource_group_name   = azurerm_resource_group.this.name
+  ip_forwarding_enabled = each.value.forward
 
   ip_configuration {
     name                          = "primary"
@@ -162,4 +180,27 @@ resource "azurerm_storage_share" "files" {
   storage_account_id = azurerm_storage_account.this.id
   # Hard cap at the free 5 GB so it cannot grow into billed capacity.
   quota = 5
+}
+
+# Home prefixes go to az-arm, which carries them over WireGuard to vyos-rtr (eBGP;
+# infrastructure/azure/ansible). The same set VyOS exports to OCI.
+resource "azurerm_route_table" "this" {
+  name                = "homelab"
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+
+  dynamic "route" {
+    for_each = { lan = "192.168.10.0/24", sdn = "10.60.0.0/14" }
+    content {
+      name                   = route.key
+      address_prefix         = route.value
+      next_hop_type          = "VirtualAppliance"
+      next_hop_in_ip_address = local.vms["az-arm"].ip
+    }
+  }
+}
+
+resource "azurerm_subnet_route_table_association" "this" {
+  subnet_id      = azurerm_subnet.this.id
+  route_table_id = azurerm_route_table.this.id
 }
