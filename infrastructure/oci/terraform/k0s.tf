@@ -33,6 +33,10 @@ resource "oci_core_instance" "k0s" {
 
   metadata = {
     ssh_authorized_keys = var.instance_metadata["ssh_authorized_keys"]
+    user_data = base64encode(templatefile("${path.module}/templates/k0s-cloud-init.yaml", {
+      # 与 openbao_ssh_ca_trust role 的 openbao_ssh_ca_issuers 一致。
+      issuers = "2a23763d-fa0a-7d7f-d74e-f98d6d932066 ed25519-2026"
+    }))
   }
 
   # 镜像写死，不用 data source：新镜像发布不能导致节点被替换。

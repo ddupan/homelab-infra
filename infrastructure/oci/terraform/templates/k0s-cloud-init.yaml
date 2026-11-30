@@ -1,0 +1,29 @@
+#cloud-config
+# k0s 节点首次启动时信任 Bao 的 SSH user CA，agent 才能用短期证书登录（k0sctl、排障）。
+# 节点是可重建的，不能指望有人手动跑一次 openbao_ssh_ca_trust role（oci-arm 2026-11-13 就是这么装的）。
+# issuer 列表与 infrastructure/openbao/ansible/roles/openbao_ssh_ca_trust/defaults/main.yml 保持一致；
+# 公钥在启动时从 Bao 的免认证端点取，不写死，CA 轮换时不必替换节点。
+# lab.ddupan.top 在 OCI 的默认解析器里查不到，所以 --resolve 到 Bao 的 LAN 地址（经 AMD 路由）。
+# 只在实例创建时执行：改这个文件会让 Terraform 替换节点。
+write_files:
+  - path: /etc/ssh/sshd_config.d/50-openbao-ca.conf
+    permissions: "0644"
+    content: |
+      # OpenBao SSH CA (https://bao.lab.ddupan.top:8200) — accept short-lived user certs it signs.
+      TrustedUserCAKeys /etc/ssh/openbao_user_ca.pub
+runcmd:
+  - |
+    set -eu
+    tmp=$(mktemp)
+    for issuer in ${issuers}; do
+      # WAN 随时会断：一直重试，直到拿到为止，sshd 在此之前仍可用 ssh_authorized_keys 登录。
+      until curl -fsS --max-time 20 --resolve bao.lab.ddupan.top:8200:192.168.10.8 \
+          "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer/$issuer/public_key" >> "$tmp"; do
+        sleep 15
+      done
+      echo >> "$tmp"
+    done
+    grep -E '^(ssh-(rsa|ed25519)|ecdsa-sha2-)' "$tmp" > /etc/ssh/openbao_user_ca.pub
+    chmod 0644 /etc/ssh/openbao_user_ca.pub
+    rm -f "$tmp"
+    systemctl reload ssh
