@@ -47,7 +47,7 @@ rejects(lambda d, _: d["homelab_ipam"]["blocks"].append(
 rejects(lambda d, _: d["homelab_ipam"]["blocks"].append(
     {"prefix": "10.60.0.0/16", "role": "host-local"}), "overlaps")
 rejects(lambda d, _: d["homelab_ipam"]["prefixes"].append(
-    {"prefix": "10.63.0.0/24", "vlan": 100}), "duplicate VLAN")
+    {"prefix": "10.63.1.0/24", "vlan": 100}), "duplicate VLAN")
 rejects(lambda d, _: d["homelab_ipam"]["asns"].append({"asn": 65000}), "duplicate ASN")
 try:
     generate.allocations(BASE, AD + [{"name": "dup", "type": "A", "values": ["192.168.10.4"]}])

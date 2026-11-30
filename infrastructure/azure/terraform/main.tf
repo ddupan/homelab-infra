@@ -12,19 +12,19 @@ resource "azurerm_resource_group" "this" {
   location = var.location
 }
 
-# 10.0.1.0/24 is reserved in infrastructure/network/ipam.yml.
+# 10.63.0.0/24 is reserved in infrastructure/network/ipam.yml.
 resource "azurerm_virtual_network" "this" {
   name                = "homelab"
   location            = azurerm_resource_group.this.location
   resource_group_name = azurerm_resource_group.this.name
-  address_space       = ["10.0.1.0/24"]
+  address_space       = ["10.63.0.0/24"]
 }
 
 resource "azurerm_subnet" "this" {
   name                 = "default"
   resource_group_name  = azurerm_resource_group.this.name
   virtual_network_name = azurerm_virtual_network.this.name
-  address_prefixes     = ["10.0.1.0/26"]
+  address_prefixes     = ["10.63.0.0/26"]
   # A Standard public IP costs ~$3.65/month each, which is not part of the free tier.
   # Only the ARM VM gets one; the AMD VM gets outbound access through default outbound
   # (free). New VNets default to private subnets, so this has to be turned on explicitly.
@@ -60,7 +60,7 @@ resource "azurerm_network_security_group" "this" {
     source_port_range          = "*"
     destination_port_range     = "51820"
     source_address_prefix      = "*"
-    destination_address_prefix = "10.0.1.10"
+    destination_address_prefix = "10.63.0.10"
   }
 }
 
@@ -87,7 +87,7 @@ locals {
       size = "Standard_B2pts_v2"
       sku  = "server-arm64"
       pip  = azurerm_public_ip.arm.id
-      ip   = "10.0.1.10"
+      ip   = "10.63.0.10"
       # Tunnel endpoint to vyos-rtr: forwards between the VNet and WireGuard.
       forward = true
     }
@@ -95,7 +95,7 @@ locals {
       size    = "Standard_B2ats_v2"
       sku     = "server"
       pip     = null
-      ip      = "10.0.1.11"
+      ip      = "10.63.0.11"
       forward = false
     }
   }

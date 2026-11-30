@@ -8,7 +8,6 @@ homelab_ipam:
     - { prefix: 192.168.10.0/24, role: lan, description: "LAN：IX 网关，只放接入与出口设备" }
     - { prefix: 10.60.0.0/14, role: internal, description: "VyOS 后面的内部地址；目标是 IX 只收这一条汇总" }
     - { prefix: 10.0.0.0/24, role: external, description: "OCI VCN，经 VyOS wg42 学来，以汇总经 BGP 发给 IX" }
-    - { prefix: 10.0.1.0/24, role: external, description: "Azure VNet homelab（australiaeast），infrastructure/azure/terraform" }
     - { prefix: 10.1.72.0/24, role: external, description: "IX WAN 侧（ISP）" }
     - { prefix: 100.64.0.0/10, role: external, description: "Tailscale；laptop 是唯一 subnet router" }
     - { prefix: 163.221.0.0/16, role: external, description: "NAIST（AS131158），经 laptop tun0；laptop AS65001 宣告给 IX" }
@@ -33,6 +32,8 @@ homelab_ipam:
     - { prefix: 10.61.0.0/24, vlan: 110, description: "PVE SDN VNet retronet，网关在 vyos eth2" }
     - { prefix: 10.62.0.0/24, allocator: ayatori-loadbalancer-prod, description: "LoadBalancer 专用 VIP（Prod），经 BGP 宣告" }
     - { prefix: 10.62.1.0/24, allocator: ayatori-loadbalancer-dev, description: "LoadBalancer 专用 VIP（Dev）" }
+    # 放在 /14 里，IX 仍只收那一条汇总；经 vyos-rtr wg43 eBGP 学到。
+    - { prefix: 10.63.0.0/24, allocator: azure-terraform, description: "Azure VNet homelab（australiaeast），地址由 infrastructure/azure/terraform 固定" }
   ranges:
     - { start: 192.168.10.128, end: 192.168.10.250, description: "NEC IX DHCP 地址池（2026-09-14 起）" }
     - { start: 192.168.10.251, end: 192.168.10.254, description: "用户确认预留；扫描无响应不代表空闲" }
@@ -55,5 +56,6 @@ homelab_ipam:
     - { asn: 65002, owner: vyos-rtr, description: "VyOS 对内邻居（IX、LB）的 local-as；IX 只支持 2 字节 AS" }
     - { asn: 4242421811, owner: vyos-rtr, description: "dn42；VyOS 与 OCI 共用，只用于 dn42/OCI 边界" }
     - { asn: 65003, owner: router-nixos, description: "下一代 NixOS 路由器（infrastructure/router-nixos），PoC 已验证，迁移未开始" }
+    - { asn: 65004, owner: az-arm, description: "Azure VNet 的 WireGuard/BGP 端点，对 vyos-rtr（local-as 65002）" }
     - { asn: 65100, owner: loadbalancer-prod, description: "Prod LB 主机共用" }
     - { asn: 65101, owner: loadbalancer-dev, description: "Dev LB 主机共用" }
