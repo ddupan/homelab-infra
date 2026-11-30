@@ -1,7 +1,3 @@
-# Single-node VictoriaTraces, managed by the VM operator (no separate Helm chart needed
-# — the operator ships the VTSingle CRD). Ingests OTLP from the OTel Collector and
-# exposes a Jaeger-compatible query API that Grafana reads.
-# Service: vtsingle-main.monitoring.svc:10428
 apiVersion: operator.victoriametrics.com/v1
 kind: VTSingle
 metadata:

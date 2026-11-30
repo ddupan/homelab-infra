@@ -130,7 +130,7 @@
              | selectattr('peerURLs', 'contains', etcd_join_peer_url) | first | default({}) }}
 
     # learner 追上 leader 之前 promote 会被拒绝（"can only promote a learner member which is in sync"），
-    # 所以重试；数据量 MB 级，通常几秒。
+    # 所以重试。
     - name: 提升为投票成员
       ansible.builtin.command:
         argv:
@@ -169,7 +169,7 @@
         patterns: "*.db"
       register: etcd_join_snapshots
 
-    # 维护指标要求有快照；首个快照不等每天 03:20 的 timer。
+    # 维护指标要求有快照；首个快照不等 timer。
     - name: 首个快照
       ansible.builtin.systemd_service:
         name: homelab-etcd-snapshot.service

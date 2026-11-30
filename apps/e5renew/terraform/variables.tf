@@ -13,5 +13,5 @@ variable "secret_rotation_days" {
 variable "secret_lifetime" {
   description = "Validity of each client secret (Entra caps secrets; it must outlast rotation_days plus the time until someone applies)."
   type        = string
-  default     = "8760h" # 365 days: leaves 65 days after rotation is due
+  default     = "8760h"
 }

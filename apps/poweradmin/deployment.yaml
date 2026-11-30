@@ -38,8 +38,8 @@ spec:
             # for when the DC is down, and the account that adds LDAP user stubs.
             - name: PA_CREATE_ADMIN
               value: "1"
-            # Talk to PowerDNS only through its HTTP API, like Terraform and
-            # external-dns. pdns's allow-from admits the k3s pod CIDR.
+            # Talk to PowerDNS only through its HTTP API; pdns's allow-from must admit the k3s
+            # pod CIDR.
             - name: PA_DNS_BACKEND
               value: api
             - name: PA_PDNS_API_URL
@@ -48,10 +48,7 @@ spec:
               value: ns1.lab.ddupan.top
             - name: DNS_HOSTMASTER
               value: hostmaster.lab.ddupan.top
-            # LDAP login against AD. 4.4 has no auto-provisioning (4.5+): a user
-            # needs a local stub with "LDAP" ticked before they can log in; the
-            # filter then also requires direct membership of platform-admins (the platform's
-            # administrator group, infrastructure/samba-ad).
+            # The search filter requires direct membership of platform-admins.
             - name: PA_LDAP_ENABLED
               value: "true"
             # By hostname: dc1's cert has a DNS SAN only.

@@ -1,6 +1,4 @@
-# Agent Router's own metrics (gen_ai_* per model/backend/client) from the ext_proc sidecar of
-# the `ai` Envoy pods. The envoy-proxy PodMonitor only scrapes Envoy's /stats/prometheus.
-# The key UI reads per-client last-use and usage from these.
+# The envoy-proxy PodMonitor scrapes only Envoy's /stats/prometheus, not the ext_proc sidecar.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:

@@ -17,7 +17,6 @@ die() { echo "restore-drill: $*" >&2; exit 1; }
 guest() { incus exec "$VM" -- "$@" </dev/null; }
 
 wait_agent() {
-  # The Incus agent can take about 5 minutes to come up on this host.
   for _ in $(seq 1 180); do guest true 2>/dev/null && return 0; sleep 5; done
   die "$VM agent did not come up"
 }
@@ -58,7 +57,7 @@ up() {
   play provision-openbao.yml -e '{"openbao_pkcs11_seal": false}'
 }
 
-seal() { # the escrowed seal key PEM on stdin
+seal() {
   incus file push - "$VM/run/tpm-seal.pem" --mode 0600
   guest test -s /run/tpm-seal.pem || die "the seal key arrived empty (did gpg fail?)"
   exec </dev/null
@@ -71,14 +70,14 @@ seal() { # the escrowed seal key PEM on stdin
   echo "$VM is rebuilt and has no network"
 }
 
-fetch() { # newest ciphertext on stdout
+fetch() {
   latest="$(oci os object list -bn "$BUCKET" --all --query 'sort(data[].name) | [-1]' --raw-output)"
   [ -n "$latest" ] || die "bucket $BUCKET is empty"
   echo "snapshot: $latest" >&2
   oci os object get -bn "$BUCKET" --name "$latest" --file -
 }
 
-push() { # snapshot | recovery, on stdin
+push() {
   case "${1:-}" in snapshot|recovery) ;; *) die "cannot push '${1:-}'" ;; esac
   assert_isolated
   incus file push - "$VM/run/drill/$1" --mode 0600

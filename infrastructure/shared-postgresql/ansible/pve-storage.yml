@@ -1,5 +1,5 @@
 ---
-# 仅扩展已经受管的两个 shared-etcd LXC；不移动/删除已有 rootfs 或数据卷。
+# 仅扩展已经受管的 shared-etcd LXC；不移动/删除已有 rootfs 或数据卷。
 - name: 串行准备 standby 与备份仓库的独立 HDD 卷
   hosts: pg_pve
   become: true

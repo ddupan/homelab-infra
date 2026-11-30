@@ -1,6 +1,4 @@
 ---
-# incus.ad.ddupan.top is registered here, by the stack that creates Incus, not in
-# samba-ad's list. ayatori-* moved to lab.ddupan.top (incus Terraform).
 - name: 仅协调 Incus 的 AD DNS 记录
   hosts: samba_dc
   become: true

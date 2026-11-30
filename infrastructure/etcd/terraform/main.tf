@@ -81,7 +81,7 @@ resource "vault_policy" "etcd_provisioner" {
   EOT
 }
 
-# 身份绑定沿用既有控制端认证方式，创建 policy 不自动授权任何身份。
+# 创建 policy 不自动授权任何身份。
 resource "vault_policy" "etcd_consumer" {
   for_each = var.consumer_names
   name     = "homelab-etcd-${each.key}"

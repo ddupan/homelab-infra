@@ -1,4 +1,4 @@
-# dc1（唯一的 Samba AD DC）每日 `samba-tool domain backup offline` 的异地副本。
+# dc1 每日 `samba-tool domain backup offline` 的异地副本。
 # 域 SID、账号、密码哈希和 krbtgt 密钥都没法从 IaC 重建，lab 全挂时只能靠这里。
 # dc1 是 laptop 上的 libvirt VM，用不了 instance principal，所以发 Customer Secret Key；
 # 策略只有 OBJECT_CREATE：dc1 被攻破也读不到、覆盖不了、删不掉已有副本。
@@ -22,7 +22,6 @@ resource "oci_objectstorage_object_lifecycle_policy" "dc1_backup" {
     action     = "DELETE"
     is_enabled = true
     target     = "objects"
-    # 一份几 MB，7 天对 10 GB 免费额度可以忽略。
     time_amount = 7
     time_unit   = "DAYS"
   }

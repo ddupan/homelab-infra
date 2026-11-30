@@ -1,6 +1,5 @@
 # ddupan.top 的 SPF。原先在 Cloudflare 面板手工维护，2026-11-05 接管进来（import 块保留无害：已在 state 时为 no-op）。
 #
-# 只有 M365 以 ddupan.top 作为信封发件人发信。iCloud 的自定义域名转发已经停用，去掉了 include:icloud.com。
 # OCI Email Delivery（Gitea 通知，infrastructure/oci/terraform/gitea-mail.tf）刻意不加：它靠 DKIM 对齐通过
 # DMARC，信封发件人是 Oracle 自己的域名，这里加 include 也不会对齐。
 import {

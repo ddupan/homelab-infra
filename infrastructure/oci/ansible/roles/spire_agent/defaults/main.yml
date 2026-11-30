@@ -1,5 +1,4 @@
 ---
-# SPIRE agent on an OCI instance, attesting with oci_instance (github.com/panxiao81/spire-plugin-oci).
 # Mirrors homelab_base's spire_agent (Cinc) except for the attestor, so it can move there if the
 # OCI hosts ever join Cinc (#642).
 

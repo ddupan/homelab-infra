@@ -63,8 +63,6 @@ def retry(what, fn):
             time.sleep(10)
 
 
-# ── pure helpers (covered by test_converge.py) ──────────────────────────────────
-
 def load_nodes(inventory):
     hosts = inventory["all"]["children"]["cinc"]["hosts"]
     default_user = inventory["all"].get("vars", {}).get("ansible_user", "root")

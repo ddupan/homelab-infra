@@ -1,6 +1,5 @@
 ---
-# openbao_ssh_ca_trust — make a (root-managed) host trust bao's SSH USER CA, so sshd
-# accepts the short-lived certs bao signs. Additive: normal key auth is unaffected.
+# Additive: normal key auth is unaffected.
 # For no-root hosts, use a `cert-authority` line in ~/.ssh/authorized_keys instead.
 
 openbao_ssh_mount: "ssh-client-signer"

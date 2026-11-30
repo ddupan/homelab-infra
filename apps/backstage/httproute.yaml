@@ -12,7 +12,6 @@ metadata:
     gethomepage.dev/href: "https://backstage.lab.ddupan.top/"
 spec:
   parentRefs:
-    # lab.ddupan.top (PowerDNS); external-dns publishes the record. See infrastructure/dns/README.md.
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https-lab

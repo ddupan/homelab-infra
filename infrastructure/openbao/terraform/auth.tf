@@ -1,6 +1,3 @@
-# Human login is auth/oidc-sso (iam-login, sso.ddupan.top), declared with its client in
-# apps/iam-login/terraform/clients.tf. The Authelia mount auth/oidc was retired on 2026-10-09.
-
 # The BACKEND itself (auth/kubernetes/config) is NOT managed here — it needs the
 # cluster CA and a long-lived reviewer JWT, which is key material Terraform must
 # not hold. That stays in ../ansible (openbao_bootstrap/tasks/auth_kubernetes.yml),
@@ -55,10 +52,10 @@ resource "vault_kubernetes_auth_backend_role" "sandbox_external_secrets" {
   token_ttl      = 3600
 }
 
-# Ayatori Dev API-only 控制面（ayatori-dev LXC 上的 k0s）。没有 Pod，登录身份是只用于
-# TokenRequest 的 ServiceAccount；与 sandbox 相同不持有 reviewer JWT，两个 SA 绑定
-# system:auth-delegator，由登录 JWT 自身调用 TokenReview，因此 JWT 必须带 API audience；
-# role 不校验 audience（约束不了什么），身份只由 SA 名称与 namespace 限定。CA 随 k0s PKI 重建时更新。
+# 登录身份是只用于 TokenRequest 的 ServiceAccount；与 sandbox 相同不持有 reviewer JWT，
+# 两个 SA 绑定 system:auth-delegator，由登录 JWT 自身调用 TokenReview，因此 JWT 必须带
+# API audience；role 不校验 audience（约束不了什么），身份只由 SA 名称与 namespace 限定。
+# CA 随 k0s PKI 重建时更新。
 resource "vault_auth_backend" "ayatori_dev_kubernetes" {
   type = "kubernetes"
   path = "kubernetes-ayatori-dev"
@@ -82,7 +79,6 @@ resource "vault_kubernetes_auth_backend_role" "ayatori_dev_controller" {
   token_ttl      = 3600
 }
 
-# ayatori-api（ADR-0027）：以只用于 TokenRequest 的 SA api-openbao-login 登录，只读应用凭据。
 resource "vault_kubernetes_auth_backend_role" "ayatori_dev_api" {
   backend   = vault_auth_backend.ayatori_dev_kubernetes.path
   role_name = "ayatori-dev-api"
@@ -105,10 +101,10 @@ resource "vault_kubernetes_auth_backend_role" "ayatori_dev_external_secrets" {
   token_ttl      = 3600
 }
 
-# Ayatori Prod API-only 控制面（ayatori-prod LXC 上的 k0s）。没有 Pod，登录身份是只用于
-# TokenRequest 的 ServiceAccount；与 sandbox 相同不持有 reviewer JWT，两个 SA 绑定
-# system:auth-delegator，由登录 JWT 自身调用 TokenReview，因此 JWT 必须带 API audience；
-# role 不校验 audience（约束不了什么），身份只由 SA 名称与 namespace 限定。CA 随 k0s PKI 重建时更新。
+# 登录身份是只用于 TokenRequest 的 ServiceAccount；与 sandbox 相同不持有 reviewer JWT，
+# 两个 SA 绑定 system:auth-delegator，由登录 JWT 自身调用 TokenReview，因此 JWT 必须带
+# API audience；role 不校验 audience（约束不了什么），身份只由 SA 名称与 namespace 限定。
+# CA 随 k0s PKI 重建时更新。
 resource "vault_auth_backend" "ayatori_prod_kubernetes" {
   type = "kubernetes"
   path = "kubernetes-ayatori-prod"
@@ -132,7 +128,6 @@ resource "vault_kubernetes_auth_backend_role" "ayatori_prod_controller" {
   token_ttl      = 3600
 }
 
-# ayatori-api（ADR-0027）：以只用于 TokenRequest 的 SA api-openbao-login 登录，只读应用凭据。
 resource "vault_kubernetes_auth_backend_role" "ayatori_prod_api" {
   backend   = vault_auth_backend.ayatori_prod_kubernetes.path
   role_name = "ayatori-prod-api"

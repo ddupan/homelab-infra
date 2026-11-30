@@ -1,6 +1,5 @@
-# Identities for GitHub Actions jobs on the homelab ARC runners (platform/sandbox-arc), minted by
-# spire-identity-exchange (platform/sandbox-identity-exchange) through a sandbox agent's Delegated
-# Identity API. Each entry needs BOTH halves of the exchange's "arc" stack:
+# Identities for GitHub Actions jobs, minted by spire-identity-exchange through a sandbox agent's
+# Delegated Identity API. Each entry needs BOTH halves of the exchange's "arc" stack:
 #   k8s_psat:*        the request came from an ARC runner Pod in the sandbox cluster (TokenReview);
 #   github_actions:*  GitHub signed which repo (numeric IDs survive renames), workflow file, ref
 #                     and event it is.
@@ -27,7 +26,6 @@ spec:
     - k8s_psat:agent_ns:spire-system
     - k8s_psat:agent_sa:spire-agent
 ---
-# ddupan/iam-login ci.yml on main: packages the tested native binary into zot (apps/zot ACL).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -49,7 +47,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/ai-gateway-keys ci.yml on main: pushes :latest to zot, which Flux image automation follows.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -71,9 +68,8 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/terraform-provider-homelab release.yml on a pushed tag: uploads zips + SHA256SUMS to the
-# registry bucket (Bao role ci-terraform-registry-publisher). Selectors match exactly, so the tag
-# itself cannot be bound; ref_type:tag + release.yml does it (release.yml only runs on v* tags).
+# Selectors match exactly, so the tag itself cannot be bound; ref_type:tag + release.yml does it
+# (release.yml only runs on v* tags).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -95,7 +91,6 @@ spec:
     - github_actions:ref_type:tag
     - github_actions:event_name:push
 ---
-# ddupan/backstage ci.yml on main: pushes :latest to zot, which Flux image automation follows.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -117,7 +112,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/backstage techdocs.yml on main: publishes its TechDocs (Bao role ci-techdocs-publisher).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -139,7 +133,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/homelab-wiki techdocs.yml on main: publishes the wiki's TechDocs (Bao role ci-techdocs-publisher).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -161,8 +154,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/homelab-cookbooks publish.yml on main: uploads new cookbook versions to the static
-# supermarket (Bao role ci-chef-supermarket-publisher).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -184,10 +175,9 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/homelab-infra. One workflow file can carry two identities, told apart by event: the PR job
+# One workflow file can carry two identities, told apart by event: the PR job
 # (event pull_request into main; its ref is refs/pull/N/merge, so base_ref is what can be bound) and
 # the main job (push to refs/heads/main). External PRs need approval before any CI runs.
-# Terraform plan on PRs into main (Bao role ci-terraform, GCP/OCI federation, iam-login admin).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -230,10 +220,10 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# Terraform on GitHub-hosted runners (trial from 2026-11-27): same SPIFFE IDs, so Bao, GCP/OCI
-# federation and iam-login need no change. Only GitHub's claims bind them; the PSAT only ever proved
-# "ran on our runner", while fork PRs get no id-token either way. Delete the ARC twins above once
-# terraform.yml stays on hosted; delete these to roll back.
+# Terraform on GitHub-hosted runners: same SPIFFE IDs as the ARC twins, so no verifier needs a
+# change. Only GitHub's claims bind them; the PSAT only ever proved "ran on our runner", while fork
+# PRs get no id-token either way. Delete the ARC twins above once terraform.yml stays on hosted;
+# delete these to roll back.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -270,7 +260,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# Cinc why-run on PRs into main (Bao role ci-converge).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -292,7 +281,6 @@ spec:
     - github_actions:base_ref:main
     - github_actions:event_name:pull_request
 ---
-# Cinc converge on main (Bao role ci-converge).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -314,7 +302,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# Ansible host deploy on main (Bao role ci-host-deploy).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:
@@ -336,8 +323,6 @@ spec:
     - github_actions:ref:refs/heads/main
     - github_actions:event_name:push
 ---
-# ddupan/ayatori release.yml on a pushed tag: copies the manager image (built and pushed to ghcr on a
-# GitHub-hosted runner) into zot by digest, where Dev/Prod pull it (zot panxiao81/ayatori-manager).
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:

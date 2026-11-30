@@ -1,6 +1,4 @@
 ---
-# Create + unattended-install a Windows Server 2025 admin box on local libvirt.
-# Runs on localhost (qemu:///system, become: true). Idempotent on the domain existing.
 
 - name: Assert the Windows install ISO exists
   ansible.builtin.stat:
@@ -84,7 +82,7 @@
     host: "{{ win_vm_ip }}"
     port: 5986
     delay: 60
-    timeout: 2700     # up to 45 min: install + reboots + first-logon commands
+    timeout: 2700     # install + reboots + first-logon commands
   when: win_dominfo.rc != 0
 
 - name: Eject install media and remove the (password-bearing) seed ISO

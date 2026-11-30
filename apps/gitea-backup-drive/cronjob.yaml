@@ -23,7 +23,6 @@ spec:
     - secretKey: CRYPT_PASSWORD
       remoteRef: {key: k8s/gitea-backup-drive, property: crypt_password}
 ---
-# OCI 的 gitea-backup 桶只留 2 天；这个 Job 把 dump 加密后拷到 Google Drive，在那边留 30 天。
 # 由 lab 而不是 Gitea 主机来拷：主机对 OCI 只有新建权限，被攻破也删不掉备份；
 # 要是让它自己传 Drive，它就得持有能删 Drive 文件的 token，这条保证就没了。
 apiVersion: batch/v1
@@ -32,14 +31,14 @@ metadata:
   name: gitea-backup-drive
   namespace: gitea-backup-drive
 spec:
-  # Gitea 每天 00:00–01:00 UTC 出一份 dump。每 6 小时跑一次，lab 短暂停机或 WAN 抖动
-  # 后自己补上；已经在 Drive 上的文件 copy 会跳过，空跑只有两次列目录。
+  # 间隔短，lab 短暂停机或 WAN 抖动后能自己补上；
+  # 已经在 Drive 上的文件 copy 会跳过，空跑只有两次列目录。
   schedule: "41 */6 * * *"
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
       backoffLimit: 2
-      # 一份约 0.8 GB，WAN 慢时上传要几分钟到几十分钟。
+      # WAN 慢时上传要几分钟到几十分钟。
       activeDeadlineSeconds: 3600
       # 失败的 Job 留着会让 KubeJobFailed 一直响，恢复后也不消失，到期删掉。
       ttlSecondsAfterFinished: 86400

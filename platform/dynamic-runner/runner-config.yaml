@@ -1,8 +1,5 @@
-# Runner config for this cluster's executors, mounted by the controller via
-# POD_RUNNER_CONFIGMAP. Actions cache goes to the shared cache-server in
-# cache-server.yaml; the runner registers each job's token there and forwards
-# the job's cache calls. host-mode jobs can read the shared secret, so all Pod
-# repositories share one cache trust domain.
+# host-mode jobs can read the shared cache secret, so all Pod repositories
+# share one cache trust domain.
 apiVersion: v1
 kind: ConfigMap
 metadata:

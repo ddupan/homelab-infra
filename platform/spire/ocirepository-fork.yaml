@@ -1,4 +1,3 @@
-# The internal fork's chart, packaged and pushed by the fork's publish-chart workflow.
 # Not the git tree: charts/spire depends on file://../spire-lib outside its own directory,
 # which flate (flux-diff) cannot resolve, so every PR touching platform/spire failed to render.
 # The packaged .tgz carries its dependencies, so Flux and flate render the same artifact.

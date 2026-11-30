@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# 依赖 Python 3 + PyYAML、promtool 3.5.0 和 vmalert-tool-prod 1.126.0。
 # KSM 使用 MetricsQL 的 increase_prometheus，必须由真实 VM 引擎验证初值语义。
 set -euo pipefail
 test_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

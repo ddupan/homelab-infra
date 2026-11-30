@@ -1,7 +1,3 @@
-# Adopted from a helm-CLI release (2026-04-16, chart 1.96.5, revision 1 "failed": the install
-# timed out waiting for the Deployment, which then came up fine). Registered suspended first
-# (#498); the fresh render and the ESO-rendered values both hashed identical to what Helm had
-# stored, so unsuspending only records a new revision of the same manifest.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

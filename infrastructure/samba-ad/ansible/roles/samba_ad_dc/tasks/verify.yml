@@ -1,6 +1,5 @@
 ---
 # Smoke tests — run via the `verify` tag: ansible-playbook provision-dc.yml --tags verify
-# Fails the play if the DC is not answering LDAP/Kerberos/DNS/SMB correctly.
 
 - name: LDAP / domain level responds
   ansible.builtin.command: samba-tool domain level show

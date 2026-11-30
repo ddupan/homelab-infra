@@ -1,6 +1,4 @@
 ---
-# Create the DC VM on the local libvirt host. Idempotent: if the domain already
-# exists it does nothing. Run on localhost with qemu:///system (become: true).
 
 - name: Resolve the SSH public key to inject
   ansible.builtin.set_fact:

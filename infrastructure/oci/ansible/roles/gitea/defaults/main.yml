@@ -1,5 +1,4 @@
 ---
-# 与 k3s 里的 HelmRelease 保持同一版本，直到迁移完成：gitea dump 只能导入同版本。
 # 固定多架构 index digest（不是某个平台的 manifest，见 renovate-platform-digest 教训）。
 # tag 和 digest 写在同一行：Renovate 只改它匹配到的那一行。#781 曾经只改了 tag，digest 还是
 # 28.3.0 的；带 digest 的引用会忽略 tag，所以合并后照样跑旧版本。
@@ -8,20 +7,13 @@ gitea_version: "28.4.0-rootless@sha256:15ab7fadb44981a2b781f40c712cad07066197f39
 gitea_image: "docker.gitea.com/gitea:{{ gitea_version }}"
 
 gitea_root: /srv/gitea
-# rootless 镜像内的 git 用户；宿主机上 1000 恰好是 opc，无所谓，只按数字对齐属主。
+# rootless 镜像内的 git 用户；只按数字对齐属主。
 gitea_uid: 1000
 
 gitea_domain: git.ddupan.top
 gitea_app_name: Gitea on ddupan.top
 
-# 公网入口：A1 公网 IP 443，git.ddupan.top 在 Cloudflare 开代理（不经 tunnel，lab 挂了也不受影响）。
-# 源站证书是 Cloudflare Origin CA：gitea_tls_cert（公开，host_vars/oci_arm/gitea.yml，
-# 来自 cloudflared/terraform 的 gitea_origin_certificate 输出）+ vault_gitea_tls_key。
-# 443 只对 Cloudflare 开放（oci/terraform/gitea-ingress.tf）。
-
-# 以下几组是「有就启用」：迁移前可以先在没有邮件 / Entra / 签名的情况下部署验证。
-# - gitea_signing_pubkey + vault_gitea_signing_key：用 Gitea 实例的 SSH 密钥签合并提交。
-# - gitea_mailer_*：OCI Email Delivery（大阪 SMTP 端点，STARTTLS）。
+# 以下几组是「有就启用」。
 # - gitea_entra_*：lab 不可用时的第二登录源（iam-login 依赖 dc1）。
 gitea_mailer_host: smtp.email.ap-osaka-1.oci.oraclecloud.com
 gitea_mailer_port: 587

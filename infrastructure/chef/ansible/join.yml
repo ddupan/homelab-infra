@@ -6,8 +6,7 @@
 #
 # Approving the CSR is the admission: from then on the host may register as that
 # role and take traffic. The checks (the CSR came with this token and asks for exactly
-# this node and role) live in Ayatori — `client-credentials approve-bootstrap` in the
-# manager image the control plane already runs — not here.
+# this node and role) live in Ayatori (`client-credentials approve-bootstrap`), not here.
 #
 # Run after the node's first ../converge.py apply (the cookbook creates the credentials
 # directory, owned by the agent's user), once per role on the host:
@@ -83,8 +82,8 @@
           register: ayatori_ca
           delegate_to: "{{ ayatori_control_plane }}"
 
-        # The cookbook creates it owned by the agent's user (root for compute,
-        # ayatori-lb-agent for LB); the file must be readable by that user only.
+# The cookbook creates it owned by the agent's user; the file must be readable by
+# that user only.
         - name: Credentials directory from the cookbook
           ansible.builtin.stat:
             path: "{{ ayatori_agent.dir }}"

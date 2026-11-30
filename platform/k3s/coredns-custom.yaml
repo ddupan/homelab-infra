@@ -1,17 +1,11 @@
-# Route internal AD-zone lookups straight to the Samba DC instead of the LAN
-# router, for every pod in the cluster.
-#
-# WHY: k3s CoreDNS forwards to the node's /etc/resolv.conf, which lists the
-# router (192.168.10.1) — and that resolver flaps. When it hangs, CoreDNS's
-# forward plugin blocks and even CLUSTER-INTERNAL lookups
-# (*.svc.cluster.local) start timing out, which is how Authelia ended up in
-# CrashLoopBackOff: its startup check resolves both dc1.ad.ddupan.top and
-# smtp-relay.smtp-relay.svc.cluster.local, and a strict startup check turns a
-# transient DNS blip into a restart loop.
+# WHY: when CoreDNS's upstream hangs, the forward plugin blocks and even
+# CLUSTER-INTERNAL lookups (*.svc.cluster.local) start timing out. That is how
+# Authelia ended up in CrashLoopBackOff while the node still resolved through
+# the flapping LAN router: a strict startup check turned a transient DNS blip
+# into a restart loop.
 #
 # dc1 is AUTHORITATIVE for ad.ddupan.top, so sending that zone directly to it
-# removes the router from the path entirely — no forwarding, no upstream
-# dependency, no flap.
+# keeps it off any upstream path — no forwarding chain, no flap.
 #
 # k3s picks this up via `import /etc/coredns/custom/*.server` in its Corefile.
 # The `reload` plugin applies it without restarting CoreDNS.
@@ -29,31 +23,22 @@ data:
             policy sequential
         }
     }
-  # lab.ddupan.top — hosts and services, authoritative on PowerDNS behind Blocky
-  # (../../apps/blocky/). Blocky is on this node, so this never touches the router.
-  #
-  # History: until 2026-10-04 this zone was answered with a canned NXDOMAIN.
-  # Back then lab.ddupan.top was still on the node's search list, so with
-  # ndots:5 every short lookup first tried <name>.lab.ddupan.top permutations
-  # that hung on the router. The search domain is gone — netplan has had none
-  # since 2026-10-05, and /etc/resolv.conf is a fixed nameserver-only file —
-  # so the permutations no longer occur and the zone simply forwards to pdns,
-  # which answers locally and fast.
+  # History: until 2026-10-04 this zone was answered with a canned NXDOMAIN,
+  # because lab.ddupan.top was then on the node's search list: with ndots:5
+  # every short lookup first tried <name>.lab.ddupan.top permutations that hung
+  # on the router.
   lab-ddupan-top.server: |
     lab.ddupan.top:53 {
         errors
         cache 30
         forward . 192.168.10.127
     }
-  # ── dead search-domain permutations: historical, kept as a guard ───────
-  # Pods used to inherit the node's search list, which carried tailscale's
-  # MagicDNS suffix: with ndots:5 a name like dc1.ad.ddupan.top (3 dots) was
-  # first tried as dc1.ad.ddupan.top.tail7e769.ts.net, and forwarded upstream
-  # to the flaky router that timed out — which is what put Authelia in
-  # CrashLoopBackOff. The node's resolv.conf no longer carries any search
-  # list, so those permutations no longer occur. This block stays as a guard:
-  # the suffix should never resolve from inside the cluster, so answer it
-  # locally with an instant NXDOMAIN.
+  # Guard: pods once inherited a search list carrying tailscale's MagicDNS
+  # suffix, so with ndots:5 a name like dc1.ad.ddupan.top (3 dots) was first
+  # tried as dc1.ad.ddupan.top.tail7e769.ts.net and forwarded to the flaky
+  # router, which timed out (the Authelia CrashLoopBackOff). The suffix should
+  # never resolve from inside the cluster, so answer it locally with an instant
+  # NXDOMAIN.
   dead-search-domains.server: |
     tail7e769.ts.net:53 {
         errors

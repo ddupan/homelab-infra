@@ -8,7 +8,7 @@
 resource "vault_mount" "pki_spire_nodes" {
   path                  = "pki-spire-nodes"
   type                  = "pki"
-  max_lease_ttl_seconds = 315360000 # 10y — 须覆盖根证书自身寿命
+  max_lease_ttl_seconds = 315360000 # 须覆盖根证书自身寿命
 
   # ACME 必需：OpenBao 会剥掉未列出的响应头，客户端在 new-nonce 一步失败。
   allowed_response_headers = ["Replay-Nonce", "Link", "Location"]
@@ -32,7 +32,6 @@ resource "vault_pki_secret_backend_role" "spire_node" {
   backend = vault_mount.pki_spire_nodes.path
   name    = "node"
 
-  # 节点以 lab.ddupan.top 下的 DNS 名注册（infrastructure/dns/README.md）。
   allowed_domains    = ["lab.ddupan.top"]
   allow_subdomains   = true
   allow_bare_domains = false
@@ -47,13 +46,13 @@ resource "vault_pki_secret_backend_role" "spire_node" {
   key_bits            = 256
   use_csr_common_name = true
   # certbot 在剩 30 天时续期；60d 留 30 天重试窗口（WAN 不稳），低于 ACME 90d 上限。
-  ttl     = 5184000 # 60d
-  max_ttl = 7776000 # 90d
+  ttl     = 5184000
+  max_ttl = 7776000
 }
 
 # ACME order/directory URLs and every issued cert's AIA are built from this, so it is
-# what nodes actually call. lab directly, not var.bao_address (still ad while the rest
-# of bao migrates): this mount is new, and starting on lab avoids moving it later.
+# what nodes actually call. lab directly, not var.bao_address: starting on lab avoids
+# moving it later.
 locals {
   spire_nodes_bao = "https://bao.lab.ddupan.top:8200"
 }
@@ -76,8 +75,6 @@ resource "vault_pki_secret_backend_config_acme" "spire_nodes" {
   # EAB 只在注册新账户时需要；续期用已注册的账户密钥，节点上不留长期秘密。
   eab_policy = "new-account-required"
 
-  # Bao 自己的解析器解析 lab 名（经 DC → Blocky → PowerDNS），http-01 回连节点 :80
-  # （2026-10-09 实测从 Bao VM 访问 etcd-pve1.lab.ddupan.top:80 成功）。
   dns_resolver = ""
 
   depends_on = [vault_pki_secret_backend_config_cluster.spire_nodes]

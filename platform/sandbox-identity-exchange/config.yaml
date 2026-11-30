@@ -1,4 +1,3 @@
-# spire-identity-exchange v0.6.0 config (keys: internal/config/config.go at that tag).
 # Two stacks (passthroughPlugins: false, so a plugin is never addressable on its own):
 # - "arc": a caller must present BOTH the ARC runner Pod's projected token (it runs in our sandbox,
 #   k8s_psat + TokenReview) AND the job's GitHub OIDC token (which repo/workflow/ref/event).
@@ -43,9 +42,7 @@ auth:
     arc:
       plugins: [k8s, github-actions]
       # What these identities may be presented to; anything else is refused before SPIRE.
-      # gcp/oci: tf.py trades these for cloud tokens; iam-login: terraform-provider-homelab.
       mintAudiences: [zot, openbao, gcp, oci, iam-login]
     hosted:
       plugins: [github-actions]
-      # No zot: images are pushed from the homelab runner only. gcp/oci/iam-login: tf.py.
       mintAudiences: [openbao, gcp, oci, iam-login]

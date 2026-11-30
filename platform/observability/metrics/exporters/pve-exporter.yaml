@@ -1,9 +1,5 @@
-# prometheus-pve-exporter：PVE 集群的资源与状态（节点在线、HA、锁、onboot、备份覆盖）。
-# 选它而不是 PVE 9.2 自带的 OTLP metric server：后者只推资源用量、没有 HA/锁/节点在线视角，
-# 且只发 OTLP JSON（VMSingle 只收 protobuf）。主机层面由各节点的 node_exporter 负责。
-#
-# 身份：pve-exporter@pve，PVEAuditor（只读），token 由 infrastructure/proxmox/ansible/monitoring.yml
-# 创建并写进 Bao kv/k8s/pve-exporter。抓取方式见 ../scrapes/proxmox.yaml。
+# 选 prometheus-pve-exporter 而不是 PVE 9.2 自带的 OTLP metric server：后者只推资源用量、没有 HA/锁/节点在线视角，
+# 且只发 OTLP JSON（VMSingle 只收 protobuf）。
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:

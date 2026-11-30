@@ -4,7 +4,7 @@
 # 是否离开 0（Usage API 延迟数小时到一天）。得出结论后删除本文件，并按结论改回或保留 quota.tf。
 #
 # 不需要登录、不跑任何服务：无公网 IP，空闲实例即可产生 A1 用量。
-# 启动盘 50 GB（Ubuntu 镜像最小 47 GB）：与现有 100 + 50 合计正好 200 GB 免费存储，不额外计费。
+# 启动盘 50 GB（Ubuntu 镜像最小 47 GB）。
 resource "oci_core_instance" "a1_payg_probe" {
   availability_domain = oci_core_instance.vm.availability_domain
   compartment_id      = var.compartment_ocid

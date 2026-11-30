@@ -1,10 +1,9 @@
-# Workloads on oci-arm. The oci_instance agent ID is the instance OCID and survives re-attestation
-# (no leaf fingerprint in it, unlike x509pop), so entries parent to it directly without a node alias.
-# A rebuilt instance gets a new OCID: update parentID here.
+# The oci_instance agent ID is the instance OCID and survives re-attestation (no leaf fingerprint in
+# it, unlike x509pop), so entries parent to it directly without a node alias. A rebuilt instance
+# gets a new OCID: update parentID here.
 ---
-# Renovate's credential helper (infrastructure/oci/ansible/roles/renovate). The uid is a dedicated,
-# login-less user that is not in the docker group; Bao's jwt-spire role `renovate` maps this ID to
-# read-only access to Renovate's two tokens.
+# The uid is a dedicated, login-less user that is not in the docker group; Bao's jwt-spire role
+# `renovate` maps this ID to read-only access to Renovate's tokens.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:

@@ -1,7 +1,5 @@
 ---
-# Legacy client support — Win9x / NT4 / Win2000 / XP.
 # INSECURE: re-enables SMB1, NTLMv1 and LANMAN auth. Only run on an isolated network.
-# Gated by samba_ad_legacy_clients (default false).
 
 - name: Inject legacy protocol settings into smb.conf [global]
   ansible.builtin.blockinfile:

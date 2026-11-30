@@ -1,6 +1,4 @@
 ---
-# Authenticate PVE users against Samba AD over verified LDAPS.
-#
 # WHY the AD realm and not OIDC: PVE's `ad`/`ldap` realms support a real user +
 # group SYNC (pveum realm sync), so permissions can be granted to a group BEFORE
 # anyone logs in, and username+password works for the API/CLI (Terraform,
@@ -8,7 +6,7 @@
 # do non-interactive auth. iam-login OIDC can be added later as an EXTRA realm
 # for convenient SSO; it is not a replacement.
 
-pve_auth_realm: ad                     # users appear as <user>@ad
+pve_auth_realm: ad
 pve_auth_domain: ad.ddupan.top
 
 # MUST be the hostname, NEVER 192.168.10.5: the DC's LDAPS cert is issued by
@@ -27,8 +25,7 @@ pve_auth_capath: /etc/ssl/certs
 
 pve_auth_base_dn: "DC=ad,DC=ddupan,DC=top"
 pve_auth_bind_dn: "CN=svc-pve,CN=Users,DC=ad,DC=ddupan,DC=top"
-# Read-only bind account created by samba-ad (samba_ad_service_accounts, bao_path), which keeps its
-# password in Bao. Set pve_auth_bind_password to skip the Bao read.
+# Set pve_auth_bind_password to skip the Bao read.
 pve_auth_bao_url: https://bao.lab.ddupan.top:8200
 pve_auth_bao_mount: kv
 pve_auth_bao_path: infra/pve-ldap
@@ -54,7 +51,6 @@ pve_auth_filter: >-
 # contains invalid characters" — spaces are illegal in PVE group IDs) and imports
 # the rest as clutter (DnsAdmins-ad, DnsUpdateProxy-ad). Convention: name any
 # group PVE should see `pve-*`.
-# platform-admins is the platform's administrator group (infrastructure/samba-ad).
 pve_auth_group_filter: "(&(objectClass=group)(cn=platform-admins))"
 pve_auth_sync_attributes: "email=mail,firstname=givenName,lastname=sn"
 

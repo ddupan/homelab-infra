@@ -1,4 +1,3 @@
-# 指标只读身份；vmagent 的 Bao Agent sidecar 使用 Pod SA 自动登录与续期。
 resource "vault_policy" "metrics" {
   name   = "metrics"
   policy = file("${path.module}/policies/metrics.hcl")

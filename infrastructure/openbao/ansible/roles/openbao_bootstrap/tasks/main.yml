@@ -26,8 +26,6 @@
   no_log: "{{ openbao_no_log }}"
 
 - name: Policies
-  # Terraform owns ALL policies (../terraform/policies.tf + policies/*.hcl).
-  # Kept for a Terraform-less bootstrap; see openbao_config_managed_by_terraform.
   ansible.builtin.import_tasks: policies.yml
   tags: [policies]
   when: not openbao_config_managed_by_terraform | bool

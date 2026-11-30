@@ -17,8 +17,6 @@ terraform {
 }
 
 # Azure CLI auth (`az login`): needs an account that owns the e5renew app registration.
-# Not in CI's TF_ROOTS for the same reason as smtp-relay: there is no Azure identity CI could use
-# (Entra federation with the runners' JWT-SVIDs has not been set up).
 provider "azuread" {}
 
 provider "vault" {

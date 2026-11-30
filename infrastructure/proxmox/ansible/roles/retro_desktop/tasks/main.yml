@@ -51,7 +51,7 @@
 # Recovery, from SSH:
 #   DISPLAY=:10 XAUTHORITY=~/.Xauthority xfwm4 --replace &
 #   rm ~/.cache/sessions/xfce4-session-*
-# Prevention, applied on this host by hand rather than by a task:
+# Prevention, by hand rather than by a task:
 #   xfconf-query -c xfce4-session -p /general/SaveOnExit -n -t bool -s false
 # Deliberately NOT automated: the system-wide xfce4-session.xml also defines
 # the failsafe session, so a role would have to either template the whole
@@ -59,9 +59,6 @@
 # would otherwise write is rewritten by xfconfd at every logout — a permanently
 # "changed" task guarding against an operator mistake.
 
-# ---------------------------------------------------------------------------
-# Mouse capture in 86Box: rename xorgxrdp's pointer device
-# ---------------------------------------------------------------------------
 # xorgxrdp's pointer LIES about itself. xrdpmouse/rdpMouse.c labels its two
 # valuators REL_X/REL_Y — so XInput2 advertises "Mode: relative" with the dummy
 # range -1..-1 — and then posts every event as
@@ -81,16 +78,12 @@
 # of pointer device NAMES it treats as absolute — "TigerVNC pointer" and
 # "Virtual core XTEST pointer" — and those take a correct absolute->delta path.
 # An X input device is named after its xorg.conf Identifier, so renaming xrdp's
-# pointer onto that list is the whole fix. Verified safe on this host: the
-# identifier occurs only in the two lines this task rewrites (ServerLayout and
-# the InputDevice section), and xrdp binds the device by DRIVER ("xrdpmouse"),
-# never by identifier.
+# pointer onto that list is the whole fix. It is safe because xrdp binds the
+# device by DRIVER ("xrdpmouse"), never by identifier.
 #
 # Known limit, not fixable here: motion still stops when the CLIENT's cursor
 # hits the edge of the remote screen, because there is no relative-motion event
-# to send. xrdp PR #3091 (TS_RELPOINTER) is still an unmerged draft as of
-# 0.9.24 / xorgxrdp 0.9.19. Escaping that needs a different transport, not a
-# different setting.
+# to send. Escaping that needs a different transport, not a different setting.
 #
 # sesman starts a fresh Xorg per login, so nothing needs restarting — but a
 # session that is already running keeps the old device until the user LOGS OUT.

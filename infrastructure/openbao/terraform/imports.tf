@@ -55,7 +55,6 @@ import {
   id = "pki/config/urls"
 }
 
-# 本次维护预检先通过同名 API 配置验证，后续 Terraform 纳入既有主 state。
 import {
   to = vault_policy.metrics
   id = "metrics"

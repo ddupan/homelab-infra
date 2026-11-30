@@ -56,8 +56,6 @@ spec:
     scrapeTimeout: 10s
     honorLabels: true
 ---
-# gitea-dynamic-runner cloud-scheduler: GKE executor Pods and their running
-# time by size and repository (platform/dynamic-runner).
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:

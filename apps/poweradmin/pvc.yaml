@@ -1,5 +1,3 @@
-# Poweradmin's own SQLite: local users (LDAP stubs + break-glass admin) and
-# zone permissions. No DNS data — that lives in PowerDNS, reached over its API.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

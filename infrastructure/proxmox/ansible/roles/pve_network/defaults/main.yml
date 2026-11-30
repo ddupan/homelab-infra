@@ -1,17 +1,15 @@
 ---
-# VERIFIED 2026-07-25: the unmanaged switch passes 8972-byte payloads with DF set
-# between all three nodes, so jumbo works despite there being no managed switch.
+# VERIFIED 2026-07-25: the switch passed 8972-byte payloads with DF set between
+# all nodes, so jumbo works without a managed switch.
 #
-# WHY: (1) DRBD/LINSTOR replicates every write across this single 1G link —
+# WHY: (1) DRBD/LINSTOR replicates every write across the LAN link —
 # larger frames mean fewer interrupts and better throughput on the storage path.
 # (2) It gives VXLAN room for its ~50-byte overhead, so SDN guests keep a normal
 # 1500 MTU instead of being cut to 1450 (retro OSes handle PMTUD badly).
 #
-# SAFETY on a mixed-MTU segment (router/DC/laptop remain 1500): TCP exchanges MSS
-# in the SYN, so each side sends no more than the other advertised — verified,
-# 1472B pings to all three still pass. The residual risk is only large UDP to a
-# 1500-MTU host; there is none here (corosync uses its own netmtu 1500, DNS is
-# small, NFS is TCP).
+# SAFETY on a mixed-MTU segment: TCP exchanges MSS in the SYN, so each side sends
+# no more than the other advertised. The residual risk is only large UDP to a
+# 1500-MTU host (corosync uses its own netmtu 1500, DNS is small, NFS is TCP).
 pve_network_mtu: 9000
 
 # Make vmbr0 VLAN-aware so PVE SDN "vlan" zones can hang tagged VNets off it.

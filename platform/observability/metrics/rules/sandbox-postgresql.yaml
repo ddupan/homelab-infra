@@ -1,5 +1,3 @@
-# sandbox K3s datastore（Patroni pg-sandbox，DCS 为共享 etcd）。没有 primary 时
-# 整个 sandbox K3s 停写，CI 随之卡住。
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:

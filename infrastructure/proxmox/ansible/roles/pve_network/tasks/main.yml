@@ -1,6 +1,6 @@
 ---
 - name: Find the bridge port behind vmbr0
-  # Differs per node (pve1 eno1, pve2/pve3 enp1s0f0), so detect rather than hardcode.
+  # Differs per node, so detect rather than hardcode.
   ansible.builtin.shell:
     cmd: "ip -br link show master vmbr0 | awk '{print $1}' | head -1"
   register: _phys
@@ -39,7 +39,7 @@
 - name: Reload networking if the bridge definition changed
   # ifreload applies in place; it does NOT drop the management IP for a simple
   # vlan-aware flip, but this is still done serially (site.yml runs serial:1) so
-  # a mistake cannot take all three nodes at once.
+  # a mistake cannot take every node at once.
   ansible.builtin.command:
     cmd: ifreload -a
   when: _vlan_aware is changed

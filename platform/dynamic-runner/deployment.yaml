@@ -43,11 +43,6 @@ spec:
           imagePullPolicy: IfNotPresent
           args: [controller]
           env:
-            # Member of the vm pool, plus a Pod worker that only takes jobs too
-            # big for sandbox (runs-on: [self-hosted-large]). Ordinary
-            # [self-hosted] jobs run on sandbox to keep CI load off the laptop.
-            # cloud-scheduler runs runs-on: [cloud] jobs as one-off Pods on GKE
-            # Autopilot (infrastructure/gcp-ci/terraform).
             - name: COMPONENTS
               value: kubernetes-worker,opensandbox-worker,cloud-scheduler
             - name: TASK_SOURCE
@@ -88,12 +83,9 @@ spec:
             # labels, so a second label here would pull other pools' jobs in.
             - name: POD_RUNNER_LABELS
               value: self-hosted-large
-            # The largest job has to fit: sandbox nodes have 8G and 6G in total,
-            # so these jobs can only run here. iam-login's native build takes 7g
-            # for its compile container; dockerd shares the same Pod cgroup.
+            # The largest job has to fit; dockerd shares the same Pod cgroup as the job containers.
             - name: POD_RESOURCES
               value: '{"requests":{"cpu":"4","memory":"9Gi"},"limits":{"cpu":"4","memory":"9Gi"}}'
-            # See runner-config.yaml.
             - name: POD_RUNNER_CONFIGMAP
               value: gitea-runner-config
             - name: POD_RUNNER_CACHE_SECRET
@@ -110,8 +102,8 @@ spec:
               value: self-hosted-vm
             - name: VM_TIMEOUT_SECONDS
               value: "14400"
-            # Instance-wide like pod-laptop and vm: runners are platform
-            # infrastructure, usage is a cost-attribution question.
+            # Instance-wide: runners are platform infrastructure, usage is a
+            # cost-attribution question.
             - name: CLOUD_GITEA_SCOPE
               value: admin
             # Gitea API token (write:admin) for listing jobs and managing the
@@ -127,11 +119,8 @@ spec:
               value: //iam.googleapis.com/projects/811223086070/locations/global/workloadIdentityPools/spire/providers/spire
             - name: CLOUD_GCP_SERVICE_ACCOUNT
               value: dynamic-runner-controller@ddupan-ci.iam.gserviceaccount.com
-            # ghcr.io through the Artifact Registry remote repository next to the cluster.
             - name: CLOUD_EXECUTOR_IMAGE
               value: us-central1-docker.pkg.dev/ddupan-ci/ghcr/ddupan/gitea-dynamic-runner-runner@sha256:2a4c5fb3c16d8f0ebc2c88ba4005b8a4b3618cfe28f5858c11028f0d62031538
-            # Repositories moved to GitHub (2026-11-24), so Gitea CI is a trickle;
-            # one job at a time is enough until it is retired.
             - name: CLOUD_CAPACITY
               value: "1"
             # Billed per request on Autopilot, so every value is explicit.
@@ -143,7 +132,6 @@ spec:
             # to a default job on the same node instead of waiting for a new one.
             - name: CLOUD_RESOURCE_PROFILES
               value: '{"default":{"requests":{"cpu":"2","memory":"4Gi","ephemeral-storage":"10Gi"},"limits":{"cpu":"2","memory":"4Gi","ephemeral-storage":"10Gi"}},"small":{"requests":{"cpu":"500m","memory":"1Gi","ephemeral-storage":"5Gi"},"limits":{"cpu":"500m","memory":"1Gi","ephemeral-storage":"5Gi"}}}'
-            # Created in GKE by infrastructure/gcp-ci/terraform/scheduler.tf.
             - name: CLOUD_RUNNER_CONFIGMAP
               value: gitea-runner-config
             - name: CLOUD_RUNNER_CACHE_SECRET

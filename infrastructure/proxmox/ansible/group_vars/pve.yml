@@ -11,12 +11,12 @@ pve_api_python_interpreter: "{{ lookup('env', 'PVE_API_PYTHON') | default(ansibl
 ansible_user: root
 ansible_python_interpreter: /usr/bin/python3
 
-# Internal domain. NOTE: ad.ddupan.top, NOT lab.ddupan.top -- the installer
+# NOTE: ad.ddupan.top, NOT lab.ddupan.top -- the installer
 # answer files originally wrote "lab" and it was corrected post-install on
 # 2026-07-25. This is the Samba AD realm (see services/samba-ad/).
 pve_domain: ad.ddupan.top
 
-# Debian codename PVE 9.2 is built on. Derived at runtime, but pinned here as a
+# Debian codename PVE is built on. Derived at runtime, but pinned here as a
 # fallback so a failed fact-gather cannot silently point apt at the wrong suite.
 pve_suite: trixie
 
@@ -24,8 +24,7 @@ pve_suite: trixie
 pve_disable_enterprise_repo: true
 pve_enable_no_subscription_repo: true
 
-# Ceph is deliberately NOT used on this cluster -- it was tried on HDD OSDs and
-# was far too slow. LINSTOR/DRBD replaces it, so the Ceph repo is disabled.
+# Ceph was tried on HDD OSDs and was far too slow, so its repo stays disabled.
 pve_disable_ceph_repo: true
 
 pve_remove_subscription_nag: true
@@ -36,27 +35,25 @@ pve_remove_subscription_nag: true
 pve_dist_upgrade: false
 
 # These nodes cannot deliver mail directly from a residential IP, so all mail
-# relays through the k3s smtp-relay on the laptop. See apps/smtp-relay/.
+# relays through smtp-relay (apps/smtp-relay/).
 pve_mail_relayhost: "[192.168.10.127]:25"
 # OCI Email Delivery sends only as approved senders, so every local sender is
 # rewritten to this one.
 pve_mail_from: noreply@ddupan.top
 
-# OpenBao (192.168.10.8) is the homelab root-of-trust. This endpoint is
-# unauthenticated by design, so nodes can (re)fetch the CA without a token.
+# This endpoint is unauthenticated by design, so nodes can (re)fetch the CA
+# without a token.
 pve_internal_ca_url: https://bao.lab.ddupan.top:8200/v1/pki/ca/pem
 
 # See roles/pve_dns for WHY the DC must come first.
 pve_dns_search: ad.ddupan.top
 pve_nameservers:
-  - 192.168.10.5    # Samba AD DC: internal zone + external forwarding
-  - 192.168.10.1    # router: external only, NO internal zone
+  - 192.168.10.5
+  - 192.168.10.1
 pve_dns_probe_name: bao.ad.ddupan.top
 
-# LINSTOR controller HA (#295), migrated 2026-10-09 by linstor-ha-migrate.yml: the DB is on
-# linstor_db and drbd-reactor's promoter runs the controller. Never flip this to false
-# without the rollback in README-linstor-ha.md: in non-HA mode linstor.yml stops the
-# controller on every node except pve_linstor_controller — which may be the active one.
+# Never flip this to false without the rollback in README-linstor-ha.md: in non-HA
+# mode linstor.yml stops the controller on every node except pve_linstor_controller
+# — which may be the active one.
 pve_linstor_controller_ha: true
-# 192.168.10.3 from generate.py --next-free; DNS in infrastructure/dns/terraform/hosts.tf.
 pve_linstor_controller_vip: 192.168.10.3

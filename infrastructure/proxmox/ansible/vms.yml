@@ -1,6 +1,5 @@
 ---
-# VM definitions. Creation only — this does not reconcile live VMs.
-#   ansible-playbook vms.yml
+# Creation only — this does not reconcile live VMs.
 - name: Proxmox VMs
   hosts: pve1
   gather_facts: false

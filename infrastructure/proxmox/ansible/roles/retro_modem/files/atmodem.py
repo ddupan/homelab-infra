@@ -556,8 +556,7 @@ async def serve(book, pppd, listen=None, connect=None, line=None, guard=GUARD,
         free = modem is not None and not modem.peer and not modem.incoming
         if free and not phone["srv"]:
             # 0.0.0.0, not "": an unspecified host binds one socket per family,
-            # and with port 0 each gets a *different* ephemeral port. v4-only is
-            # honest here -- retronet has no IPv6 and the laptop's is broken.
+            # and with port 0 each gets a *different* ephemeral port.
             phone["srv"] = await asyncio.start_server(call, "0.0.0.0", phone["port"])
             phone["port"] = phone["srv"].sockets[0].getsockname()[1]
         elif not free and phone["srv"]:

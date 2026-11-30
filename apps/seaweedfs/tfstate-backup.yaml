@@ -1,7 +1,4 @@
-# tfstate 的异地副本：SeaweedFS 整个丢失时用它恢复。只保留最新版，设置与恢复步骤见 README。
-#
-# k8s/tfstate-backup-source 由 terraform/tfstate-backup.tf 写入。k8s/tfstate-backup 手工维护：
-# crypt 密码不能由 Terraform 生成，否则它会进 state，解开备份要先有被备份的东西。
+# k8s/tfstate-backup 手工维护：crypt 密码不能由 Terraform 生成，否则它会进 state，解开备份要先有被备份的东西。
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:

@@ -85,7 +85,6 @@
     - openbao-acme.service
     - openbao-acme.timer
 
-# --- Obtain the first cert (deploys to bao + reloads via SIGHUP) ---------------
 - name: Obtain the initial certificate and deploy it
   ansible.builtin.command: /usr/local/bin/openbao-acme.sh
   environment:

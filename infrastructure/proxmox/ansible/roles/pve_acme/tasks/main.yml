@@ -1,10 +1,6 @@
 ---
-# Point PVE's built-in ACME client at OpenBao's internal PKI and get a real cert
-# onto pveproxy. See defaults/main.yml for WHY the internal CA over Let's Encrypt.
-#
-# Everything here is idempotent: a second run reports changed=0. Renewal is NOT
-# our job -- pve-daily-update.timer runs `pvenode acme cert renew` once a day and
-# PVE reissues when the cert is inside 30 days of expiry.
+# Renewal is NOT our job -- pve-daily-update.timer runs `pvenode acme cert renew`
+# once a day and PVE reissues when the cert is inside 30 days of expiry.
 
 # The standalone plugin binds :80 for the challenge. If something else holds it,
 # the order fails deep inside pvenode with a confusing error, so check up front.
@@ -25,8 +21,8 @@
       bind it and the order would fail. Free the port or switch to a dns-01 plugin.
     quiet: true
 
-# /etc/pve/priv/acme/ is on the pmxcfs, so the account is shared by all three
-# nodes. Guarding on the file -- rather than run_once -- is deliberate: this play
+# /etc/pve/priv/acme/ is on the pmxcfs, so the account is shared cluster-wide.
+# Guarding on the file -- rather than run_once -- is deliberate: this play
 # uses serial: 1, where each host is its own batch and run_once would therefore
 # fire on EVERY host, re-registering the account three times.
 - name: Check whether the ACME account already exists
@@ -35,10 +31,9 @@
   register: _acme_account
 
 - name: Register the ACME account against OpenBao
-  # Non-interactive only because bao's directory advertises no termsOfService
-  # (verified 2026-07-26: meta contains just externalAccountRequired=false).
-  # pvenode prompts for ToS acceptance when a CA does publish one, and there is
-  # no --accept-tos flag to suppress it -- so a CA change here can hang the play.
+  # pvenode prompts for ToS acceptance when a CA publishes a termsOfService, and
+  # there is no --accept-tos flag to suppress it. This runs non-interactively only
+  # because bao's directory advertises none -- so a CA change here can hang the play.
   ansible.builtin.command:
     argv:
       - pvenode
@@ -89,10 +84,10 @@
   # the check above has decided the current one is wrong or missing. It does NOT
   # touch pve-ssl.pem, so the cluster's internal trust is unaffected.
   #
-  # KNOWN FAILURE MODE: the bao-server PKI role pins key_type=rsa/key_bits=2048.
-  # If a future PVE generates an EC CSR, finalize is rejected by OpenBao with a
-  # key-type error (the same trap documented in samba-ad's samba_ad_acme role).
-  # The fix is on the bao side -- widen the role -- not here.
+  # KNOWN FAILURE MODE: if the bao-server PKI role pins an RSA key type and a future
+  # PVE generates an EC CSR, finalize is rejected by OpenBao with a key-type error
+  # (the same trap documented in samba-ad's samba_ad_acme role). The fix is on the
+  # bao side -- widen the role -- not here.
   ansible.builtin.command: pvenode acme cert order --force
   when: >-
     _current_cert.rc != 0

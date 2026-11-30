@@ -1,5 +1,5 @@
-# GKE API of infrastructure/gcp-ci/terraform for cloud-scheduler (CLOUD_KUBE_CA_FILE).
-# Public data: `terraform output cluster_ca_certificate`. Update if the cluster is recreated.
+# Public data: `terraform output cluster_ca_certificate` in infrastructure/gcp-ci/terraform.
+# Update if the cluster is recreated.
 apiVersion: v1
 kind: ConfigMap
 metadata:

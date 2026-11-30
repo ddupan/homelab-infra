@@ -7,12 +7,10 @@ metadata:
     app.kubernetes.io/part-of: victoria-metrics
 spec:
   groups:
-  # vyos-rtr（192.168.10.2，PVE HA 资源 vm:100）。整机不可达由 NodeExporterUnavailable 覆盖，
-  # HA 状态由 PveHaResourceNotStarted 覆盖。下面是它承载的各项职责。
+  # 整机不可达由 NodeExporterUnavailable 覆盖，HA 状态由 PveHaResourceNotStarted 覆盖。
   - name: vyos
     interval: 30s
     rules:
-    # OSPF 已于 2026-10-16 退役，LAN 到 SDN 的可达性改由与 NEC IX 的 eBGP 承担，由这条覆盖。
     # wg42 是 WireGuard，operstate 恒为 unknown，node_network_up 恒为 0——也用其上的 BGP 判断隧道。
     - alert: VyosBgpPeerDown
       expr: frr_bgp_peer_state{job="frr"} != 1

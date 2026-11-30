@@ -54,7 +54,6 @@ output "tfstate_backup_secret_key" {
 # 恢复 tfstate 备份要用的三个值放一份在 OCI Vault，lab 全挂时登录 OCI 控制台就能取到。
 # 和备份同在一个账号：账号没了备份本来也没了，放这里不损失可用性；代价是 OCI 管理员
 # 能同时拿到密文和密码。tfstate-backup 用户没有这里的权限。
-# DEFAULT vault 和 SOFTWARE 密钥都在 Always Free 内（150 个 secret，软件密钥不限量）。
 resource "oci_kms_vault" "recovery" {
   compartment_id = var.compartment_ocid
   display_name   = "recovery"

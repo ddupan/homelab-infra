@@ -1,9 +1,5 @@
 # 上游 ScrapeConfig，见 ../../README.md「CRD 约定」；job 用 relabelings 设定（converter 丢 jobName）。
 #
-# vyos-rtr（192.168.10.2）。VyOS 远不止路由：sandbox 集群 API、SDN 的 DHCP/RA/NTP、DN42 都在它上面。
-# exporter 由 infrastructure/proxmox/ansible/vyos.yml（内置 node/frr exporter）与 vyos-monitoring.yml
-# （unit 状态 textfile）开启。
-#
 # node-exporter：job 用 node-exporter，host-health 规则自动覆盖（VyOS 根是 overlay/squashfs，已被排除）。
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
@@ -20,7 +16,6 @@ spec:
   - targetLabel: job
     replacement: node-exporter
 ---
-# FRR：BGP 会话——与 IX（SDN 网段能否被 LAN 路由到）、LB 主机、DN42 iBGP。
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:

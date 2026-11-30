@@ -102,8 +102,8 @@
       [Install]
       WantedBy=multi-user.target
 
-# Patroni owns the data directory now; the Debian cluster unit must never start
-# a second postmaster on it, including after a package upgrade.
+# The Debian cluster unit must never start a second postmaster on Patroni's data
+# directory, including after a package upgrade.
 - name: Keep the Debian cluster unit from starting PostgreSQL
   ansible.builtin.copy:
     dest: /etc/postgresql/{{ sandbox_postgresql_version }}/main/start.conf

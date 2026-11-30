@@ -1,5 +1,5 @@
 ---
-# 把异地 dump 导入演练 VM 上由 bootstrap.yml 建好的空实例并核对。由 ../restore-drill-host.sh 调用：
+# 由 ../restore-drill-host.sh 调用：
 # 此时实例已由真实 play 搭好，VM 已拔掉网卡，解密后的 dump（仍是 zstd）在 /run/drill/dump。
 # 只输出库名、表数和行数，数据是真的。
 - name: 导入异地 dump 并核对

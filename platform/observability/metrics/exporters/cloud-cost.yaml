@@ -1,19 +1,14 @@
-# 把 OCI 和 GCP 本月账单写进 VictoriaMetrics，阈值和告警在 ../rules/cloud-cost.yaml，走现有 Alertmanager。
-#
-# 费用：OCI Usage API 不收费；GCP 每次查询按 BigQuery 最低 10 MB 计，一个月约 2.4 GB，在每月 1 TiB
-# 免费额度内。maximumBytesBilled 限制单次查询的上限，账单表异常变大时查询会失败，不会多花钱。
+# maximumBytesBilled 限制单次查询的上限，账单表异常变大时查询会失败，不会多花钱。
 #
 # 用 OTLP push 而不是 exporter：账单每天只更新几次，常驻进程没有意义。发 OTLP/JSON 给 otel-collector，
 # 由它转成 VictoriaMetrics 要求的 protobuf，这个脚本只需要标准库。
 #
-# 这里的指标只用来告警：每个样本是"采集那一刻看到的本月累计"，云厂商事后修正账单不会改写历史样本，
-# VictoriaMetrics 也只保留 6 个月。账单明细和历史以 BigQuery 导出、OCI Usage API 为准，不要用这些
-# 样本做差分来算日费用：账单补录和月初归零都会让差值失真。
+# 这里的指标只用来告警：每个样本是"采集那一刻看到的本月累计"，云厂商事后修正账单不会改写历史样本。
+# 账单明细和历史以 BigQuery 导出、OCI Usage API 为准，不要用这些样本做差分来算日费用：账单补录和月初归零都会让差值失真。
 #
 # 账单有几小时到一天的延迟，这里防的是慢性超支；防突发要靠 quota 和 runner 并发上限。
 #
-# 依赖 Bao kv/k8s/cloud-cost（oci_client_id、oci_client_secret），来自 infrastructure/oci/terraform/finops.tf
-# 的 output。这是采集器专用的 OAuth client，单独拿不到 OCI 权限，还必须持有匹配的 JWT-SVID。
+# oci_client_id/oci_client_secret 是采集器专用的 OAuth client，单独拿不到 OCI 权限，还必须持有匹配的 JWT-SVID。
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -51,9 +46,7 @@ metadata:
   namespace: monitoring
 data:
   # 币种必须与账单币种相同，否则采集器报错退出，不会让告警静默失效。
-  # oci：现在只用 Always Free，正常费用是 0，任何真实费用都值得看一眼。
-  # gcp：15,000 约合 $100（按 ¥150/$ 粗算），是 $300 赠金用 90 天的匀速线；按扣除长期折扣、未扣赠金的费用比较。
-  #      赠金到期后账户关停，云上 CI 池随之消失，到期前要决定升级还是下线。
+  # gcp：按扣除长期折扣、未扣赠金的费用比较。
   budgets.json: |
     {
       "oci": {"currency": "JPY", "monthly": 200},
@@ -264,7 +257,6 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           initContainers:
-            # 一次性：把两个 JWT-SVID 写到共享 tmpfs 后退出。
             - name: jwt-svid
               image: ghcr.io/spiffe/spiffe-helper:0.12.4@sha256:8c63bb63f61c00ab79080fd7dea80cecb47558989c2b8d84f6a6d0dc7a1fba32
               args: [-config, /etc/cloud-cost/helper.conf]

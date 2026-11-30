@@ -7,7 +7,6 @@ metadata:
     app.kubernetes.io/part-of: victoria-metrics
 spec:
   groups:
-  # dc1 是唯一的 DC：AD 登录、LDAPS（iam-login / PVE realm）、内网 DNS 都靠它。
   # dc1 整机不可达由 NodeExporterUnavailable（job=node-exporter）覆盖。
   - name: samba-dc
     interval: 30s
@@ -34,8 +33,7 @@ spec:
           88 = Kerberos、389 = LDAP、636 = LDAPS（按主机名 dc1.ad.ddupan.top 校验 bao 内部 CA）。
           只有 636 失败而 389 正常，多半是证书问题：看 probe_ssl_earliest_cert_expiry 与 samba-acme。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
-    # bao ACME 证书约 32 天，samba-acme.timer 每天跑、剩 10 天时续期。剩 7 天说明已连续
-    # 3 天续期失败；Samba 每个连接重读证书，到期即 LDAPS 全断。
+    # Samba 每个连接重读证书，到期即 LDAPS 全断。
     - alert: SambaDcLdapsCertExpiring
       expr: (probe_ssl_earliest_cert_expiry{job="probe-samba-dc-ldaps"} - time()) / 86400 < 7
       for: 1h

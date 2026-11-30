@@ -1,8 +1,4 @@
 ---
-# Per-host kernel cmdline additions, driven by `pve_kernel_cmdline_extra` in the
-# inventory. No node currently sets it; keep the role for future kernel parameters.
-#
-# This is a no-op on hosts that do not define the variable.
 
 - name: Set GRUB_CMDLINE_LINUX_DEFAULT
   ansible.builtin.lineinfile:

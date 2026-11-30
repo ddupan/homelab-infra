@@ -1,8 +1,4 @@
 ---
-# Provision a Samba Active Directory Domain Controller.
-# Idempotent: the provision step is guarded by the existence of the sam.ldb database,
-# so re-running the playbook against an already-provisioned DC is a no-op there.
-#
 # DNS ordering is deliberate: the box keeps using its normal upstream resolver for
 # apt + provisioning, and is only repointed at its OWN Samba DNS *after* samba-ad-dc
 # is up and serving :53. That way an interruption can never strand the DC on dead DNS.
@@ -98,7 +94,6 @@
 - name: Replace default LDAPS cert (positive serial + SANs) for modern Go clients
   ansible.builtin.import_tasks: tls.yml
 
-# --- Free port 53, then bring Samba's internal DNS online ----------------------
 # Do this only now: up to here the box still resolves via its upstream (DHCP/cloud-init)
 # resolver, so apt + provision above always had working DNS.
 - name: Ensure resolved.conf.d drop-in directory exists

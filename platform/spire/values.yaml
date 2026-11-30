@@ -4,12 +4,8 @@ global:
   spire:
     clusterName: homelab
     trustDomain: ddupan.top
-    # The `iss` of every JWT-SVID. Consumers that check it: Bao jwt-spire
-    # (bound_issuer), zot (bearer.oidc[].issuer), iam-login (spiffe.issuer) and the Anthropic
-    # Console's federation issuer, which is set by hand.
-    # Changing it is a cutover for all three — see README "Issuer migration".
-    # Public so verifiers outside the LAN can reach it (Entra, Google, OCI). Moved from
-    # spire-oidc.lab on 2026-11-09.
+    # Every verifier pins it, so changing it is a cutover — see README "Issuer migration". Public so
+    # verifiers outside the LAN can reach it.
     jwtIssuer: https://spire-oidc.ddupan.top
     caSubject:
       country: CN
@@ -57,16 +53,13 @@ spire-server:
         name: spire-external-kubeconfigs
         key: sandbox-controller
   nodeAttestor:
-    # Hosts outside any Kubernetes cluster (the iam-login build LXC on pve1) attest once
-    # with a single-use token from `spire-server token generate`, then renew their own SVID.
-    # The token is consumed on first use; the resulting agent ID is what entries parent to.
-    # See README.md "集群外 Agent".
+    # Hosts outside any Kubernetes cluster attest once with a single-use token from
+    # `spire-server token generate`, then renew their own SVID. The token is consumed on first
+    # use; the resulting agent ID is what entries parent to. See README.md "集群外 Agent".
     joinToken:
       enabled: true
-    # Hosts managed by Cinc (homelab_base spire_agent): x509pop with a node
-    # certificate each host obtains and renews itself over ACME from Bao's dedicated
-    # pki-spire-nodes CA (EAB only at first enrollment, infrastructure/chef/). Unlike
-    # join_token it re-attests, so downtime or a lost data_dir needs no human.
+    # x509pop with a node certificate each host obtains and renews itself over ACME
+    # from a dedicated CA. Unlike join_token it re-attests, so downtime or a lost data_dir needs no human.
     # The agent ID embeds the leaf fingerprint and changes on every renewal, so
     # entries parent to a stable node alias (spire-node-aliases.yaml), never to it.
     # Public CA only: anything chaining to it IS a node identity, hence its own root.
@@ -100,14 +93,13 @@ spire-server:
             - spire-smoke:spire-smoke
             - opensandbox:gitea-ci
           usePodUIDForAgentID: true
-  # OCI instances (oci-arm first; homelab-infra #642): attest with the instance identity certificate
-  # from IMDS, via our own plugin (github.com/panxiao81/spire-plugin-oci). SPIRE has no OCI attestor,
-  # and x509pop rejects OCI's leaf (no KeyUsage). The agent ID is .../spire/agent/oci_instance/<instance
-  # OCID> and stays stable across the ~2h leaf rotation, so entries parent to it directly.
+  # OCI instances: attest with the instance identity certificate from IMDS, via our own plugin.
+  # SPIRE has no OCI attestor, and x509pop rejects OCI's leaf (no KeyUsage). The agent ID is
+  # .../spire/agent/oci_instance/<instance OCID> and stays stable across the ~2h leaf rotation, so
+  # entries parent to it directly.
   # The chart copies plugin_cmd out of the image in an init container (it supplies busybox itself,
-  # so a scratch image works). Pinned by digest, pulled straight from ghcr like spire-server's own
-  # image; once pulled, containerd's cache covers restarts. plugin_checksum is the server-amd64 line
-  # of the release's SHA256SUMS; bump image digest and checksum together.
+  # so a scratch image works). plugin_checksum is the server-amd64 line of the release's
+  # SHA256SUMS; bump image digest and checksum together.
   customPlugins:
     nodeAttestor:
       oci_instance:
@@ -128,10 +120,8 @@ spire-server:
     clusters:
       sandbox:
         kubeConfigName: sandbox-controller
-        # Dynamic OpenSandbox runner identities are exact Pod-UID-bound
-        # ClusterStaticEntries created in the sandbox cluster. The chart
-        # defaults this reconciler to false, so enable the central registration
-        # path explicitly.
+        # Sandbox runner identities are ClusterStaticEntries created in that
+        # cluster; the chart defaults this reconciler to false.
         reconcile:
           clusterStaticEntries: true
   bundlePublisher:
@@ -161,10 +151,9 @@ spire-server:
     sql:
       databaseType: postgres
       databaseName: spire
-      # pg-prod (Ayatori tenant spire, database.yaml), DIRECT 5432 — not the PgBouncer pool: SPIRE's datastore is
-      # jinzhu/gorm on lib/pq, whose unnamed statements span two Syncs and break under transaction pooling
-      # (Gitea hit it 2026-10-13; see infrastructure/shared-postgresql/README.md). verify-full against the
-      # internal CA (trust-manager ConfigMap internal-ca, mounted below).
+      # Direct port, not the PgBouncer pool: SPIRE's datastore is jinzhu/gorm on lib/pq, whose unnamed
+      # statements span two Syncs and break under transaction pooling (see
+      # infrastructure/shared-postgresql/README.md).
       host: pg-prod.lab.ddupan.top
       port: 5432
       username: spire
@@ -206,12 +195,9 @@ spire-server:
       mountPath: /etc/oci-instance-roots
       readOnly: true
   # SPIFFE Bundle Endpoint (WebPKI) for relying parties that verify SVIDs without being in the
-  # trust domain: iam-login's JWT-SVID client authentication (draft-ietf-oauth-spiffe-client-auth
-  # §6.1 requires the https_web profile). Served at https://spire-bundle.lab.ddupan.top through an
-  # Envoy TLS passthrough listener (tlsroute.yaml), with its own Let's Encrypt cert (certificate.yaml).
-  # ⚠ Port 8444, not the chart's 8443: the Service is a LoadBalancer on 192.168.10.127, where
-  # Incus already listens on 8443 and kube-proxy's DNAT would silently take it over. The bundle
-  # is public key material, so its also being reachable on .127:8444 is harmless.
+  # trust domain: JWT-SVID client authentication (draft-ietf-oauth-spiffe-client-auth §6.1
+  # requires the https_web profile).
+  # The bundle is public key material, so its being reachable on the LB IP is harmless.
   federation:
     enabled: true
     bundleEndpoint:
@@ -235,9 +221,6 @@ spire-agent:
     k8s:
       enabled: true
     unix:
-      # The node Agent also exposes its Workload API socket on the host. Enable
-      # Unix attestation so local development processes can receive an identity
-      # through an explicitly scoped ClusterStaticEntry.
       enabled: true
 
 spiffe-csi-driver:
@@ -248,13 +231,10 @@ spiffe-oidc-discovery-provider:
   config:
     # Adds "use":"sig" to each JWK. Entra rejects a JWKS without it; other verifiers ignore it.
     setKeyUse: true
-    # Host allowlist: the lab name stays because Bao (jwks_url) and iam-login (jwk-set-uri)
-    # fetch keys there. jwt_issuer stays fixed, so the discovery document says the public
+    # Host allowlist: the lab name stays for verifiers that still fetch keys there. jwt_issuer stays fixed, so the discovery document says the public
     # issuer whichever name serves it.
     additionalDomains:
       - spire-oidc.lab.ddupan.top
-  # TLS will terminate at the existing Envoy Gateway when the stable issuer is
-  # exposed. The service remains ClusterIP-only during the first deployment.
   tls:
     spire:
       enabled: false

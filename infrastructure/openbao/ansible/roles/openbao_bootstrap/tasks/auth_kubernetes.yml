@@ -1,5 +1,4 @@
 ---
-# Kubernetes auth — in-cluster agents (e.g. hermes) authenticate with their SA JWT.
 # External bao, so we must supply the cluster host, CA cert and a reviewer JWT.
 # Get them from the cluster:
 #   kubectl -n agents create sa bao-reviewer

@@ -1,6 +1,5 @@
-# Nodes whose node_exporter comes from the homelab_base cookbook
-# (infrastructure/chef/). Same job as the PVE nodes, so host-health rules apply;
-# also carries the homelab_cinc_* run report that rules/cinc.yaml alerts on.
+# Same job as the PVE nodes, so host-health rules apply; also carries the homelab_cinc_* run report
+# that rules/cinc.yaml alerts on.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMStaticScrape
 metadata:

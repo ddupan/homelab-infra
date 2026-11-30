@@ -7,8 +7,6 @@ metadata:
     app.kubernetes.io/part-of: victoria-metrics
 spec:
   groups:
-  # place-count 2：每个卷两份副本。下面的告警本质上都在问"是不是只剩一份了/IO 是不是卡住了"。
-  # vm:100（vyos-rtr）的盘也在 pve-rg 上。
   - name: linstor
     interval: 30s
     rules:
@@ -114,7 +112,6 @@ spec:
         summary: LINSTOR 产生了新的 error report
         description: linstor error-reports list；常见于卷创建/删除失败。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
-    # 控制器 HA（#295）：抓的是跟着 controller 走的 VIP。
     - alert: LinstorNoActiveController
       expr: up{job="linstor"} == 0
       for: 5m

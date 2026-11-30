@@ -1,8 +1,4 @@
 ---
-# Extract the AppImage and give the real binary CAP_NET_ADMIN so TAP
-# networking works. See the long comment in defaults/main.yml for why every
-# step here is necessary.
-
 - name: Read the extracted build id
   # The extracted tree is a derived artifact; it must be rebuilt whenever the
   # pinned AppImage build changes, or a version bump would leave the old

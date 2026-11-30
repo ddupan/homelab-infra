@@ -57,7 +57,7 @@ def main():
             # 独立三成员 DCS，绝不复用生产 prefix 或端点。
             names = ['e1','e2','e3']
             hosts = {n:{'etcd_address':f'127.0.1.{i+1}'} for i,n in enumerate(names)}
-            # 生产成员的配置由 Cinc（homelab_data::etcd）渲染；这里只需一个同样开 mTLS 的测试集群。
+            # 这里只需一个同样开 mTLS 的测试集群。
             cluster=','.join(f"{n}=https://{hosts[n]['etcd_address']}:23380" for n in names)
             def etcd_config(name, ip, d):
                 return '\n'.join([f'name: {name}', f'data-dir: {d}/data',

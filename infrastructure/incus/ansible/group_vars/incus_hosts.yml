@@ -7,8 +7,7 @@ incus_packages:
   - incus-client
   - incus-ui-canonical
 
-# OIDC 由 iam-login（sso.ddupan.top）签发：incus 客户端在 apps/iam-login/terraform/clients.tf 注册（public，
-# 含 device 授权）。不配授权时 Incus 让任何 OIDC 用户获得完整权限，所以授权必须在 Incus 这边做：
+# 不配授权时 Incus 让任何 OIDC 用户获得完整权限，所以授权必须在 Incus 这边做：
 # OIDC 客户端走 scriptlet，只有 access token 的 groups 含 incus_admin_group 的人可以操作，其余一律拒绝。
 # TLS 客户端（CI 的短期证书、本机 unix socket）不受影响。
 incus_admin_group: platform-admins

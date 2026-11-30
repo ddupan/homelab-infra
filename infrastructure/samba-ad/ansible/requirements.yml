@@ -1,5 +1,4 @@
 ---
-# Install with: ansible-galaxy collection install -r requirements.yml
 collections:
   - name: community.general
   - name: community.crypto       # x509_certificate/openssl_* for the DC LDAPS cert

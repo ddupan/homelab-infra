@@ -1,7 +1,6 @@
 ---
-# Deploy the OpenBao server: install binary + integrated Raft storage + TLS listener
-# + systemd unit. This play does NOT initialize, unseal, or configure any secrets
-# engines / auth methods — that is the separate bootstrap play (added later).
+# This play does NOT initialize, unseal, or configure any secrets engines / auth
+# methods — that is the separate bootstrap play.
 #
 #   ansible-playbook provision-openbao.yml --ask-vault-pass
 #   ansible-playbook provision-openbao.yml --tags verify      # smoke tests only

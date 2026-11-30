@@ -1,5 +1,4 @@
 ---
-# openbao_acme role defaults. Cloudflare token comes from group_vars/all/vault.yml.
 
 # Exact git tag + the tarball's sha256, both kept current by Renovate (renovate.json, renovate-attachment).
 # renovate-attachment: depName=go-acme/lego
@@ -9,22 +8,19 @@ openbao_acme_version: "{{ openbao_acme_release | regex_replace('^v', '') }}"
 openbao_acme_url: "https://github.com/go-acme/lego/releases/download/v{{ openbao_acme_version }}/lego_v{{ openbao_acme_version }}_linux_amd64.tar.gz"
 openbao_acme_bin: "/usr/local/bin/lego"
 
-openbao_acme_dir: "/etc/openbao/acme"          # lego state (account, certs, cloudflare.env)
-openbao_acme_tls_dir: "/etc/openbao/tls"       # where bao's listener reads cert.pem/key.pem
+openbao_acme_dir: "/etc/openbao/acme"
+openbao_acme_tls_dir: "/etc/openbao/tls"
 openbao_user: "openbao"
 openbao_group: "openbao"
 
-openbao_acme_domain: "{{ openbao_fqdn }}"      # bao.ad.ddupan.top (from group_vars/all)
-# Extra SANs on the same cert. The primary above stays first: lego names the cert files
-# after it, and the deploy hook and the first-run guard read those paths. bao.lab is the
-# migration target (infrastructure/dns/README.md); DNS-01 puts its challenge in the
-# Cloudflare ddupan.top zone like the ad one — LE never needs lab delegated.
+openbao_acme_domain: "{{ openbao_fqdn }}"
+# The primary above stays first: lego names the cert files after it, and the deploy hook and
+# the first-run guard read those paths. DNS-01 puts its challenge in the Cloudflare
+# ddupan.top zone like the ad one — LE never needs lab delegated.
 openbao_acme_extra_domains: ["bao.lab.ddupan.top"]
-openbao_acme_email: "panxiao81@outlook.com"    # ACME account / expiry-notice email
+openbao_acme_email: "panxiao81@outlook.com"
 
-# Cloudflare API token with Zone:DNS:Edit on ddupan.top. Set vault_openbao_cf_dns_token
-# in group_vars/all/vault.yml (you can copy the value from the cloudflared tunnel's
-# terraform.tfvars, which is scoped the same).
+# Cloudflare API token with Zone:DNS:Edit on ddupan.top.
 openbao_acme_cf_token: "{{ vault_openbao_cf_dns_token | default('') }}"
 
 # Empty = Let's Encrypt production. To dry-run without burning rate limits, set:

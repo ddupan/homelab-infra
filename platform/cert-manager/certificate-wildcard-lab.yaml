@@ -1,9 +1,5 @@
-# Wildcard for lab.ddupan.top, the zone services move to from ad.ddupan.top
-# (PowerDNS; see ../../infrastructure/dns/). Same reasoning as
-# certificate-wildcard-ad.yaml — one CT log entry, no per-service cert work.
+# Same reasoning as certificate-wildcard-ad.yaml — one CT log entry, no per-service cert work.
 # Its own listener on the Gateway because a listener carries one hostname.
-#
-# No bare apex: nothing serves lab.ddupan.top itself.
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -19,8 +15,8 @@ spec:
   commonName: "*.lab.ddupan.top"
   dnsNames:
     - "*.lab.ddupan.top"
-  duration: 2160h    # 90d — Let's Encrypt maximum
-  renewBefore: 720h  # 30d; the WAN is unreliable
+  duration: 2160h
+  renewBefore: 720h
   privateKey:
     algorithm: ECDSA
     size: 256

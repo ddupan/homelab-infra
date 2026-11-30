@@ -1,7 +1,7 @@
 ---
-# oci-arm 上的 Gitea：repo 放在 lab 之外，lab 整体重建时 repo 仍在（CLAUDE.md 重建顺序第一步）。
-# 所以这里的一切都不能依赖 lab：秘密来自 OCI Vault（roles/oci_secrets），不读 Bao；公网入口是 A1 自己的
-# 公网 IP + Cloudflare 代理，不经 laptop 上的 tunnel。迁移步骤见 docs/gitea-oci-migration-plan.md。
+# repo 放在 lab 之外，lab 整体重建时 repo 仍在（CLAUDE.md 重建顺序第一步）。
+# 所以这里的一切都不能依赖 lab：秘密来自 OCI Vault（roles/oci_secrets），不读 Bao。
+# 迁移步骤见 docs/gitea-oci-migration-plan.md。
 
 - name: 确认源站证书已就位
   ansible.builtin.assert:
@@ -114,7 +114,6 @@
     group: root
     mode: '0644'
 
-# 镜像从公网拉；A1 在云上，不受家里 WAN 影响，但仍按惯例重试。
 - name: 启动 Gitea
   community.docker.docker_compose_v2:
     project_src: '{{ gitea_root }}'
@@ -142,7 +141,7 @@
   when: not ansible_check_mode
 
 # 登录源存在数据库里，不在 app.ini。只在缺失时添加；改名或改参数需要手工
-# `gitea admin auth update-oauth`（同 k3s 时期的 sso 源：按名称匹配，改名会新建源、断开账号关联）。
+# `gitea admin auth update-oauth`（按名称匹配，改名会新建源、断开账号关联）。
 - name: 读取已有登录源
   ansible.builtin.command:
     argv: [docker, compose, -f, '{{ gitea_root }}/compose.yaml', exec, -T, gitea, gitea, admin, auth, list]

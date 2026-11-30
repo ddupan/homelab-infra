@@ -1,5 +1,4 @@
 ---
-# Trust bao's SSH user CA on this host. Requires root (writes sshd config).
 
 - name: Fetch bao's SSH CA public keys (once, on the control node)
   ansible.builtin.uri:

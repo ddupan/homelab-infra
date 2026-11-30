@@ -43,9 +43,9 @@
 # with openbao_pkcs11_import_key it re-imports the escrowed key instead (README recovery).
 # Ordering: escrow first, store/PIN moved into place last — a failure leaves nothing
 # half-made behind (only *.new, wiped on the next attempt).
-# The plaintext key exists only on /run (tmpfs; bao1 has no swap) and is shredded on exit.
+# The plaintext key exists only on /run (tmpfs) and is shredded on exit.
 # ponytail: tpm2_ptool takes the PINs as argv, so they are visible in `ps` for the few
-# seconds of the import. bao1 runs nothing else; the PIN alone is useless off this TPM.
+# seconds of the import. The PIN alone is useless off this TPM.
 - name: Generate the seal key, escrow it to the YubiKey, import it into the TPM
   ansible.builtin.shell:
     executable: /bin/bash

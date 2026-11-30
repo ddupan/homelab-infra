@@ -1,6 +1,5 @@
 ---
-# Internal-only remote_write ingress for vmagent instances in other homelab
-# clusters. Expose only the write endpoint, not VictoriaMetrics query/admin APIs.
+# Expose only the write endpoint, not VictoriaMetrics query/admin APIs.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,8 +10,6 @@ spec:
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https
-    # lab.ddupan.top (PowerDNS); external-dns publishes the record. The ad name
-    # stays until every client has moved — see infrastructure/dns/README.md.
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https-lab

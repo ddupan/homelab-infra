@@ -1,7 +1,3 @@
-# Blocky — LAN resolver, ad-blocker and split-horizon DNS.
-#
-# LAN 主 DNS 为 192.168.10.127，NEC IX 192.168.10.1 为备用。
-# DN42 条件转发经 VyOS，参见 README.md。
 
 ports:
   # These are the CONTAINER's listen addresses, so they must be unqualified —
@@ -9,31 +5,23 @@ ports:
   # exits with "cannot assign requested address" if you put it here.
   #
   # Restricting to the LAN address is done on the HOST side, by the explicit
-  # 192.168.10.127:53:53 mapping in compose.yaml. That matters because the laptop
-  # already has :53 bound on 192.168.100.1, 192.168.122.1 (libvirt bridges) and
-  # 127.0.0.53/54 (the resolved stub) — a plain 53:53 mapping would collide.
+  # 192.168.10.127:53:53 mapping in compose.yaml. That matters because other :53 listeners on
+  # the laptop would collide with a plain 53:53 mapping.
   dns: 53
-  # REST API + Prometheus metrics. Not :80, which Envoy already holds.
   http: 4000
 
 upstreams:
-  # strict = try the group in order rather than racing them. One upstream here,
-  # so the practical effect is "no surprises".
   strategy: strict
   groups:
     default:
-      # The NEC IX, deliberately. NOT a DoH/DoT resolver at Cloudflare:
-      # cloudflare-dns.com lives in 104.21/16 and 172.67/16, exactly the ranges
-      # the NAIST VPN's 58 split-tunnel routes swallow when the tunnel dies. That
-      # would make DNS fail completely in the same silent way that cost hours on
-      # 2026-07-28. Plain UDP to the router keeps working when the tunnel does not.
+      # Deliberately NOT a DoH/DoT resolver at Cloudflare: on 2026-07-28 the dead
+      # NAIST VPN tunnel swallowed cloudflare-dns.com's ranges and DNS failed silently for hours.
+      # Plain UDP to the router keeps working when the tunnel does not.
       - 192.168.10.1
 
 conditional:
-  # Queries for the AD zone go straight to the DC, which is authoritative. This
-  # replaces the "DC first, router second" resolver ordering that clients use today.
   mapping:
-    # DN42 由 VyOS 使用注册地址转发，避免 LAN 私网源地址缺少回程。
+    # DN42 须经使用注册地址的转发器，避免 LAN 私网源地址缺少回程。
     dn42: 192.168.10.2
     20.172.in-addr.arpa: 192.168.10.2
     21.172.in-addr.arpa: 192.168.10.2
@@ -41,26 +29,17 @@ conditional:
     23.172.in-addr.arpa: 192.168.10.2
     d.f.ip6.arpa: 192.168.10.2
     ad.ddupan.top: 192.168.10.5
-    # Service and host names, served by PowerDNS on the compose network. Samba
-    # keeps ad.ddupan.top for AD's own records only. See README.md.
     lab.ddupan.top: 172.28.0.53
-    # Reverse lookups for LAN hosts — the DC holds the reverse zone.
     10.168.192.in-addr.arpa: 192.168.10.5
 
 customDNS:
   customTTL: 1h
-  # Split-horizon. These names are PUBLIC (Cloudflare is authoritative for
-  # ddupan.top) and resolve to Cloudflare from outside, which is correct. On the
-  # LAN they must resolve to the Envoy gateway instead, so traffic never leaves
+  # Split-horizon. These names are PUBLIC and resolve to Cloudflare from outside, which is
+  # correct. On the LAN they must resolve to the Envoy gateway instead, so traffic never leaves
   # the network to reach a service hosted on it.
   #
-  # Each has a real Let's Encrypt cert for the exact name on the gateway, so TLS
-  # verifies identically inside and out and no client config differs.
-  #
-  # filterUnmappedTypes defaults to true, which returns an empty answer for AAAA.
-  # That is deliberate and matches what k3s CoreDNS does for the same names — the
-  # laptop's only global IPv6 belongs to tun0, so a AAAA answer would send LAN
-  # traffic into the VPN. See CLAUDE.md.
+  # filterUnmappedTypes defaults to true, which returns an empty answer for AAAA. That is
+  # deliberate: a AAAA answer would send LAN traffic into the VPN (the IPv6 trap in CLAUDE.md).
   mapping:
     # BEGIN GENERATED: homelab DNS (blocky)
     sso.ddupan.top: 192.168.10.127
@@ -106,9 +85,8 @@ prometheus:
   enable: true
   path: /metrics
 
-# queryLog gives the DNS visibility that does not exist today. Sizing this at 7
-# days on purpose: long enough to answer "what was resolving when X broke",
-# short enough not to grow unbounded on the laptop's disk.
+# Sizing queryLog at 7 days on purpose: long enough to answer "what was resolving when X
+# broke", short enough not to grow unbounded on the laptop's disk.
 queryLog:
   type: csv
   target: /logs

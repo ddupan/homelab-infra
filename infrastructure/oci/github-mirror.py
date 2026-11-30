@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 # These repositories publish images from GitHub Actions, whose GITHUB_TOKEN is the only
-# short-lived way to push to ghcr.io. Their workflows live in .github/workflows.
+# short-lived way to push to ghcr.io.
 ACTIONS_ALLOWED = {"gitea-dynamic-runner"}
 
 

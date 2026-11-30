@@ -1,12 +1,11 @@
 ---
-# 写进 node_exporter textfile 的 unit。VyOS 的 node_exporter 只跑默认 collector（没有 systemd），
-# 这些服务由 vyos.yml（CLI 配置）配置——停了不会有任何其他信号。
+# VyOS 的 node_exporter 只跑默认 collector（没有 systemd），这些服务停了不会有任何其他信号。
 vyos_unit_metrics_units:
-  - frr.service                     # BGP：IX（全部 SDN 可达性）、LB 主机、DN42 iBGP
-  - isc-kea-dhcp4-server.service    # labnet / retronet DHCP
-  - pdns-recursor.service           # DN42 DNS forwarding
-  - radvd.service                   # ULA 前缀的 IPv6 RA
-  - chrony.service                  # 给私网客户端的 NTP 服务
+  - frr.service
+  - isc-kea-dhcp4-server.service
+  - pdns-recursor.service
+  - radvd.service
+  - chrony.service
   - node_exporter.service
   - frr_exporter.service
 # 跨 VyOS 镜像升级保留：/config 之外（包括 /etc/systemd/system）升级时都会被重置。

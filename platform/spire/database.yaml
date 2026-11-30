@@ -1,7 +1,4 @@
-# pg-prod 上的数据库由 Ayatori 供应（../../clusters/ayatori-prod/spire-server.yaml），凭据只交付到 OpenBao。
-# 本 namespace 以自己的 SA 登录 bao：spire-server-database role（../../infrastructure/openbao/terraform/
-# ayatori-database-consumers.tf）只能读这一份凭据，共享的 ClusterSecretStore 无需读取所有租户。
-# spire-server 的 datastore 密码取自这里（values.yaml dataStore.sql.externalSecret；2026-10-13 自 CNPG 迁入）。
+# 本 namespace 以自己的 SA 登录 bao：该 role 只能读这一份凭据，共享的 ClusterSecretStore 无需读取所有租户。
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -28,7 +25,7 @@ spec:
           serviceAccountRef:
             name: 'spire-server-database'
 ---
-# Reads the latest version: only Ayatori writes this path, and every version it writes is usable.
+# Reads the latest version: every version written to this path is usable.
 # Pods pick up a re-issued credential on restart.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -52,7 +49,6 @@ spec:
         database: '{{ .database }}'
         username: '{{ .username }}'
         password: '{{ .password }}'
-        # verify-full：服务端证书由内部 CA 签发，CA 用 trust-manager 分发的 ConfigMap internal-ca（ca.pem）。
         sslmode: '{{ .sslmode }}'
   dataFrom:
     - extract:

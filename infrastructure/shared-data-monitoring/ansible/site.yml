@@ -9,9 +9,8 @@
     data_monitor_exporter_version: 1.13.1
     data_monitor_download_base: https://github.com/prometheus/node_exporter/releases/download
     data_monitor_archive: "node_exporter-{{ data_monitor_exporter_version }}.linux-amd64"
-    # collect.py 的唯一来源是 homelab-cookbooks 的 homelab_data（etcd-pve1/2 由 Cinc 部署）；
-    # 这里按 tag 取同一份，升级时 tag 和摘要一起改。
-    # 仓库已迁到 GitHub（Gitea 上已归档）；摘要让取错内容（例如登录页 HTML）在写入前失败。
+    # collect.py 的唯一来源是 homelab-cookbooks 的 homelab_data；这里按 tag 取同一份，升级时 tag 和
+    # 摘要一起改。摘要让取错内容（例如登录页 HTML）在写入前失败。
     data_monitor_collector_url: >-
       https://raw.githubusercontent.com/ddupan/homelab-cookbooks/v0.4.12/cookbooks/homelab_data/files/default/collect.py
     data_monitor_collector_sha256: 24416c1857de0243a9942e6190e245a817040bf1504791baf6af60a499c92b97

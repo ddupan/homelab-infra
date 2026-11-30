@@ -8,7 +8,7 @@ spec:
   - name: cloud-cost
     interval: 5m
     rules:
-    # 采集器每 3 小时 push 一次，指标不连续，用 last_over_time 跨过两次采集的间隔。
+    # 采集器定时 push，指标不连续，用 last_over_time 跨过两次采集的间隔。
     # 账单有几小时到一天的延迟，这些告警防的是慢性超支，防不了突发。
     - alert: CloudCostOverBudget
       expr: |

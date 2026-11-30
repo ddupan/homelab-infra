@@ -21,9 +21,7 @@
         href: http://192.168.10.127:3000/
         icon: netbootxyz.svg
         description: 网络启动菜单
-# Helm-chart routes (their charts render the HTTPRoute) and off-cluster apps.
 - 应用:
-    # On OCI A1, not k3s, so no namespace/podSelector: there are no pods here to report on.
     - Gitea:
         href: https://git.ddupan.top/
         icon: gitea.svg
@@ -40,7 +38,6 @@
         description: OCI 镜像仓库
         namespace: zot
         podSelector: app.kubernetes.io/instance=zot
-# Vendor consoles: nothing to discover and no pods, so links only. Each logs in on its own.
 - 公有云:
     - Oracle Cloud:
         href: https://cloud.oracle.com/?region=ap-osaka-1

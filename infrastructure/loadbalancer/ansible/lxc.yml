@@ -9,7 +9,6 @@
     lb_template: "{{ lb_lxc_template_storage }}:vztmpl/{{ lb_lxc_template_name }}"
     lb_ip: "{{ lb_address.split('/')[0] }}"
   tasks:
-    # 模板在共享 NFS 上，下载一次即可；WAN 不稳，带重试。
     - name: 列出已有模板
       ansible.builtin.command:
         argv: [pveam, list, "{{ lb_lxc_template_storage }}"]

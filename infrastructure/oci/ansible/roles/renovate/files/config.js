@@ -1,4 +1,3 @@
-// Global (self-hosted) config. Per-repo rules live in each repo's renovate.json.
 module.exports = {
   platform: 'gitea',
   // Through Cloudflare even though Gitea runs on this host: Gitea's own :443 serves a Cloudflare
@@ -23,7 +22,6 @@ module.exports = {
     '^make manifests generate generate-dataplaneapi$',
     '^node \\.gitea/renovate/update-checksums\\.mjs [\\w./-]+$',
   ],
-  // Every PR runs CI on the laptop, which is already the bottleneck.
   prHourlyLimit: 2,
   prConcurrentLimit: 5,
 };

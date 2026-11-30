@@ -3,8 +3,7 @@ terraform {
   required_providers {
     tailscale = { source = "tailscale/tailscale", version = "~> 0.30" }
   }
-  # Remote state in SeaweedFS S3, like every CI-applied root. See
-  # ../../cloudflared/terraform/backend.tf for why s3.lab.ddupan.top and the skips.
+  # See ../../cloudflared/terraform/backend.tf for why s3.lab.ddupan.top and the skips.
   backend "s3" {
     bucket = "tfstate"
     key    = "tailscale/terraform.tfstate"

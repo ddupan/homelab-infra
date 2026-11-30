@@ -1,6 +1,4 @@
 ---
-# Remote desktop for the 86Box host.
-#
 # RDP, not VNC — because 86Box needs SOUND and VNC carries no audio. xrdp
 # redirects audio; that is the whole reason for this choice.
 #
@@ -11,23 +9,19 @@
 # tooling for no benefit.
 
 retro_desktop_packages:
-  - xfce4                 # light, and xrdp-friendly
+  - xfce4
   - xfce4-terminal
   - dbus-x11
   - xrdp
   - xorgxrdp
 
-# Audio over RDP — the whole reason this box uses RDP rather than VNC.
-#
-# Ubuntu 24.04 is PipeWire-based, and it ships a PIPEWIRE-native xrdp module
-# (`pipewire-module-xrdp`), so the old pulseaudio-module-xrdp build dance is not
-# needed. It currently arrives as a transitive dependency of xrdp — listed here
+# pipewire-module-xrdp is only a transitive dependency of xrdp — listed here
 # EXPLICITLY so a future dependency change cannot silently kill sound.
 retro_desktop_audio: true
 retro_desktop_audio_packages:
-  - pipewire-module-xrdp   # provides /etc/xdg/autostart/pipewire-xrdp.desktop
+  - pipewire-module-xrdp
   - pipewire-pulse
-  - pulseaudio-utils       # paplay/pactl, for testing inside a session
+  - pulseaudio-utils
 
 # Channels that must be enabled in xrdp.ini for audio to reach the client.
 retro_desktop_audio_channels: [rdpsnd, drdynvc]

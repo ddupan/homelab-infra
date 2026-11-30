@@ -1,5 +1,4 @@
-# No login on purpose: it is only a list of links, every app behind them does its
-# own auth, and *.lab.ddupan.top resolves on the LAN/Tailscale only.
+# No login on purpose: it is only a list of links, and every app behind them does its own auth.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

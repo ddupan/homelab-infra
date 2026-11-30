@@ -5,7 +5,7 @@
 
 - name: Refuse to run before linstor_db exists
   # In HA mode the controller unit is disabled below. If the DB still lives on
-  # pve1's root disk, that leaves the cluster with no controller at all.
+  # the original controller's root disk, that leaves the cluster with no controller at all.
   ansible.builtin.command: drbdadm status {{ pve_linstor_db_resource }}
   register: _lin_db_status
   changed_when: false
@@ -35,10 +35,9 @@
       Where=/var/lib/linstor
   notify: Reload systemd for LINSTOR HA
 
-# DynamicUser=true allocates the controller's uid from a hash of its name. It
-# matched on all three nodes in 2026-10 (61437), but a hash collision on one node
-# would leave the DB unwritable after failover — exactly when it is needed. Not in
-# the guide; costs a chown of a ~1MB directory. `+` runs it as root.
+# DynamicUser=true allocates the controller's uid from a hash of its name; a hash
+# collision on one node would leave the DB unwritable after failover — exactly when
+# it is needed. Not in the guide; costs a chown of a ~1MB directory. `+` runs it as root.
 - name: Drop-in directory for the controller unit
   ansible.builtin.file:
     path: /etc/systemd/system/linstor-controller.service.d

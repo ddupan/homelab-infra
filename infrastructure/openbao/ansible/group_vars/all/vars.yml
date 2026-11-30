@@ -1,6 +1,4 @@
 ---
-# Non-secret variables for the OpenBao deploy. EDIT to your environment.
-# Secrets (transit unseal token) live in group_vars/all/vault.yml — see vault.example.yml.
 
 # `# renovate-attachment:` (renovate.json): Renovate bumps the release tag on the next line and
 # re-pins the sha256 below it from that release's own checksums file (github-release-attachments
@@ -22,14 +20,13 @@ openbao_pkcs11_plugin_sha256: "96fefa80e721551725ea01be79b0dae0f3951f15f01291fd8
 openbao_pkcs11_plugin_version: "{{ openbao_pkcs11_plugin_release | regex_replace('^kms-pkcs11-v', '') }}"
 openbao_pkcs11_seal: true
 
-openbao_fqdn: "bao.ad.ddupan.top"       # A record on the Samba DC (ad.ddupan.top zone)
-openbao_lan_ip: "192.168.10.8"          # bao's LAN IP — pods use this; also the VM's static IP
+openbao_fqdn: "bao.ad.ddupan.top"
+openbao_lan_ip: "192.168.10.8"
 
-# Restrict the API/cluster ports to tailnet + cluster once you're ready (needs ufw).
 openbao_manage_firewall: false
 openbao_allowed_cidrs:
-  - "100.64.0.0/10"       # Tailscale CGNAT range (remote humans + laptop agent)
-  - "192.168.10.0/24"     # LAN / k8s cluster
+  - "100.64.0.0/10"       # Tailscale CGNAT range
+  - "192.168.10.0/24"
 
 # Leave OFF for the first init so you do a normal Shamir init (keys handed to you).
 # Turn ON once a second bao/transit source exists, then supply the token from vault

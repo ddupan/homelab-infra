@@ -1,6 +1,5 @@
-# 集群内黑盒探测（COVERAGE B1）。从 Pod 视角发起，所以走的是和业务 Pod 相同的
-# CoreDNS、Envoy hairpin 和宿主路由表（包括 tun0）——这正是要验证的路径。
-# 外部视角（经 Cloudflare 的公网入口）由 oci-arm 上的看守负责，见 infrastructure/oci/ansible。
+# 从 Pod 视角发起，所以走的是和业务 Pod 相同的 CoreDNS、Envoy hairpin 和宿主路由表（包括 tun0）
+# ——这正是要验证的路径。
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -39,7 +38,6 @@ spec:
     extraConfigmapMounts:
       - name: bao-ca
         mountPath: /etc/bao-ca
-        # 由 trust-manager 分发（platform/trust-manager/bundle）。
         configMap: internal-ca
         readOnly: true
         defaultMode: 420
@@ -62,8 +60,6 @@ spec:
             follow_redirects: false
             fail_if_not_ssl: true
             valid_status_codes: [401]
-        # 外网出口：只关心通不通，跟随跳转、接受任意 2xx/3xx。
-        # 只开了明文 HTTP 的内网健康端点（如 OpenSandbox server，经 Ayatori LB 暴露在 :8080）。
         http_plain_2xx:
           prober: http
           timeout: 10s
@@ -87,7 +83,6 @@ spec:
             validate_answer_rrs:
               fail_if_not_matches_regexp: ['.*\t192\.168\.10\.5$']
         # split-horizon：sso.ddupan.top 在内网必须解析到 Envoy，而不是 Cloudflare。
-        # （原来查 git.ddupan.top；Gitea 迁到 OCI 后它刻意不再 split-horizon。）
         dns_split_horizon:
           prober: dns
           timeout: 5s
@@ -104,7 +99,7 @@ spec:
           tcp:
             preferred_ip_protocol: ip4
         # 按 IP 连、按主机名校验：dc1 的 ACME 证书只有 DNS SAN（见 samba-ad-dc 记忆/README），
-        # 用 IP 校验必然 IP mismatch。顺带产出 probe_ssl_earliest_cert_expiry。
+        # 用 IP 校验必然 IP mismatch。
         tcp_ldaps_dc1:
           prober: tcp
           timeout: 5s

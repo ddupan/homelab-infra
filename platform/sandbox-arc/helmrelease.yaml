@@ -22,8 +22,8 @@ spec:
       name: RetryOnFailure
       retryInterval: 5m
 ---
-# Runner scale set "homelab": `runs-on: homelab` in a ddupan workflow. The org runner group of the
-# same name limits which repositories may use it (public repos must be allowed explicitly there).
+# The org runner group named after this scale set limits which repositories may use it
+# (public repos must be allowed explicitly there).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -79,9 +79,8 @@ spec:
     runnerGroup: homelab
     runnerScaleSetName: homelab
     minRunners: 0
-    # Sandbox kubepods are capped at 7G/5G and also hold one Gitea ci-vm executor (3Gi). Four runners
-    # at a 2Gi request fit beside it; more queue as Pending. Not much beyond that: executors have no
-    # CPU limit, and CI saturating the nodes is what took sandbox k3s down on 2026-11-06.
+    # Keep this small: executors have no CPU limit, and CI saturating the nodes is what took
+    # sandbox k3s down on 2026-11-06.
     maxRunners: 4
     containerMode:
       type: dind
@@ -92,7 +91,6 @@ spec:
       spec:
         containers:
           - name: runner
-            # github.com/ddupan/arc-runner-image: actions-runner plus Python 3, Node 24, zip, make.
             # The official image has no toolchains, and a node-local tool cache would never be cleaned.
             # renovate: image
             image: ghcr.io/ddupan/arc-runner:latest@sha256:4bc34fb37a3d1597378aa582f7ea9a9586d2bba43da83a3ce49dd5e7c619383d

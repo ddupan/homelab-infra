@@ -18,8 +18,7 @@
     - inventory_hostname == pve_linstor_controller
 
 # The Debian package enables linstor-controller on install, so without this every
-# node runs one. The extra ones are EMPTY clusters (found 2026-10-09: 0 nodes, 0
-# resources on pve2/pve3) — harmless only while nothing points at them.
+# node runs one — an EMPTY cluster, harmless only while nothing points at it.
 - name: Stop and disable the controller everywhere else
   ansible.builtin.systemd_service:
     name: linstor-controller

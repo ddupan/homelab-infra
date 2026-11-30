@@ -1,14 +1,9 @@
-# Anthropic credential without a static key: Workload Identity Federation with SPIRE.
-#
-# Every 15 minutes a Job fetches a JWT-SVID (aud https://api.anthropic.com) from the SPIRE agent,
-# presents it to POST /v1/oauth/token and writes the resulting 1-hour access token into Secret
-# anthropic-token, which Agent Router watches and sends as Authorization: Bearer. Four attempts
-# per token lifetime, because the WAN drops at random. Minted lifetime = min(rule, 2 × the
-# JWT-SVID's remaining life); SPIRE's 1h JWT TTL with agent renewal at half-life keeps that 1h.
+# The 15-minute schedule gives four attempts per 1-hour token lifetime, because the WAN drops
+# at random. Minted lifetime = min(rule, 2 × the JWT-SVID's remaining life).
 #
 # Console side (Settings → Workload identity → Custom OIDC):
 #   issuer    https://spire-oidc.ddupan.top                     (the JWT's iss; string compare)
-#   JWKS      explicit_url https://spire-oidc.ddupan.top/keys   (public copy via cloudflared)
+#   JWKS      explicit_url https://spire-oidc.ddupan.top/keys
 #   subject   spiffe://ddupan.top/ns/ai-gateway/sa/anthropic-wif  (exact, no *)
 #   audience  https://api.anthropic.com
 #   lifetime  3600
@@ -142,7 +137,6 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           initContainers:
-            # One-shot (daemon_mode false): write the JWT-SVID to the shared tmpfs and exit.
             - name: jwt-svid
               image: ghcr.io/spiffe/spiffe-helper:0.12.4@sha256:8c63bb63f61c00ab79080fd7dea80cecb47558989c2b8d84f6a6d0dc7a1fba32
               args: [-config, /etc/anthropic-wif/helper.conf]

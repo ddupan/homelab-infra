@@ -1,6 +1,3 @@
-# Secrets engines. IMPORTED from the running instance (see imports.tf) — these
-# were originally created by ../ansible (role openbao_bootstrap).
-#
 # NOT MANAGED HERE, DELIBERATELY:
 #   * the PKI ROOT CA  (pki/root/generate)
 #   * the SSH CA keypair (ssh-client-signer/config/ca)
@@ -17,11 +14,10 @@ resource "vault_mount" "kv" {
 resource "vault_mount" "pki" {
   path                  = "pki"
   type                  = "pki"
-  max_lease_ttl_seconds = 315360000 # 10y — must exceed the root CA's own lifetime
+  max_lease_ttl_seconds = 315360000 # must exceed the root CA's own lifetime
 
   # Required by ACME: OpenBao strips response headers not listed here, and
-  # clients fail at the "new nonce" step without them. This is the ONE
-  # intentional change in the import plan.
+  # clients fail at the "new nonce" step without them.
   allowed_response_headers = ["Replay-Nonce", "Link", "Location"]
 }
 

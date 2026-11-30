@@ -1,6 +1,5 @@
 ---
 # Smoke tests — ansible-playbook bootstrap-openbao.yml --tags verify
-# Confirms the engines/auth are mounted and the SSH CA actually signs.
 
 - name: Secrets engines are mounted
   ansible.builtin.command: "bao secrets list -format=json"

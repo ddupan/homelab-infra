@@ -174,7 +174,7 @@
               ttl: 300
               changetype: REPLACE
               records: [{content: "{{ etcd_lxc_address.split('/')[0] }}", disabled: false}]
-              # 标出写入者：zone 有多个写入方（Terraform、external-dns、Poweradmin）。
+              # 标出写入者：zone 有多个写入方。
               comments: [{content: "owner: infrastructure/etcd/ansible/lxc.yml", account: ansible}]
         status_code: 204
       delegate_to: localhost

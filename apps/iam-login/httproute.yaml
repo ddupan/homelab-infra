@@ -1,5 +1,3 @@
-# LAN path to the issuer (in-cluster RPs, LAN browsers). The public path is the
-# Cloudflare tunnel straight to the Service; both reach the same pod and issuer.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

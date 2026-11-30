@@ -1,5 +1,3 @@
-# Cloudflare tunnel — the PUBLIC ingress for *.ddupan.top.
-#
 # The tunnel is TOKEN-MANAGED: `TUNNEL_TOKEN` is the whole credential, and the
 # routing/ingress rules live server-side, managed by ../cloudflared/terraform
 # (`cloudflare_zero_trust_tunnel_cloudflared_config`). There is deliberately no
@@ -12,7 +10,6 @@
 #      corrected that to :80 and auth works, so Terraform's config is the live one;
 #   3. the credentials volume mounted subPath `<uuid>.json` while the Secret's
 #      key was `credentials-file`, so that mount never resolved at all.
-# `origin_request.no_tls_verify` is likewise set API-side by Terraform.
 #
 # The token itself is NOT in this file — see secret.example.yaml.
 ---
@@ -28,7 +25,7 @@ metadata:
   namespace: cloudflared
 spec:
   # Two connectors on one tunnel: Cloudflare balances across them, so a rollout
-  # (now that Renovate bumps the pin) never takes the public ingress down.
+  # never takes the public ingress down.
   replicas: 2
   selector:
     matchLabels:

@@ -1,9 +1,6 @@
-# Cert for the public SPIRE JWT issuer hostname, so it can also be served on the LAN.
-#
-# JWT-SVIDs carry one `iss`, and it has to be a name external verifiers can reach. zot does
-# discovery from that URL, so without a LAN path its startup and key refresh would depend on
-# the WAN. `*.lab.ddupan.top` cannot cover this name. Already public in CT via the Cloudflare
-# edge cert, so naming it costs nothing.
+# JWT-SVIDs carry one `iss`, and it has to be a name external verifiers can reach. LAN verifiers
+# do discovery from that URL too, so without a LAN path they would depend on the WAN.
+# `*.lab.ddupan.top` cannot cover this name.
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -19,8 +16,8 @@ spec:
   commonName: "spire-oidc.ddupan.top"
   dnsNames:
     - "spire-oidc.ddupan.top"
-  duration: 2160h    # 90d — Let's Encrypt maximum
-  renewBefore: 720h  # 30d
+  duration: 2160h
+  renewBefore: 720h
   privateKey:
     algorithm: ECDSA
     size: 256

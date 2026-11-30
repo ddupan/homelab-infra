@@ -4,7 +4,6 @@
 win_dc_ip: "10.10.10.10"                 # DC IP — becomes the box's primary DNS
 win_domain_dns_name: "ad.example.com"    # lowercase DNS domain to join
 win_domain_admin_user: "EXAMPLE\\Administrator"
-# win_domain_admin_password comes from vault.
 
 # RSAT for the GPO/AD management station. On Windows SERVER these are Features
 # (Install-WindowsFeature), NOT the client "Rsat.*~~~~" capabilities.

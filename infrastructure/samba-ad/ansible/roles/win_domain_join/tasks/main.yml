@@ -1,6 +1,4 @@
 ---
-# Join the Windows admin box to the domain, install RSAT, activate against KMS.
-# Requires collections: ansible.windows, community.windows.
 
 - name: Point primary DNS at the DC (mandatory before join)
   ansible.windows.win_dns_client:

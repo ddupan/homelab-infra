@@ -1,5 +1,4 @@
-# e5renew's Entra client secret. Entra secrets always expire, so Terraform issues and rotates it
-# and writes it to Bao; ESO (../database.yaml) syncs it into the e5renew Secret.
+# Entra client secrets always expire, so Terraform issues and rotates this one.
 #
 # Rotation is apply-driven: time_rotating only fires when someone applies. Run `plan` at least
 # once inside the secret_lifetime - secret_rotation_days window (README); on replacement the old

@@ -13,7 +13,6 @@
   ansible.builtin.set_fact:
     _in_cluster: "{{ _corosync.stat.exists }}"
 
-# ── SSH trust, needed for a non-interactive `pvecm add` ───────────────────
 # `pvecm add --use_ssh` authenticates over SSH from the JOINING node to the
 # primary. Without pre-shared keys it prompts for the root password, which
 # cannot be automated cleanly.

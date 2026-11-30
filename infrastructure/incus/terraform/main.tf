@@ -5,7 +5,6 @@ terraform {
       source  = "lxc/incus"
       version = "1.2.1"
     }
-    # Same provider and pin as infrastructure/dns/terraform.
     powerdns = { source = "mmianl/powerdns", version = "~> 2.5" }
   }
 }
@@ -68,7 +67,7 @@ resource "incus_storage_volume" "ayatori_backup" {
 }
 
 # 地址在此声明，并由本 root 注册 lab.ddupan.top 记录：谁创建资源谁注册名字。
-# 须位于 NEC IX DHCP 池（.128–.250）之外，池由路由器手工维护，无法声明 reservation。
+# 须位于 NEC IX DHCP 池之外，池由路由器手工维护，无法声明 reservation。
 # 新地址先用 infrastructure/dns/generate.py --next-free 查空闲。
 locals {
   ayatori_ipv4 = {
@@ -101,7 +100,6 @@ locals {
       lock_passwd         = true
       ssh_authorized_keys = [trimspace(file("${path.module}/../ansible/files/panxiao81.pub"))]
     }]
-    # WAN 随机掉线，装包须重试。
     apt            = { conf = "Acquire::Retries \"5\";" }
     package_update = true
     packages       = ["openssh-server"]
@@ -129,8 +127,7 @@ resource "incus_instance" "ayatori" {
   config = {
     "boot.autostart"      = "true"
     "security.privileged" = "false"
-    # Ayatori 控制面以 podman quadlet 运行 ESO、Flux 与 manager；非特权容器内创建容器
-    # 需要嵌套。该键不经 cloud-init，修改后重启实例即生效，无需重建。
+    # 非特权容器内创建容器需要嵌套。该键不经 cloud-init，修改后重启实例即生效，无需重建。
     "security.nesting"   = "true"
     "limits.cpu"         = "2"
     "limits.memory"      = "2GiB"
@@ -140,7 +137,6 @@ resource "incus_instance" "ayatori" {
     "snapshots.expiry"   = "7d"
     # ⚠ 镜像模板只在 create/copy 时渲染 cloud-init seed（when: [create, copy]），
     # 对已有实例修改此键不会生效，重启或 cloud-init clean 也不会；改地址须重建实例。
-    # 网关与 resolver 沿用 LAN DHCP 下发值：.1 网关；Blocky .127 优先、路由器 .1 兜底。
     "cloud-init.network-config" = yamlencode({
       version = 2
       ethernets = {

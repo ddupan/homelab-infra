@@ -8,7 +8,7 @@
 # only through its environment, never written down. Renewals need no secret.
 #
 # Run after the node's first ../converge.py apply (it needs what the cookbook
-# installs); converge.py reports nodes that still need this.
+# installs).
 #
 #   BAO_TOKEN=... ansible-playbook enroll.yml -l <host>
 #

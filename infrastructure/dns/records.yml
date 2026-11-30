@@ -1,13 +1,7 @@
 ---
-# Split-horizon names, generated into Blocky and CoreDNS. Address pools live in
-# ../network/ipam.yml; records themselves live with their
-# owners — lab.ddupan.top in each creator's code, ad.ddupan.top in samba-ad
-# (see README.md).
 homelab_dns:
   split_horizon:
-    # backends records the current adoption boundary. obj is deliberately not
-    # emitted to CoreDNS yet, preserving the current pod resolver behaviour.
-    # git.ddupan.top 不在这里：Gitea 已迁到 OCI A1，Origin CA 证书只被 Cloudflare 信任，lab 内也必须经 CF。
+    # git.ddupan.top 不在这里：Origin CA 证书只被 Cloudflare 信任，lab 内也必须经 CF。
     records:
       - { name: sso.ddupan.top, type: A, values: [192.168.10.127], backends: [blocky, coredns] }
       - { name: spire-oidc.ddupan.top, type: A, values: [192.168.10.127], backends: [blocky, coredns] }

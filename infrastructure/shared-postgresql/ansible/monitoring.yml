@@ -1,5 +1,4 @@
 ---
-# SQL 指标：激活监控所需的 HBA/ident 与 pg_stat_statements，创建只读监控角色并安装 exporter。
 # 不需要 Bao：模板先由 site.yml 写入；本 play 只做激活与验证。会重启实例（仅在预加载库未生效时），
 # 因此不放进 site.yml。重复执行应为 changed=0。
 - name: 激活实例监控配置

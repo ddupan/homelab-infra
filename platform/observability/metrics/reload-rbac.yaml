@@ -1,8 +1,5 @@
-# Enables vmagent scrape-config hot-reload. The operator-generated Role grants the
-# vmagent-main SA secrets [get,watch] but omits [list], which its config-reloader's
-# informer requires — so scrape-config changes stall until vmagent restarts.
-# This supplementary, namespace-scoped Role covers secrets get/list/watch so the
-# reloader works regardless of the operator Role. Scope: Secrets in `monitoring` only.
+# The operator-generated Role grants the vmagent-main SA secrets [get,watch] but omits [list], which
+# its config-reloader's informer requires — so scrape-config changes stall until vmagent restarts.
 # See README-reload.md for background.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

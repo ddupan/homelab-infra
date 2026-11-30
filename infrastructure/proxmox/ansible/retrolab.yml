@@ -1,7 +1,7 @@
 ---
-# 86Box host: desktop + RDP. AD join is NOT here — that uses the shared
-# `ad_sssd_join` role in ../../samba-ad/ansible (join-sssd.yml), so every
-# Linux host joins the domain the same way.
+# AD join is NOT here — that uses the shared `ad_sssd_join` role in
+# ../../samba-ad/ansible (join-sssd.yml), so every Linux host joins the domain
+# the same way.
 - name: Retro lab desktop
   hosts: retrolab
   gather_facts: true
@@ -19,15 +19,13 @@
     NEEDRESTART_MODE: l
 
   vars:
-    # ISO library, served from the laptop (the same export PVE mounts as its
-    # `laptop` storage). Mounted READ-ONLY: it is where 86Box picks CD images
-    # from, and nothing on the retro side should ever write to the library.
+    # Mounted READ-ONLY: it is where 86Box picks CD images from, and nothing on
+    # the retro side should ever write to the library.
     nfs_mounts:
       - src: "192.168.10.127:/mnt/pool/proxmox/template/iso"
         path: /mnt/iso
 
-    # The bridge 86Box attaches its TAP interfaces to. net1 (retronet, VLAN
-    # 110) deliberately has no IP on the host — see roles/tap_bridge/defaults.
+    # net1 deliberately has no IP on the host — see roles/tap_bridge/defaults.
     tap_bridge_name: br-retro
     tap_bridge_member: enp6s19
     tap_bridge_member_mac: "bc:24:11:9f:63:ed"

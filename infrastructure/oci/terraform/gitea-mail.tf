@@ -1,9 +1,9 @@
-# Gitea（oci-arm）的发信：OCI Email Delivery（Always Free 每月 3000 封）。不走 lab 的 smtp-relay，
+# Gitea 的发信：OCI Email Delivery。不走 lab 的 smtp-relay，
 # 因为 Gitea 已经搬出 lab，通知邮件不该依赖 lab。lab 的 smtp-relay 见 smtp-relay-mail.tf。
 #
-# 只做 DKIM，不改 ddupan.top 的 SPF：SPF 是 Cloudflare 面板里手工维护的记录（icloud + outlook），再
-# include 一个 Oracle 会逼近 10 次查询上限；DMARC 只需 SPF 或 DKIM 之一对齐，DKIM（d=ddupan.top）就够。
-# DKIM 的 CNAME 发布在 infrastructure/cloudflared/terraform（gitea-origin.tf 旁边）。
+# 只做 DKIM，不改 ddupan.top 的 SPF：再 include 一个 Oracle 会逼近 10 次查询上限；
+# DMARC 只需 SPF 或 DKIM 之一对齐，DKIM（d=ddupan.top）就够。
+# DKIM 的 CNAME 发布在 infrastructure/cloudflared/terraform。
 
 resource "oci_email_email_domain" "ddupan" {
   compartment_id = var.compartment_ocid

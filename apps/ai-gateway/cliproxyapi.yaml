@@ -1,7 +1,3 @@
-# CLIProxyAPI — turns the ChatGPT Plus subscription (Codex OAuth) into an OpenAI-compatible API,
-# as the second backend behind Gateway `ai`. Not exposed by itself: only the ai Envoy calls it,
-# with a key Agent Router injects (cliproxyapi_api_key in Bao).
-#
 # The OAuth credential lives on the PVC, not in Bao: CLIProxyAPI refreshes and rewrites it.
 # First login (and after the refresh token dies) — see README.md.
 apiVersion: v1

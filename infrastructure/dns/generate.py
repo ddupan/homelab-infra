@@ -23,7 +23,6 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 ROOT = Path(__file__).resolve().parents[2]
 DNS_DIR = ROOT / "infrastructure/dns"
 IPAM = ROOT / "infrastructure/network/ipam.yml"
-# Read for IPAM only: samba-ad owns these records, this script just counts them.
 AD_RECORDS = ROOT / "infrastructure/samba-ad/ansible/group_vars/all/dns.yml"
 POWERDNS_ZONE_URL = "http://192.168.10.127:8053/api/v1/servers/localhost/zones/lab.ddupan.top."
 BEGIN = "# BEGIN GENERATED: homelab DNS ([[ target ]])"
@@ -96,8 +95,7 @@ def allocations(data: dict, records: list[dict]) -> dict:
     # An A record is itself an allocation. Several names on one address are only
     # legitimate when that address is declared as a shared host (ingress, router);
     # otherwise two records on one IP is the copy-paste mistake this exists to catch.
-    # A host listed in both zones (ad. and lab., during the migration) is still one
-    # host, so names are collected as a set.
+    # A host listed in both zones is still one host, so names are collected as a set.
     named: dict = {}
     for record in records:
         if record["type"] == "A":

@@ -1,28 +1,23 @@
-# Blocky — 已部署的 LAN 主 DNS。见 README.md。
-#
 # WHY compose on the laptop and NOT a k3s Deployment, given everything else here
 # is Kubernetes:
-#   * Only the laptop is always-on, so the PVE nodes are not an option.
 #   * DNS is the most foundational service on the network. Running it inside k3s
 #     means a CrashLoopBackOff or a bad `helm upgrade` takes LAN name resolution
 #     with it — and the cluster broke twice on 2026-07-28 alone.
 #   * A compose unit starts earlier in boot and has fewer moving parts than
 #     kubelet -> CNI -> CoreDNS -> Deployment.
-# k3s CoreDNS is unaffected and keeps doing its pod-only job.
 services:
   blocky:
     image: spx01/blocky:v0.26
     container_name: blocky
     restart: unless-stopped
 
-    # Bridge networking with an EXPLICIT host IP, not network_mode: host. The
-    # laptop already has :53 bound on 192.168.100.1, 192.168.122.1 and the
-    # systemd-resolved stub; host networking plus a 0.0.0.0 bind would collide.
-    # Binding br0 only also means the libvirt networks keep their own resolvers.
+    # Bridge networking with an EXPLICIT host IP, not network_mode: host: other :53 listeners on
+    # the laptop would collide with a 0.0.0.0 bind. Binding br0 only also means the libvirt
+    # networks keep their own resolvers.
     ports:
       - "192.168.10.127:53:53/udp"
       - "192.168.10.127:53:53/tcp"
-      - "192.168.10.127:4000:4000/tcp"   # REST API + /metrics
+      - "192.168.10.127:4000:4000/tcp"
 
     # The image runs as uid 100 by default, which cannot write to ./logs (created
     # as the invoking user, uid 1000) — Blocky then logs
@@ -53,9 +48,6 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # PowerDNS Authoritative for lab.ddupan.top. Records are written only through
-  # its HTTP API (Terraform for fixed hosts, external-dns for HTTPRoutes), so a
-  # record change never needs a redeploy here. See README.md.
   # No depends_on in either direction: a pdns outage costs only lab.ddupan.top,
   # and Blocky must never wait for it.
   pdns:
@@ -70,9 +62,8 @@ services:
       # API only. DNS (53) is deliberately NOT published: only Blocky queries pdns,
       # over the compose network, so clients cannot bypass ad-blocking or caching.
       #
-      # Host side is 8053, NOT 8081: spire-server's LoadBalancer already owns
-      # 192.168.10.127:8081, and kube-proxy's DNAT runs before Docker's, so a
-      # 8081 mapping here silently sends API clients to SPIRE's gRPC port. That
+      # kube-proxy's DNAT runs before Docker's, so a host port that clashes with a
+      # k3s LoadBalancer silently sends API clients to the k8s service. Such a
       # port is invisible to a non-root `ss` — check `sudo iptables -t nat -S`
       # and `kubectl get svc -A` before picking a port on this host.
       - "192.168.10.127:8053:8081/tcp"
@@ -80,7 +71,7 @@ services:
       - ./pdns.d/zz-local.conf:/etc/powerdns/pdns.d/zz-local.conf:ro
       # The image ships an initialised pdns.sqlite3, which Docker copies into an
       # empty named volume on first mount — no schema step. The DB is derived
-      # state (Terraform + external-dns rebuild it), so losing it costs one apply.
+      # state, so losing it costs one apply.
       - pdns-data:/var/lib/powerdns
     networks:
       default:

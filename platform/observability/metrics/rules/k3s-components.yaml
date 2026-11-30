@@ -25,7 +25,6 @@ spec:
           基线约 0.002%。看 code/resource 分布：大量 504 on leases 通常是数据存储写入延迟
           （laptop IO 压力，见 HostIoPressureHigh）。journalctl -u k3s。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
-    # ── CoreDNS：集群内全部名字解析。内部域名直连 dc1；其余转发到路由器，后者本身不稳定。
     - alert: CorednsDown
       expr: up{job="coredns"} == 0
       for: 3m
@@ -100,7 +99,7 @@ spec:
         summary: Envoy 后端 {{ $labels.envoy_cluster_name }} 5xx 比例 {{ $value | humanizePercentage }}
         description: 有流量（>0.05 req/s）且超过 20% 是 5xx。看后端日志；503 多半是后端不健康，502/504 是连接或超时。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
-    # ── cloudflared（公网入口 auth/git/obj/e5renew）。外部可达性由 oci-arm 的 PublicEndpointDown 探测。
+    # ── cloudflared。外部可达性由 PublicEndpointDown 探测。
     - alert: CloudflaredDown
       expr: up{job="cloudflared"} == 0
       for: 5m
@@ -128,8 +127,8 @@ spec:
         summary: cloudflared 只剩 {{ $value }} 条隧道连接（正常 4 条）
         description: 再断一条就全断。通常是 WAN 抖动或 QUIC 被阻断，会自行恢复；持续则重启 Pod。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
-    # laptop 的 node-exporter 没开 textfile collector，所以看 timer 有没有触发；备份失败本身
-    # 由 HostSystemdUnitFailed（k3s-backup.service failed）发现。absent 兜住 timer 不存在。
+    # 备份失败本身由 HostSystemdUnitFailed（k3s-backup.service failed）发现，这里只看 timer 有没有触发。
+    # absent 兜住 timer 不存在。
     - alert: K3sBackupTimerStale
       expr: |
         time() - node_systemd_timer_last_trigger_seconds{job="node-exporter",node="laptop",name="k3s-backup.timer"} > 2 * 86400

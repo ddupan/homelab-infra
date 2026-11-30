@@ -1,5 +1,5 @@
 # 冷缓存时后端要先把上游文件整个拉完才响应（Go 工具链 zip 约 75MB、大的 docker layer），
-# 超过 Envoy 默认 15s 请求超时会 504。chart 的 HTTPRoute 不支持 timeouts，这里按路由放宽，同 zot 的 900s。
+# 超过 Envoy 默认 15s 请求超时会 504。chart 的 HTTPRoute 不支持 timeouts，这里按路由放宽。
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
@@ -15,7 +15,7 @@ spec:
       requestTimeout: 900s
 ---
 # 后端代理 sum.golang.org / proxy.golang.org 时不缓存 sumdb、不重试，上游超时写死（读 30s），WAN 一抖
-# 就回 502（"Failed to reach checksum database"），go 随即失败；1.11.0 没有可调参数。Go 模块代理的
+# 就回 502（"Failed to reach checksum database"），go 随即失败；后端没有可调参数。Go 模块代理的
 # 请求全是幂等 GET，单独给它一条路由在网关上重试。前缀比 chart 路由的 /go 长，按最长前缀优先匹配。
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

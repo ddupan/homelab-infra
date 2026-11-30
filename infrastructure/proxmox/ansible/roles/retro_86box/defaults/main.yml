@@ -1,6 +1,4 @@
 ---
-# 86Box + Avalonia86, installed as AppImages.
-#
 # WHY AppImage: 86Box is not in the Ubuntu archive. The alternatives were a
 # Flatpak (adds a ~1-2GB runtime, and its sandbox complicates letting the
 # manager pass per-VM config paths) or building from source (large Qt6/SDL2
@@ -33,9 +31,6 @@ retro_86box_packages:
   - patchelf
   - libcap2-bin
 
-# ---------------------------------------------------------------------------
-# TAP networking: why the AppImage is extracted instead of run as-is
-# ---------------------------------------------------------------------------
 # 86Box's TAP backend creates the tap device itself and enslaves it to a
 # bridge (verified in src/network/net_tap.c):
 #     ifr.ifr_flags = IFF_TAP | IFF_NO_PI;  ioctl(fd, TUNSETIFF, &ifr);
