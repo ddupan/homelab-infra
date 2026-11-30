@@ -26,6 +26,16 @@ Windows（2026-11-30 试过后移除）：Windows 有独立的免费 meter（账
 `az-arm` 是到 vyos-rtr 的 WireGuard 端点（NSG 开 UDP 51820，NIC 开 IP forwarding）。子网的 route table
 把 `192.168.10.0/24`、`10.60.0.0/14` 指向 `az-arm`（10.63.0.10）。隧道和 BGP 本身不在这个 root。
 
+隧道是 vyos-rtr `wg43`（`infrastructure/proxmox` 的 `vyos_router`，主动连 az-arm UDP 51820）↔ az-arm
+`wg-vyos`（`../ansible` 的 `site.yml`），其上 eBGP 65002↔65004：VyOS 只收 `10.63.0.0/24`，只发 LAN 与
+`10.60.0.0/14`。`10.63.0.0/24` 落在 /14 内，IX 收到的仍只是那条汇总。两端私钥各自在本机生成；公钥写在
+`vyos_router` 的 `vyos_azure_public_key` 和 `../ansible/group_vars/all.yml` 的 `azure_vyos_public_key`。
+重建 az-arm 会换钥，要同步改前者。
+
+检查：vyos-rtr 上 `show bgp summary`（`10.63.255.2` Established，PfxRcd 1）、`show ip route 10.63.0.0/24`；
+az-arm 上 `sudo wg show wg-vyos latest-handshakes`、`sudo vtysh -c 'show bgp summary'`。az-arm 的 WireGuard
+刚重启时 VyOS 还在用旧会话发包，一个 rekey 周期（2 分钟内）后自行恢复。
+
 ## 运行
 
 不进 CI（CI 没有 Azure 身份）。登录放在单独的配置目录，不覆盖 ddupan.top 那份：
