@@ -5,11 +5,11 @@ name 'ayatori-dev'
 run_list 'homelab_ayatori::adopt', 'homelab_base::default', 'homelab_ayatori::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
 cookbook 'homelab_base', '= 0.4.6'
-cookbook 'homelab_ayatori', '= 0.5.0'
+cookbook 'homelab_ayatori', '= 0.6.0'
 
 default['homelab_ayatori']['environment'] = 'dev'
-default['homelab_ayatori']['release'] = 'v0.6.0'
-default['homelab_ayatori']['image'] = 'zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:8d8862ebda156fdfb364b6fa0fa7c9fa1939a2a56491d0aa340a5bbf96810bad'
+default['homelab_ayatori']['release'] = 'v0.6.1'
+default['homelab_ayatori']['image'] = 'zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:28e72388f36c5d14d6a5f8574b07336c40040a4989f4e49b0c09ae11f1ade655'
 default['homelab_ayatori']['postgresql_instance'] = {
   'name' => 'homelab-dev',
   'host' => 'pg-dev.lab.ddupan.top',
