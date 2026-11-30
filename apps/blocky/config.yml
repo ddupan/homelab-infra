@@ -1,4 +1,3 @@
-
 ports:
   # These are the CONTAINER's listen addresses, so they must be unqualified —
   # 192.168.10.127 does not exist inside a bridge-networked container, and Blocky

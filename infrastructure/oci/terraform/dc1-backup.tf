@@ -18,10 +18,10 @@ resource "oci_objectstorage_object_lifecycle_policy" "dc1_backup" {
   bucket    = oci_objectstorage_bucket.dc1_backup.name
 
   rules {
-    name       = "expire-dc1-backups"
-    action     = "DELETE"
-    is_enabled = true
-    target     = "objects"
+    name        = "expire-dc1-backups"
+    action      = "DELETE"
+    is_enabled  = true
+    target      = "objects"
     time_amount = 7
     time_unit   = "DAYS"
   }

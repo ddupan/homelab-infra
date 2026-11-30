@@ -6,8 +6,8 @@
 # Terraform only touches the RRsets it declares, so the others are safe.
 
 resource "powerdns_zone" "lab" {
-  name = "lab.ddupan.top."
-  kind = "Native"
+  name         = "lab.ddupan.top."
+  kind         = "Native"
   soa_edit_api = "DEFAULT"
 }
 
