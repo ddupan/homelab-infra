@@ -13,7 +13,7 @@ PrometheusRule 与 VMStaticScrape 已进入 inventory，converter 生成的 VMRu
 2026-11-04：etcd-pve1/2 迁入 Cinc（`infrastructure/chef` 的 policy `etcd-pve1`/`etcd-pve2`，
 cookbook `homelab_data`），:9109 改用发行版 node_exporter。本目录的 Ansible 只剩 laptop。
 采集程序 `collect.py` 与其测试的唯一来源是
-[homelab-cookbooks](https://git.ddupan.top/panxiao81/homelab-cookbooks) 的
+[homelab-cookbooks](https://github.com/ddupan/homelab-cookbooks) 的
 `cookbooks/homelab_data/`，这里的 play 按 tag（`data_monitor_collector_url`）下载同一份。
 
 ## 采集和阈值
@@ -83,4 +83,4 @@ sudo journalctl -u homelab-data-collect.service --since '2 hours ago'
 不证明运行进程已重载该证书。dev 检查不验证外部 DNS/TLS 路径、不执行写入。
 SQL 级指标见 [共享 PG](../shared-postgresql/README.md#sql-级指标2026-10-01-主机端上线)；异地备份及应用迁移不在本次范围。
 
-跨服务状态见 [共享 PG wiki](https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/services/shared-postgresql.md)。
+跨服务状态见 [共享 PG wiki](https://github.com/ddupan/homelab-wiki/blob/main/services/shared-postgresql.md)。

@@ -1,7 +1,8 @@
 # CI/CD — what we are building
 
 > 历史设计记录（始于 2026-07-28），正文中的现状描述未随实施更新；现行 CI 以
-> `.github/workflows/` 与 `platform/dynamic-runner/` 为准。
+> `.github/workflows/` 与 `platform/dynamic-runner/` 为准。仓库已迁到 GitHub（Gitea 仓已归档），
+> CI 已迁到 GitHub Actions，由自托管 ARC runner 执行；Gitea Actions 不再是 CI 控制面。
 
 ## Goal
 
@@ -91,10 +92,18 @@ There are only two enforcement mechanisms available, and this lab has both:
 
 Credential lockdown comes **last**. It is the disruptive step and is only worth
 doing once the pipeline is trustworthy. A documented break-glass path must
-survive it: the playbooks still have to run by hand from the laptop during an
-incident, or enforcement locks you out exactly when you need in.
+survive it, or enforcement locks you out exactly when you need in. Running the
+playbooks by hand from the laptop is that break-glass exception, not a normal
+path: before running, verify that the checkout's origin and content match
+GitHub `main` (source and revision check) and keep evidence of that check.
+Routine changes always land through CI.
 
 ## Substrate — decided
+
+> Superseded: this section is the decision record from that time. Current CI is
+> GitHub Actions on self-hosted ARC runners — see `.github/workflows/`,
+> `platform/sandbox-arc/` and `platform/dynamic-runner/`. The text below is kept
+> as history.
 
 Gitea Actions is the CI control plane. It integrates directly with repository
 permissions and status checks and preserves GitHub Actions workflow syntax.

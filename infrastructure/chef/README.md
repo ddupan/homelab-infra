@@ -1,6 +1,6 @@
 # Cinc 节点配置（部署声明）
 
-cookbook 代码在 [homelab-cookbooks](https://git.ddupan.top/panxiao81/homelab-cookbooks)；
+cookbook 代码在 [homelab-cookbooks](https://github.com/ddupan/homelab-cookbooks)；
 本目录只放部署声明：policy、它的 lock，以及推送它们的执行器 `converge.py`。
 
 ## 模型
@@ -8,8 +8,14 @@ cookbook 代码在 [homelab-cookbooks](https://git.ddupan.top/panxiao81/homelab-
 - **没有 Cinc Server；CI 执行，合并即 apply**（`.github/workflows/chef.yml`，与 terraform 一样以
   main 为期望状态）。PR 上对受影响的节点 why-run 并把汇总贴成评论；合并后对同一范围 apply。
   范围按改动计算：policy 的 `.rb`/lock 只影响自己的节点，`converge.py`、inventory 和 workflow
-  影响全部节点，README、测试、`enroll.yml` 不触发收敛。也可以手动触发（workflow_dispatch，
-  可选 limit，默认只 why-run）。
+  影响全部节点，README、测试、`enroll.yml` 不触发收敛。CI **不提供手动触发**：converge 的身份
+  只认 PR 与 main 上的 push（见 `chef.yml` 文件头注释）；临时对部分节点 converge 才在本机跑
+  `converge.py`。
+- **why-run 是合并前的人工门控。** 合并前必须先审 PR 上的 `### Cinc why-run` 评论，逐项核对
+  变更集，每一项都应是预期的才合并。why-run 反映的是**运行当时**的节点状态：节点状态在
+  why-run 之后变过（例如有人手工改动、资源被翻转），旧 why-run 即作废，必须重跑并重新核对——
+  绝不允许拿旧 why-run 给新的 apply 背书。本机临时 converge 同样适用：先跑 `--why-run` 核对
+  变更集再 apply，绝不允许没有 why-run 就直接 converge。
 - `converge.py` 从已提交的 lock 导出 policy 归档，经 SSH 并行推到各节点跑 `cinc-client -z`，
   日志按主机前缀实时输出，最后打印汇总表，任一节点失败即非零退出。配置本身由 Cinc 完成。
 - **CI 的 SSH**：每个 job 生成临时 key，用 SPIFFE 身份（role `ci-converge`）向 Bao 签 30 分钟证书，
@@ -44,8 +50,9 @@ cookbook 升级通常由 Renovate 发起：homelab-cookbooks 发版（release-pl
 里批准才开（`renovate/promote-*` 分支）。lock 由 `.github/workflows/regenerate.yml` 在 Renovate 的分支上
 `cinc update` 后以 ddupan-bot 提交，PR 上的 why-run 随后重跑。
 
-手动更新 lock（升级 cookbook = 改 policy 里的 `= 版本`，然后提交 lock）。cookbook 来自 Gitea 的 Chef
-registry（`default_source :supermarket`），按 cookbook 自己的版本固定。要用 `cinc update`：已有 lock 时
+手动更新 lock（升级 cookbook = 改 policy 里的 `= 版本`，然后提交 lock）。cookbook 经 policy 的
+`default_source :supermarket` 从静态 supermarket（SeaweedFS 上的 chef-supermarket bucket）按 cookbook
+自己的版本解析；实际制品来源与版本以各 policy 的 lock 为准（lock 里记录了 `origin`）。要用 `cinc update`：已有 lock 时
 `cinc install` 直接按旧 lock 安装，不会重新解析。
 
 ```bash
