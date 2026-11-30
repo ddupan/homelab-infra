@@ -4,7 +4,7 @@
 开发与生产共用 laptop，但使用独立 OS 用户、数据集、端口与配置。没有部署 Pigsty 全栈。
 
 **2026-09-25 已上线新生产主从、独立开发实例、稳定入口与本地备份。**
-k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNPG 随即退役（`archive/cnpg-shared-postgresql/RETIRED.md`）。Ayatori 按维护者决定沿用独立控制面规划（接入方式见下文第 10 步）。
+k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNPG 随即退役（[RETIRED.md](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/cnpg-shared-postgresql/RETIRED.md)）。Ayatori 按维护者决定沿用独立控制面规划（接入方式见下文第 10 步）。
 
 ## 入口与拓扑
 
