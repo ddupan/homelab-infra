@@ -2,5 +2,3 @@
 :include .gitignore
 tests/
 
-# 退役服务，不再部署也不再修（与 renovate.json 的 ignorePaths 一致）。
-archive/

@@ -2,7 +2,7 @@
 
 The `plans/` + `specs/` workflow is no longer used. Its one piece of work
 shipped, so nothing here is pending — and that CNPG cluster was itself retired on
-2026-10-13 (see `../../archive/cnpg-shared-postgresql/RETIRED.md`).
+2026-10-13 (see [archive/cnpg-shared-postgresql/RETIRED.md](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/cnpg-shared-postgresql/RETIRED.md)).
 
 **What it covered:** the 2026-04-18 migration of shared PostgreSQL to
 CloudNativePG on OpenEBS ZFS —
@@ -12,9 +12,9 @@ CloudNativePG on OpenEBS ZFS —
 **Outcome: shipped** (as observed on 2026-07-28). `kubectl get cluster -n shared-db` showed
 `shared-postgresql`, 1 instance, *"Cluster in healthy state"*, 101 days old, with
 `shared-postgresql-1` Running. The manifests now live in
-`../../archive/cnpg-shared-postgresql/` (`cloudnativepg-cluster.yaml`,
+[archive/cnpg-shared-postgresql/](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/cnpg-shared-postgresql) (`cloudnativepg-cluster.yaml`,
 `shared-postgresql-service.yaml`, `serviceaccount.yaml`), and the dump/restore
-/cutover/rollback runbook is `../../archive/cnpg-shared-postgresql/migration.md`.
+/cutover/rollback runbook is [archive/cnpg-shared-postgresql/migration.md](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/cnpg-shared-postgresql/migration.md).
 
 **Why retired:** the format carried agent-workflow scaffolding ("REQUIRED
 SUB-SKILL", checkbox task lists) that only ever suited one migration. Design

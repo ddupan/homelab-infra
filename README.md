@@ -12,7 +12,6 @@ not yet imply that Flux or CI owns the corresponding resource.
 | `platform/` | cluster-wide controllers, ingress, storage and observability |
 | `apps/` | user-facing and supporting applications |
 | `infrastructure/` | Proxmox, local hosts/VMs, identity, secrets, Cloudflare and OCI |
-| `archive/` | retired implementations retained for operational history |
 | `docs/` | architecture decisions, migration plans and runbooks |
 
 Each component remains independently deployable. There is no shared root package

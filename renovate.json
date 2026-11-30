@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "ignorePaths": ["archive/**"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 15,
   "gitIgnoredAuthors": ["360661234+ddupan-bot[bot]@users.noreply.github.com"],

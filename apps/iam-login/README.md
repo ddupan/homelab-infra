@@ -2,8 +2,8 @@
 
 [iam-login](https://git.ddupan.top/panxiao81/iam-login) 的 Native 部署：AD 密码 + Passkey 登录，
 进程内 OAuth2/OIDC 授权服务器。issuer 为 `https://sso.ddupan.top`，作为长期 issuer，不是开发域名；
-`auth.ddupan.top`（Authelia）已于 2026-10-11 退役，全部 RP 已迁到这里；Hydra 已下线（`archive/hydra`）。
-`archive/keycloak/` 与 `archive/casdoor/` 是退役的 IdP 实验。
+`auth.ddupan.top`（Authelia）已于 2026-10-11 退役，全部 RP 已迁到这里；Hydra 已下线（[archive/hydra](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/hydra)，已从主分支删除）。
+Keycloak 与 Casdoor 是退役的 IdP 实验（[archive/keycloak](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/keycloak)、[archive/casdoor](https://github.com/ddupan/homelab-infra/tree/02692e9/archive/casdoor)，已从主分支删除）。
 
 ```text
 浏览器 ─ Cloudflare ─ tunnel ─┐
