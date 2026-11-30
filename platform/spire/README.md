@@ -11,10 +11,8 @@ iam-login（sso.ddupan.top）提供；SPIRE 不替代人类 OIDC，也不承担�
 Flux 安装 SPIFFE hardened charts：
 
 - `spire-crds`（版本见 `helmrelease-crds.yaml`）；
-- 内部 fork 的 `spire`（tag 见 `ocirepository-fork.yaml`，形如 `<上游版本>-ddupan.N`；
-  SPIRE 版本即该 chart 的 appVersion），OCI chart
-  `oci://git.ddupan.top/panxiao81/spire`，由 fork 的 `publish-chart` 工作流在推 tag
-  `spire-<version>` 时打包发布；
+- 上游 `spire`（HelmRepository `spiffe-hardened`，版本见 `helmrelease.yaml`；
+  SPIRE 版本即该 chart 的 appVersion）；
 - SPIRE Server、Agent、Controller Manager、SPIFFE CSI Driver；
 - OIDC Discovery Provider。
 
