@@ -4,9 +4,14 @@ metadata:
   name: spire
   namespace: spire-mgmt
 spec:
-  chartRef:
-    kind: OCIRepository
-    name: spiffe-hardened-fork
+  chart:
+    spec:
+      chart: spire
+      interval: 1h
+      sourceRef:
+        kind: HelmRepository
+        name: spiffe-hardened
+      version: 0.31.1
   dependsOn:
     - name: spire-crds
       namespace: spire-mgmt

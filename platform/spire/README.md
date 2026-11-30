@@ -44,11 +44,11 @@ OCI 实例使用自写插件 `oci_instance` 证明，插件仓库为
   把返回的裸 base64 DER 包成 PEM，替换 `oci-instance-roots.pem` 后合并即可。目录挂载会跟随
   ConfigMap 更新，插件每次证明都会重新读取文件，不需要重启。
 
-内部 fork 仅在同版本上游 chart 基础上暴露
-`use_pod_uid_for_agent_id`。现有 `sandbox` profile 保持 node UID 模式，供 DaemonSet
-Agent 使用；独立的 `sandbox-kata` profile 复用同一 kubeconfig，但启用 Pod UID 模式，
-供每个 Kata guest 内的临时 Agent 使用。不得把现有 `sandbox` profile 切换为 Pod UID，
-否则会改变常驻 Agent 的 parent ID。
+上游 chart 的 `podAgents` 在 `sandbox` profile 下生成子 cluster `sandbox/kata`，复用父项
+kubeconfig 并强制 Pod UID 模式，供每个 Kata guest 内的临时 Agent 使用；agent ID 形如
+`.../spire/agent/k8s_psat/sandbox/kata/<PodUID>`。`sandbox` 本体保持 node UID 模式，供
+DaemonSet Agent 使用。不得把 `sandbox` 本体切换为 Pod UID，否则会改变常驻 Agent 的
+parent ID。
 
 ## PostgreSQL bootstrap
 

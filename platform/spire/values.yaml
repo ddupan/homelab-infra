@@ -94,12 +94,12 @@ spire-server:
           kubeConfigName: sandbox
           serviceAccountAllowList:
             - spire-system:spire-agent
-        sandbox-kata:
-          kubeConfigName: sandbox
-          serviceAccountAllowList:
-            - spire-smoke:spire-smoke
-            - opensandbox:gitea-ci
-          usePodUIDForAgentID: true
+          # Renders child cluster "sandbox/kata" in Pod UID mode, so several Kata executors on one node get distinct agent IDs; the parent must stay node-UID or the DaemonSet agents' parent IDs change.
+          podAgents:
+            kata:
+              serviceAccountAllowList:
+                - spire-smoke:spire-smoke
+                - opensandbox:gitea-ci
   # OCI instances (oci-arm first; homelab-infra #642): attest with the instance identity certificate
   # from IMDS, via our own plugin (github.com/panxiao81/spire-plugin-oci). SPIRE has no OCI attestor,
   # and x509pop rejects OCI's leaf (no KeyUsage). The agent ID is .../spire/agent/oci_instance/<instance
