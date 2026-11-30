@@ -4,4 +4,4 @@
 name 'azure'
 run_list 'homelab_base::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
-cookbook 'homelab_base', '= 0.5.0'
+cookbook 'homelab_base', '= 0.6.0'

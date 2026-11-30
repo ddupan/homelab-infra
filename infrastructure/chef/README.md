@@ -114,6 +114,7 @@ ansible-playbook join.yml -l lb-dev-1.lab.ddupan.top \
 | dc1 | samba-dc | 2026-11-04 |
 | compute-dev-1、compute-dev-2、compute-dev-3 | compute-dev（run list 见 `policies/compute-dev.rb`） | 2026-11-13 |
 | az-amd | azure（节点基线；Azure 学生订阅，经 vyos-rtr wg43） | 2026-11-30 |
+| az-arm | azure（节点基线；Azure 学生订阅，arm64，wg43 隧道端点） | 2026-11-30 |
 
 新节点：加进 `ansible/inventory/hosts.yml` 和 `known_hosts`，并把 `<名字>:9100` 加进
 `platform/observability/metrics/scrapes/cinc-nodes.yaml`。

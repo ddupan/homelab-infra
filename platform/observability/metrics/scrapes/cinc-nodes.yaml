@@ -48,3 +48,8 @@ spec:
     labels:
       node: az-amd
     interval: 30s
+  - targets:
+    - az-arm.lab.ddupan.top:9100
+    labels:
+      node: az-arm
+    interval: 30s

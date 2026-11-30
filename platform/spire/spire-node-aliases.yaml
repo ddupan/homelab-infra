@@ -196,3 +196,16 @@ spec:
   spiffeID: spiffe://ddupan.top/node/az-amd
   selectors:
     - x509pop:subject:cn:az-amd.lab.ddupan.top
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: node-az-arm
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/spire/server
+  spiffeID: spiffe://ddupan.top/node/az-arm
+  selectors:
+    - x509pop:subject:cn:az-arm.lab.ddupan.top
