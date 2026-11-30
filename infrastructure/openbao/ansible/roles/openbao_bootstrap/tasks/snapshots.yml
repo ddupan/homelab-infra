@@ -1,5 +1,4 @@
 ---
-# Automated Raft snapshots via a systemd timer + a scoped periodic token.
 
 - name: Write the snapshot policy (read raft snapshots only)
   ansible.builtin.command: "bao policy write snapshot -"
@@ -9,7 +8,6 @@
   register: snap_pol
   changed_when: snap_pol.rc == 0
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Check whether the snapshot token already exists

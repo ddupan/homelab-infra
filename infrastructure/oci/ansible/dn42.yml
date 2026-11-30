@@ -1,5 +1,4 @@
 ---
-# 首个外部 peer：RoutedBits Osaka，IPv6 link-local MP-BGP。
 - name: 准备 AMD DN42 WireGuard 监听
   hosts: oci_amd
   become: true

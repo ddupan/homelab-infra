@@ -2,7 +2,6 @@
 # 公网 IP 是 ephemeral 的，只有删除重建实例才会变；放在这里，重建时记录随 apply 一起更新，
 # 不用再手工改 Cloudflare，也不需要跨 root 引用。
 
-# 登录用，不经代理。
 resource "cloudflare_dns_record" "oci_arm" {
   zone_id = var.cloudflare_zone_id
   name    = "oci-arm.ddupan.top"

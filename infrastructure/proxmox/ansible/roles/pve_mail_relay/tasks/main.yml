@@ -1,9 +1,5 @@
 ---
-# Route all node mail (PVE alerts, smartd, cron) through the k3s smtp-relay on
-# the laptop, which relays to OCI Email Delivery.
 # See services/smtp-relay/ for the relay side.
-#
-# Applied by hand on 2026-07-25; codified here so a rebuild does not lose it.
 #
 # Each setting is READ first and only written when it differs, so re-runs report
 # no change. `check_mode: false` on the reads lets --check make a real
@@ -27,8 +23,7 @@
 - name: Install the sender rewrite map
   # OCI Email Delivery accepts only approved senders ({{ pve_mail_from }}), and the
   # relay refuses other sender domains. Node mail is generated as root@<fqdn>, so every local
-  # sender must be rewritten. In-cluster apps (Gitea) never hit this
-  # because they already send as noreply@.
+  # sender must be rewritten.
   ansible.builtin.copy:
     dest: /etc/postfix/sender_canonical
     mode: "0644"

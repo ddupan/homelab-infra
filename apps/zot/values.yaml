@@ -1,6 +1,4 @@
-# 官方 chart 0.1.124 / zot v2.1.22（bearer.oidc 与浏览器 openid 登录可同时启用，#4243）；制品与 manifests 保存在 SeaweedFS S3。
-# persistence=false 仅保留 chart 的 emptyDir，不创建 PVC。
-# 首期关闭跨仓库 dedupe，不额外引入 Redis/DynamoDB 持久缓存。
+# 关闭跨仓库 dedupe，不额外引入 Redis/DynamoDB 持久缓存。
 replicaCount: 1
 image:
   repository: ghcr.io/project-zot/zot
@@ -304,13 +302,10 @@ extraVolumes:
 - name: tmp
   emptyDir:
     sizeLimit: 128Mi
-# oci-token-server 的公钥（bearer.cert）。reader 也继承，但它的配置不引用。
 - name: token-verify
   secret:
     secretName: zot-token-verify
-    # Secret 缺失时不阻塞 reader 启动（匿名拉取入口）；zot 本身读不到公钥会直接退出。
     optional: true
-# iam-login 客户端凭据（openid credentialsFile），同上 optional。
 - name: sso
   secret:
     secretName: zot-sso
@@ -330,13 +325,8 @@ startupProbe:
   failureThreshold: 60
 httproute:
   enabled: true
-  # Both names during the move to lab.ddupan.top (infrastructure/dns/README.md):
-  # publishers and deployments switch on their own next release. externalUrl and
-  # the bearer realm/service above are already on the lab name: a client follows
-  # the realm URL and echoes service back, so pushes via the ad name still work
-  # and nothing new depends on the ad name.
-  # zot / zot.lab（原 zot-reader 的拉取域名）也挂在这里：匿名拉取经 oci-token-server
-  # 拿 pull token，一个实例同时服务拉取和推送。
+  # A client follows the bearer realm URL and echoes service back, so pushes via the ad name
+  # still work with the realm on the lab name.
   parentRefs:
   - name: eg
     namespace: envoy-gateway-system

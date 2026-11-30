@@ -1,5 +1,5 @@
 # 每次代理下载都往 proxy_download_statistics 插一行，后端不做保留期清理（只在删仓库时删）。
-# 保留 90 天：须长于缓存淘汰策略的 no_downloads_days（30 天，repositories.sh），那个判断要读窗口内的行。
+# 保留期须长于缓存淘汰策略的 no_downloads_days（repositories.sh），那个判断要读窗口内的行。
 apiVersion: batch/v1
 kind: CronJob
 metadata:

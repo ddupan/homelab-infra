@@ -13,5 +13,5 @@ variable "gitea_secret_rotation_days" {
 variable "gitea_secret_lifetime" {
   description = "每个 secret 的有效期；必须比 rotation_days 多出足够的余量，等人来 apply。"
   type        = string
-  default     = "17520h" # 730 天：轮换到期后还有 90 天
+  default     = "17520h"
 }

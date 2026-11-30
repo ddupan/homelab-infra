@@ -1,6 +1,6 @@
 ---
 # oci-arm 上的外部看守：laptop 是整个 lab 的单点，同时也是监控栈所在地，它挂了就没有
-# 任何东西会报警。这里跑一套独立的 Prometheus + Alertmanager + blackbox，自己发 Telegram。
+# 任何东西会报警。
 - name: 确认 Tailscale 地址（Alertmanager 只在 tailnet 上监听）
   ansible.builtin.assert:
     that:

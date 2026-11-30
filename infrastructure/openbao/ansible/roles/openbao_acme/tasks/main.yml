@@ -1,6 +1,4 @@
 ---
-# Install lego, obtain the initial cert (DNS-01 via Cloudflare), deploy it to bao's
-# listener + reload, and enable a renewal timer. Idempotent.
 
 - name: Assert a Cloudflare DNS token is available
   ansible.builtin.assert:
@@ -10,7 +8,6 @@
       Set vault_openbao_cf_dns_token in group_vars/all/vault.yml — a Cloudflare API
       token with Zone:DNS:Edit on ddupan.top.
 
-# --- Install lego (checksum-verified) -----------------------------------------
 - name: Check installed lego version
   ansible.builtin.command: "{{ openbao_acme_bin }} --version"
   register: lego_installed
@@ -48,7 +45,6 @@
         group: root
         mode: "0755"
 
-# --- State dir + credentials + scripts ----------------------------------------
 - name: Create ACME state directory
   ansible.builtin.file:
     path: "{{ openbao_acme_dir }}"
@@ -89,7 +85,6 @@
     - openbao-acme.service
     - openbao-acme.timer
 
-# --- Obtain the first cert (deploys to bao + reloads via SIGHUP) ---------------
 - name: Obtain the initial certificate and deploy it
   ansible.builtin.command: /usr/local/bin/openbao-acme.sh
   environment:

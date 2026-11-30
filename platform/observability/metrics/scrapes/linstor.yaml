@@ -1,13 +1,10 @@
 # 上游 ScrapeConfig，见 ../../README.md「CRD 约定」；job 用 relabelings 设定（converter 丢 jobName）。
 #
-# LINSTOR / DRBD（PVE 存储 pve-rg / pve-rg-hdd，place-count 2）。
-# - controller（HA，#295）：DB 在 linstor_db 上，由 drbd-reactor promoter 选一个节点运行，
-#   VIP 192.168.10.3（pve_linstor_controller_vip）跟着它走。只抓 VIP：逐节点抓的话两个空闲
+# - controller（HA，#295）：同一时刻只在一个节点运行，
+#   VIP（pve_linstor_controller_vip）跟着它走。只抓 VIP：逐节点抓的话两个空闲
 #   节点永远 connection refused，vmagent 日志和 targets 页一直是红的。"多于一个 controller"
 #   改由 node_exporter 的 systemd 单元状态判断（rules/linstor.yaml）。
-#   controller 挂了已有 DRBD 卷照常工作，只是无法新建/迁移卷。
-# - drbd-reactor（三个节点，infrastructure/proxmox/ansible/monitoring.yml 部署）：DRBD 层的连接状态、
-#   quorum、out-of-sync。controller 看不到复制链路是否断开。
+# - drbd-reactor：DRBD 层的连接状态、quorum、out-of-sync。controller 看不到复制链路是否断开。
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig
 metadata:

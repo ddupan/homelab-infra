@@ -1,4 +1,4 @@
-# Gitea（oci-arm）每日 `gitea dump` 的去处。实例以 instance principal 上传，磁盘上没有凭据；
+# Gitea 每日 `gitea dump` 的去处。实例以 instance principal 上传，磁盘上没有凭据；
 # 策略只给 OBJECT_CREATE / OBJECT_INSPECT：被攻破的实例能写新备份，但删不掉也覆盖不了旧的。
 # 过期由 lifecycle 规则在服务端执行，同样不经过实例。
 
@@ -23,8 +23,7 @@ resource "oci_objectstorage_object_lifecycle_policy" "gitea_backup" {
     action     = "DELETE"
     is_enabled = true
     target     = "objects"
-    # 只留 2 天：付费账号的 Standard 免费额度是 10 GB，一份 dump 约 0.8 GB（大头是
-    # actions_artifacts），7 天要 6.4 GB，挤占其他备份。更长的历史由 lab 的
+    # 只留 2 天：付费账号的 Standard 免费额度是 10 GB，保留更久会挤占其他备份。更长的历史由 lab 的
     # gitea-backup-drive CronJob 拷到 Google Drive（apps/gitea-backup-drive/）。
     # 这 2 天也是那个 Job 的追赶窗口：lab 停摆超过 2 天，Drive 上会缺对应日期。
     time_amount = 2

@@ -1,8 +1,5 @@
-# Ayatori Compute Agent identity (Ayatori ADR-0016): root on each compute node that runs
-# instances gets spiffe://ddupan.top/node/<node>/ayatori-compute-agent and serves the
-# console relay with it. The console proxy checks this ID against the instance's node,
-# so each node's agent has its own. Root already owns the node and every instance on it,
-# so unix:uid:0 grants nothing new. The DRBD tiebreaker (compute-dev-3) runs no instances.
+# The console proxy checks the agent's ID against the instance's node, so each node's agent has its
+# own. Root already owns the node and every instance on it, so unix:uid:0 grants nothing new.
 ---
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry

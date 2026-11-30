@@ -5,7 +5,7 @@ pg_patroni_version: 4.1.5
 # pgBackRest 要求数据库主机与仓库主机版本完全一致（协议握手比对 version），否则 archive-push
 # 报 [103] "expected value 'X' for greeting key 'version'"、WAL 归档中断。未固定时，2026-10-11
 # laptop 的一次 apt upgrade 单独升到 2.59.3，主库回切 laptop 后归档立即失败。升级改这里并在
-# 三台（pg_hosts + pg_repository）一起跑；包被 hold，平时的 apt upgrade 不会再动它。
+# pg_hosts + pg_repository 上一起跑；包被 hold，平时的 apt upgrade 不会再动它。
 # renovate: datasource=deb depName=pgbackrest
 pg_pgbackrest_version: 2.59.3-1.pgdg24.04+1
 pg_bao_url: https://bao.lab.ddupan.top:8200
@@ -22,8 +22,7 @@ pg_secret_paths:
 pg_etcd_secret_path: infra/etcd/consumers/patroni-pg-prod
 pg_etcd_endpoints: ['10.60.0.20:2379', '10.60.0.21:2379', '10.60.0.22:2379']
 # dns is the CN and what bootstrap connects to; dns_aliases are extra SANs on the
-# server cert (the lab.ddupan.top name, while clients still verify the ad one).
-# Each must also be allowed by the role in ../../terraform/main.tf.
+# server cert. Each must also be allowed by the role in ../../terraform/main.tf.
 pg_profiles:
   prod:
     user: pgprod
@@ -66,13 +65,13 @@ pg_monitor_user: homelab_monitor
 # 升级只改版本；安装包与同版本官方 sha256sums.txt 一起下载校验，不写死摘要。
 # renovate: datasource=github-releases depName=prometheus-community/postgres_exporter
 pg_exporter_version: 0.20.1
-# 连接池：每个 prod 成员一个 PgBouncer，经本机 socket 连本机实例；VyOS 的 pg-prod:6432 跟随 /primary。
-# 起因：CNPG 迁入后各应用自带连接池（backstage ~22、spire 20…）会把 max_connections=80 吃光，
-# 而 MemoryMax=1G 不允许简单调大。账号经 auth_query 从 pg_authid 查（SCRAM 透传），Ayatori 新建的
+# 连接池：每个 prod 成员一个 PgBouncer，经本机 socket 连本机实例。
+# 起因：CNPG 迁入后各应用自带连接池会把 max_connections 吃光，
+# 而 MemoryMax 不允许简单调大。账号经 auth_query 从 pg_authid 查（SCRAM 透传），Ayatori 新建的
 # 角色无需配置即可用；superuser 与复制角色查不到，只能走 5432 直连。
 # 需要会话级特性（LISTEN/NOTIFY、会话 advisory lock）或长期占满连接的客户端（backstage）不走池，
 # 直连 5432 并收紧自身池；迁移、pg_dump、Ayatori 管理同样直连。
-# 版本固定理由同 pgBackRest：两成员行为必须一致，平时 apt upgrade 不动它。
+# 版本固定理由同 pgBackRest：成员行为必须一致，平时 apt upgrade 不动它。
 # renovate: datasource=deb depName=pgbouncer
 pg_pgbouncer_version: 1.26.0-4.pgdg24.04+1
 pg_pooler_user: homelab_pooler

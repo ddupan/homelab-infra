@@ -1,5 +1,4 @@
-# sandbox K3s datastore 的 Patroni 成员（infrastructure/sandbox-cluster）；
-# 与 pg-prod 一样走 VyOS 路由访问 labnet。GET /metrics 不受 restapi allowlist 限制。
+# GET /metrics 不受 restapi allowlist 限制。
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMStaticScrape
 metadata:

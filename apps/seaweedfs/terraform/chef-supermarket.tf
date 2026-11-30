@@ -1,8 +1,6 @@
-# Chef cookbook registry served as static files: https://s3.lab.ddupan.top/chef-supermarket.
 # Policyfile `default_source :supermarket` only reads `<url>/universe` (the dependency graph with a
 # download_url per version) and then downloads those tarballs, so a bucket is a complete supermarket.
 # Artifact Keeper's Chef format was tried first and cannot serve this: it has no /universe route.
-# Written by homelab-cookbooks publish.yml (OpenBao role ci-chef-supermarket-publisher).
 #
 # No HTTPRoute of its own, unlike terraform-registry: provider addresses embed a hostname, policies
 # just take a URL. Reads are anonymous and GetObject only; cookbooks are public source anyway.

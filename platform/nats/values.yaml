@@ -68,7 +68,6 @@ natsBox:
 promExporter:
   enabled: true
   podMonitor:
-    # 服务已缩容到零，同步停用抓取，避免产生空 target 告警。
     enabled: false
 
 service:
@@ -76,11 +75,10 @@ service:
     spec:
       type: LoadBalancer
 
-# Scaled to zero 2026-10-05: gitea-dynamic-runner workers now fetch from Gitea
+# Scaled to zero 2026-10-05: gitea-dynamic-runner workers fetch from Gitea
 # with their own registrations, so the CI account has no clients left. Config,
 # PVC and Service stay for a rollback; set replicas back to 1 (and restore the
-# NATS alerts from git history) to re-enable. Point new clients at
-# tls://nats.lab.ddupan.top:4222; the cert carries both lab and ad names.
+# NATS alerts from git history) to re-enable.
 statefulSet:
   merge:
     spec:

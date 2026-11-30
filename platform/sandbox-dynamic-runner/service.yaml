@@ -1,4 +1,3 @@
-# Executors run in this cluster, so the facade only needs a ClusterIP.
 apiVersion: v1
 kind: Service
 metadata:

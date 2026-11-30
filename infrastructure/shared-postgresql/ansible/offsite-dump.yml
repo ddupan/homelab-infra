@@ -1,5 +1,4 @@
 ---
-# 每日把 pg-prod 的 pg_dumpall 加密后传到 OCI，只用于紧急恢复；平时的 PITR 走本地 pgBackRest。
 # 不用 pgBackRest 第二仓库：异地写入失败不能影响 WAL 归档，家里的 WAN 会随机断。
 #   python3 ../run.py --spiffe ansible offsite-dump.yml --check --diff
 - name: 读取上传凭据

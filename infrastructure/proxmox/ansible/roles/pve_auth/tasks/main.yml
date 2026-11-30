@@ -36,7 +36,6 @@
     _realm_exists: "{{ pve_auth_realm in (_realms.stdout | from_json | map(attribute='realm') | list) }}"
   run_once: true
 
-# --- shared option set, so create and update cannot drift apart -------------
 # `--type` is deliberately NOT in here: a realm's type is immutable, and
 # `pveum realm modify --type ad` fails with "Unknown option: type". It is passed
 # only on the create path below.
@@ -127,10 +126,7 @@
     msg: "{{ _realm_after.stdout | from_json | selectattr('realm', 'equalto', pve_auth_realm) | list }}"
   run_once: true
 
-# --- initial sync ----------------------------------------------------------
 - name: Dry-run the sync first
-  # Proves the bind and filters work, and shows what WOULD be imported, without
-  # writing to user.cfg.
   ansible.builtin.command:
     cmd: "pveum realm sync {{ pve_auth_realm }} --scope both --dry-run 1"
   register: _sync_dry
@@ -153,7 +149,6 @@
   changed_when: true
   run_once: true
 
-# --- scheduled sync --------------------------------------------------------
 - name: List existing realm-sync jobs
   ansible.builtin.command:
     cmd: "pvesh get /cluster/jobs/realm-sync --output-format json"
@@ -173,7 +168,6 @@
   when: pve_auth_sync_job not in (_jobs.stdout | from_json | map(attribute='id') | list)
   run_once: true
 
-# --- RBAC ------------------------------------------------------------------
 - name: Read current ACLs
   ansible.builtin.command:
     cmd: "pveum acl list --output-format json"

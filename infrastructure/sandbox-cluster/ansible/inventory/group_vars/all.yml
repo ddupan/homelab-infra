@@ -11,14 +11,12 @@ sandbox_gateway: 10.60.0.1
 # Blocky, not dc1: CoreDNS forwards external names to this, and Samba's internal DNS timed out
 # under CI bursts (A for *.googleapis.com / checkpoint-api.hashicorp.com, 2026-11-23). Go then got
 # only the AAAA answer and failed with "dial tcp [2001:…]: network is unreachable" on these
-# v4-only nodes. Blocky prefetches hot names and forwards ad.ddupan.top to dc1 itself.
+# v4-only nodes.
 sandbox_nameserver: 192.168.10.127
 sandbox_search_domain: ad.ddupan.top
 sandbox_lxc_template: laptop:vztmpl/ubuntu-24.04-standard_24.04-2_amd64.tar.zst
-# One local SSD replica (pve-rg-local): nothing here needs DRBD. PostgreSQL
-# streams sandbox1 -> sandbox2 and caches live on the lab registries. On
-# replicated HDD, CI writes stalled PostgreSQL fsync until k3s lost its leases
-# and restarted. Each LXC is pinned to its node.
+# Nothing here needs DRBD: PostgreSQL replicates itself. On replicated HDD, CI
+# writes stalled PostgreSQL fsync until k3s lost its leases and restarted.
 sandbox_rootfs_storage: pve-rg-local
 # Defaults; a host's sandbox_lxc.cores / rootfs_gb override them.
 sandbox_rootfs_gb: 32
@@ -42,8 +40,6 @@ sandbox_postgresql_rotate_passwords: false
 sandbox_postgresql_k3s_password: "{{ lookup('env', 'SANDBOX_K3S_DB_PASSWORD') }}"
 sandbox_postgresql_replication_password: "{{ lookup('env', 'SANDBOX_REPLICATION_PASSWORD') }}"
 
-# Patroni leader election runs on the shared etcd (infrastructure/etcd), with
-# its own account and prefix /homelab/patroni/pg-sandbox/.
 # renovate: datasource=pypi depName=patroni
 sandbox_patroni_version: 4.1.5
 sandbox_patroni_etcd_user: patroni-pg-sandbox

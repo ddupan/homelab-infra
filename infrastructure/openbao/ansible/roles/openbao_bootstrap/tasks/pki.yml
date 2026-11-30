@@ -1,5 +1,4 @@
 ---
-# PKI engine — internal TLS CA. Optionally re-issues bao's own listener cert.
 
 - name: Enable the PKI secrets engine at {{ openbao_pki_mount }}/
   ansible.builtin.command: "bao secrets enable -path={{ openbao_pki_mount }} pki"
@@ -10,7 +9,6 @@
     - pki_enable.rc != 0
     - "'already in use' not in (pki_enable.stderr | default('')) + (pki_enable.stdout | default(''))"
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Tune PKI max lease TTL
@@ -19,7 +17,6 @@
   register: pki_tune
   changed_when: pki_tune.rc == 0
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Check whether the root CA already exists
@@ -49,7 +46,6 @@
   register: pki_urls
   changed_when: pki_urls.rc == 0
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Create/update the server-cert role
@@ -61,10 +57,8 @@
   register: pki_role
   changed_when: pki_role.rc == 0
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
-# --- GATED: replace the self-signed listener cert with a PKI-issued one ----------
 - name: Replace bao's listener cert from PKI
   when: openbao_pki_replace_listener_cert | bool
   block:

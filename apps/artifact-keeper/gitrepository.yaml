@@ -1,4 +1,4 @@
-# chart 没有发布到 Helm 仓库，只在 artifact-keeper-iac 的 main 上（tag 停在 v1.4.x），所以按 commit 钉。
+# chart 没有发布到 Helm 仓库，只在 artifact-keeper-iac 的 main 上，所以按 commit 钉。
 # 升级：换 commit，同时核对 values.yaml 里两个镜像的 tag@digest。
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
@@ -8,7 +8,7 @@ metadata:
 spec:
   interval: 1h
   ref:
-    commit: 2d39fcccbc0bf3628ab3529862143afe957574e7 # chart 1.9.28
+    commit: 2d39fcccbc0bf3628ab3529862143afe957574e7
   url: https://github.com/artifact-keeper/artifact-keeper-iac.git
   ignore: |
     /*

@@ -33,7 +33,7 @@ def main():
         credential = identities[0]['credentials'][0]
         env['AWS_ACCESS_KEY_ID'] = credential['accessKey']
         env['AWS_SECRET_ACCESS_KEY'] = credential['secretKey']
-        # 本 root 也注册 lab.ddupan.top 记录（ayatori-*）。
+        # 本 root 也注册 lab.ddupan.top 记录。
         response = subprocess.run(
             ['bao', 'kv', 'get', '-field=api_key', 'kv/k8s/powerdns'],
             env=env, capture_output=True, text=True,

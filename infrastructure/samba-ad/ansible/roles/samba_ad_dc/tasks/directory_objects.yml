@@ -1,10 +1,8 @@
 ---
-# Service accounts + RBAC groups that downstream apps depend on.
 # Codified because service accounts used to be created by hand (svc-authelia, for
 # the since-retired Authelia), which means a DC rebuild would silently lose every
 # app's ability to bind.
 
-# --- Passwords of bao_path accounts live only in Bao ------------------------------
 # Absent in Bao + absent in AD = a new account: generate, store in Bao FIRST, then create, so a failed create is
 # simply retried with the stored value. Present in AD but absent in Bao is refused: the password cannot be read
 # back from AD, and generating a new one would leave Bao and AD disagreeing.

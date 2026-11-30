@@ -1,5 +1,4 @@
-# trust-manager：把内部 CA 从一份源文件分发到各 namespace（bundle/），取代各目录各自拷贝的副本。
-# trust namespace 是 cert-manager（源 ConfigMap 必须在那里），与 jetstack HelmRepository 同 namespace。
+# trust namespace 是 cert-manager（源 ConfigMap 必须在那里）。
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

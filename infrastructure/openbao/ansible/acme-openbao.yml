@@ -1,7 +1,4 @@
 ---
-# Obtain a publicly-trusted Let's Encrypt cert for bao's listener via ACME DNS-01
-# (Cloudflare), replacing the self-signed bootstrap cert, and set up auto-renewal.
-#
 # ad.ddupan.top is split-horizon: the DC serves it internally, but it is NOT delegated
 # in public DNS, so Cloudflare answers *.ad.ddupan.top authoritatively. lego drops a
 # transient _acme-challenge.bao.ad.ddupan.top TXT into the Cloudflare ddupan.top zone,

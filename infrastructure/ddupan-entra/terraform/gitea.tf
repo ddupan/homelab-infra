@@ -1,5 +1,5 @@
-# Gitea（oci-arm）的第二登录源。iam-login（sso.ddupan.top）依赖 lab 里的 dc1；lab 挂掉时仍要能登录
-# Gitea 拿到 repo——恢复路径的第一步就是它（docs/gitea-oci-migration-plan.md）。
+# Gitea 的第二登录源：lab 挂掉时仍要能登录 Gitea 拿到 repo——恢复路径的第一步就是它
+# （docs/gitea-oci-migration-plan.md）。
 #
 # secret 去向刻意不是 Bao：Bao 也在 lab 里。apply 后把 gitea_client_secret 写进
 # infrastructure/oci/ansible/host_vars/oci_arm/vault.yml（vault_gitea_entra_client_secret），再跑 gitea.yml（README）。
@@ -33,7 +33,7 @@ resource "azuread_service_principal" "gitea" {
 }
 
 resource "azuread_app_role_assignment" "gitea_admin" {
-  app_role_id         = "00000000-0000-0000-0000-000000000000" # Default Access
+  app_role_id         = "00000000-0000-0000-0000-000000000000"
   principal_object_id = data.azuread_user.gitea_admin.object_id
   resource_object_id  = azuread_service_principal.gitea.object_id
 }

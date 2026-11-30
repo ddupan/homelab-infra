@@ -1,8 +1,3 @@
-# Members renew their own certificates (homelab_data::etcd in homelab-cookbooks): each
-# node logs in with its SPIFFE ID spiffe://ddupan.top/node/<member>/etcd (a SPIRE
-# workload entry for root on that node, platform/spire/etcd-members.yaml) and may only
-# sign the member certificate roles.
-#
 # Any member may sign for any member name: a Bao PKI role cannot tie the CN to the caller
 # without one role per member.
 

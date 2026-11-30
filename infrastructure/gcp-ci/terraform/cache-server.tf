@@ -2,9 +2,8 @@
 # GCS 时，一次性 executor 启动后要先把 bucket 里的 metadata 全部导入本地索引，查找不等它，
 # job 开头的 restore 几乎必然 miss。这里常驻一个 `gitea-runner cache-server`。
 #
-# Always Free：us-central1 的一台 e2-micro 和 30 GB pd-standard。没有外网 IP（外网 IP 不在免费额度内）：
-# 镜像经 Artifact Registry 远程仓库拉取，走子网的 Private Google Access。Pod 跨可用区访问它按
-# 区域内流量计费（$0.01/GB），缓存量下可忽略。
+# 没有外网 IP（外网 IP 不在 Always Free 额度内）：镜像经 Artifact Registry 远程仓库拉取，走子网的
+# Private Google Access。
 
 locals {
   cache_server_zone = "${var.region}-a"
@@ -138,7 +137,6 @@ resource "google_compute_instance" "cache_server" {
   network_interface {
     subnetwork = "default"
     network_ip = google_compute_address.cache_server.address
-    # 不配 access_config：没有外网 IP。
   }
 
   service_account {

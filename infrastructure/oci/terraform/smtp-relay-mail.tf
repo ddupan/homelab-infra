@@ -1,6 +1,6 @@
-# lab 的 smtp-relay（apps/smtp-relay，k3s）经 OCI Email Delivery 发信，替代 M365：ddupan.top 的
+# lab 的 smtp-relay（apps/smtp-relay）经 OCI Email Delivery 发信，替代 M365：ddupan.top 的
 # M365 开发者沙盒约 2027-01-23 被微软清退。发件人、DKIM 复用 gitea-mail.tf 的 noreply@ddupan.top
-# 和 oci-kix-202611；免费额度（每月 3000 封）与 Gitea 共用，PVE 告警量远低于此。
+# 和 oci-kix-202611。
 #
 # 单独一个用户而不是复用 gitea-smtp 的凭据：lab 里的凭据泄露时删掉这个用户即可，不影响 Gitea。
 # 组复用 gitea-smtp：它的策略只是「可经已批准的发件人发信」，不含 Gitea 特有的权限。

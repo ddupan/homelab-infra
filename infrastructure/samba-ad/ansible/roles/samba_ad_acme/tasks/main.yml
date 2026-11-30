@@ -1,10 +1,6 @@
 ---
-# Obtain the DC's LDAPS cert from OpenBao's ACME, deploy it into Samba's TLS dir,
-# and enable a renewal timer. Idempotent.
-# lego itself is NOT installed here: Cinc homelab_base provides it as part of dc1's
-# node baseline (/opt/lego-<version> + the /usr/local/bin/lego symlink, also used by
-# spire-node-cert). This role only calls it. Installing it here too made two owners
-# overwrite each other's /usr/local/bin/lego with different versions (#10).
+# lego itself is NOT installed here: installing it here too made two owners overwrite
+# each other's /usr/local/bin/lego with different versions (#10). This role only calls it.
 
 - name: Check that the lego binary from Cinc homelab_base is present
   ansible.builtin.stat:
@@ -65,7 +61,6 @@
     daemon_reload: true
   when: acme_units is changed
 
-# --- Preflight: the two things that actually make http-01 fail here ------------
 - name: Confirm nothing else is bound to port 80
   # lego binds :80 for the duration of validation. Anything already holding it
   # makes issuance fail with a bind error rather than anything ACME-shaped.

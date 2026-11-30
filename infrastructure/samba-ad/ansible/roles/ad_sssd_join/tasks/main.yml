@@ -1,7 +1,4 @@
 ---
-# realmd + SSSD join, for INTERACTIVE LOGIN. See defaults for why this is
-# separate from samba_member.
-#
 # SSSD is Ubuntu's default AD backend (ADSys uses it unless winbind is
 # explicitly selected); winbind is for file/printer sharing and GPO.
 
@@ -80,7 +77,6 @@
 - name: Flush handlers before verifying
   ansible.builtin.meta: flush_handlers
 
-# --- verification: prove the join actually resolves a domain user ------------
 - name: Verify a domain user resolves through NSS
   ansible.builtin.command: "id {{ ad_sssd_verify_user | default('Administrator') }}"
   register: _id

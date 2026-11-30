@@ -1,15 +1,12 @@
-# Actions cache 服务，供 laptop 与 sandbox 两个 Pod 池共用。
-#
 # 原先每个 executor 的 runner 直接用 S3（SeaweedFS ci-cache）：runner 启动后才在后台把 bucket 里的
 # 全部 metadata 导入本地索引，查找不等导入完成。executor 每个 job 都是新进程，job 开头几秒的
 # restore 几乎必然 miss（terraform 的 tf-providers 从未命中）。这里常驻一个 `gitea-runner
 # cache-server`，索引一直在内存/磁盘上；runner 只把 job 的 token 注册过来并转发请求，job 本身
 # 不直连这里。
 #
-# cache-server 不支持 S3，只能用本地盘。淘汰按访问时间：7 天没用过的删除，总量封顶。
+# cache-server 不支持 S3，只能用本地盘。
 #
-# 认证：runner 与 cache-server 共享 `external_secret`（Bao kv/k8s/gitea-runner-cache-s3，与原 S3 key
-# 同一路径，两个集群的 ESO 已在同步）。host 模式的 job 能读到它，所以所有仓库仍在同一个 cache
+# 认证：runner 与 cache-server 共享 `external_secret`。host 模式的 job 能读到它，所以所有仓库仍在同一个 cache
 # 信任域，和原来的 S3 key 一样。
 apiVersion: v1
 kind: ConfigMap
@@ -129,7 +126,6 @@ spec:
       port: 8088
       targetPort: cache
 ---
-# sandbox 的 executor 经 LAN 网关访问（同 s3.lab）；laptop 的 executor 直接用 Service。
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

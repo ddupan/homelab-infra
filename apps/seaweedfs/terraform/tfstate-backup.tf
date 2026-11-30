@@ -1,4 +1,3 @@
-# tfstate 异地备份（../tfstate-backup.yaml）读 state 用的身份。只读且只限 tfstate bucket。
 # 这个身份等于能读全部 root 的 state，所以密钥进 Bao 后只同步到 seaweedfs 命名空间。
 locals {
   tfstate_backup_user = "tfstate-backup"

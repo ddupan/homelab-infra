@@ -1,7 +1,6 @@
 # 上游 ScrapeConfig（集群外固定地址），见 ../../README.md「CRD 约定」。converter 会丢掉
 # ScrapeConfig.jobName，job 一律用 relabelings 设定。
 #
-# Proxmox 三个节点的 node_exporter（infrastructure/proxmox/ansible/monitoring.yml 部署）。
 # job 用 node-exporter，host-health 规则自动覆盖；quorum 来自 textfile 的 pve_corosync_*。
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: ScrapeConfig

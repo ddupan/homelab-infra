@@ -4,7 +4,6 @@ metadata:
   name: trust-manager
   namespace: flux-system
 spec:
-  # 使用 cert-manager 的 jetstack HelmRepository 与 namespace。
   dependsOn:
     - name: cert-manager
   interval: 10m

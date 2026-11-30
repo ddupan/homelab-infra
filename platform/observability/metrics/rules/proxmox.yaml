@@ -7,10 +7,8 @@ metadata:
     app.kubernetes.io/part-of: victoria-metrics
 spec:
   groups:
-  # pve-cluster 同时从 pve1、pve2 抓同一份集群视图，所有集群级表达式都先 max without(instance)
+  # pve-cluster 从多个节点抓同一份集群视图，所有集群级表达式都先 max without(instance)
   # 去重：被抓的节点自己挂了时，另一个节点的视图仍然有效。
-  # HA 已启用 fencing（vm:100 vyos-rtr 是 HA 资源），corosync 只有一条环：节点失去 quorum
-  # 会自重启，下面的告警是唯一的现场记录。见 infrastructure/proxmox/README-ha.md。
   - name: proxmox
     interval: 30s
     rules:

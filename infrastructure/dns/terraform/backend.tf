@@ -1,5 +1,4 @@
-# Remote state in SeaweedFS S3, like every CI-applied root. See
-# ../../cloudflared/terraform/backend.tf for why s3.lab.ddupan.top and the skips.
+# See ../../cloudflared/terraform/backend.tf for why s3.lab.ddupan.top and the skips.
 terraform {
   backend "s3" {
     bucket = "tfstate"

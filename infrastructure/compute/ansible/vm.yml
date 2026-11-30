@@ -1,7 +1,5 @@
 ---
 # 只创建已声明且尚不存在的计算节点 VM；不接管未知 VMID，不改运行中 VM 的配置。
-# 与 loadbalancer/ansible/lxc.yml 同一套做法，区别：实例要跑在里面，所以是 VM（嵌套 KVM，CPU host），
-# 由 Debian genericcloud 镜像加 PVE 自带的 cloud-init 起步；SSH host key 经 qemu-guest-agent 在 PVE 上读取。
 - name: 创建 Ayatori 计算节点 VM
   hosts: compute
   gather_facts: false
@@ -34,7 +32,6 @@
       check_mode: false
       run_once: true
 
-    # 镜像与 snippet 都在共享 NFS 上，处理一次即可。
     - name: 读取 PVE 节点名
       ansible.builtin.command: hostname
       delegate_to: "{{ compute_pve }}"
@@ -51,7 +48,6 @@
       check_mode: false
       run_once: true
 
-    # PVE 下载并校验 SHA512；WAN 不稳，带重试。
     - name: 下载 Debian 13 genericcloud 镜像
       ansible.builtin.command:
         argv: [pvesh, create, "/nodes/{{ compute_pve_name.stdout }}/storage/{{ compute_shared_storage }}/download-url",
@@ -66,7 +62,6 @@
       run_once: true
       when: compute_image not in compute_images.stdout and not ansible_check_mode
 
-    # vendor-data：装 qemu-guest-agent，PVE 经它读取 host key。用户、网络与公钥由 PVE 生成的 user-data 给出。
     - name: 写入 cloud-init vendor-data
       ansible.builtin.copy:
         dest: "/mnt/pve/{{ compute_shared_storage }}/snippets/{{ compute_snippet }}"

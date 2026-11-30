@@ -5,12 +5,11 @@ metadata:
   namespace: spire-server
 spec:
   parentRefs:
-    # Old issuer name, kept for JWKS fetches by Bao and iam-login; external-dns publishes it.
+    # Old issuer name, kept for verifiers that still fetch JWKS from it.
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https-lab
-    # LAN path to the public name. external-dns only writes lab.ddupan.top, so this adds no
-    # record; split-horizon comes from infrastructure/dns/records.yml.
+    # external-dns adds no record for this name; split-horizon comes from infrastructure/dns/records.yml.
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https-spire-oidc

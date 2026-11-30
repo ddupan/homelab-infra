@@ -1,9 +1,9 @@
 ---
 # mask laptop 上用不到、却在每次开机失败并触发 HostSystemdUnitFailed 的 unit。
 #
-# rpc-svcgssd：Kerberos NFS（sec=krb5*）的服务端守护进程。这里的 NFS 导出只有 sec=sys
-# （/etc/exports.d/zfs.exports），/etc/krb5.keytab 里也没有 nfs/ 主体，所以它每次开机都以
-# "No key table entry found matching nfs/@" 失败。将来真要上 Kerberos NFS，删掉列表项再 unmask。
+# rpc-svcgssd：Kerberos NFS（sec=krb5*）的服务端守护进程。没有 krb5 导出、keytab 里也没有 nfs/
+# 主体时，它每次开机都以 "No key table entry found matching nfs/@" 失败。将来真要上 Kerberos
+# NFS，删掉列表项再 unmask。
 #
 #   ansible-playbook -i localhost, infrastructure/host-services/laptop-unused-units.yml --check --diff
 #   ansible-playbook -i localhost, infrastructure/host-services/laptop-unused-units.yml

@@ -1,6 +1,3 @@
-# Host metrics (CPU/mem/disk/net/filesystem) for every node. node-exporter has no
-# ServiceMonitor of its own here, so we scrape it directly with a VMNodeScrape:
-# vmagent discovers each Node and scrapes its InternalIP:9100.
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -17,10 +14,10 @@ spec:
       labels:
         app.kubernetes.io/name: node-exporter
     spec:
-      hostNetwork: true          # bind 9100 on the node so VMNodeScrape can reach it
+      hostNetwork: true
       hostPID: true
       tolerations:
-        - operator: Exists       # run on control-plane / tainted nodes too
+        - operator: Exists
       containers:
         - name: node-exporter
           image: quay.io/prometheus/node-exporter:v1.13.1
@@ -48,8 +45,8 @@ spec:
               cpu: 25m
               memory: 32Mi
             limits:
-              # systemd collector 遍历笔记本上 ~1800 个 unit，200m 下被限流到 19s，
-              # 超过抓取超时 → NodeExporterUnavailable（2026-10-30）。1 核时约 2–3s。
+              # systemd collector 遍历全部 unit，CPU 限额过低时被限流到超过抓取超时
+              # → NodeExporterUnavailable（2026-10-30）。
               cpu: "1"
               memory: 128Mi
           volumeMounts:

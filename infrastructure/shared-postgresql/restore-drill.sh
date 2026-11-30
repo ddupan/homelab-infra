@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Restore drill: builds an empty instance with the real playbooks in a throwaway VM on the
-# laptop and imports the newest off-site dump. pg-prod is not touched. Run it on the
+# Restore drill: builds an empty instance with the real playbooks in a throwaway VM
+# and imports the newest off-site dump. pg-prod is not touched. Run it on the
 # machine the YubiKey is plugged into (Linux or macOS), with the repo checked out:
 #   infrastructure/shared-postgresql/restore-drill.sh
 # One gpg decrypt (touch the YubiKey). The dump goes straight from gpg over ssh into the

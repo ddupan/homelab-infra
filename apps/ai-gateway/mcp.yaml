@@ -1,8 +1,5 @@
-# MCP gateway: https://ai.lab.ddupan.top/mcp — one MCP endpoint aggregating read-only
-# observability servers. Clients log in to iam-login with OAuth (MCP authorization spec): the
-# route serves protected-resource metadata pointing at sso.ddupan.top, and checks the access
-# token's issuer, audience and groups. Gateway keys do NOT work here — Envoy would require a key
-# AND a token, not either — and `eg` skips its key check for these paths (httproute.yaml).
+# Gateway keys do NOT work here — Envoy would require a key AND a token, not either — and `eg`
+# skips its key check for these paths (httproute.yaml).
 #
 # Tool names are prefixed with the backend (Service) name, e.g. `metrics__query`,
 # `logs__query`: all three servers ship a `documentation` tool, and two ship `flags`.
@@ -50,7 +47,7 @@ spec:
     - name: traces
       port: 8080
 ---
-# Metrics + alerts. The `alerts`/`rules` tools go through vmsingle's vmalert proxy
+# The `alerts`/`rules` tools go through vmsingle's vmalert proxy
 # (vmalert.proxyURL in platform/observability/metrics/vmsingle.yaml), so no separate
 # Alertmanager MCP server is needed for "what is firing". Default MCP_DISABLED_TOOLS
 # (export, *_debug, test_rules) is kept by not setting it.
@@ -174,8 +171,8 @@ spec:
           emptyDir:
             sizeLimit: 256Mi
 ---
-# Image is under ghcr.io/victoriametrics/, not the -community path the README shows (no v1.6.0
-# there). Has no MCP_DISABLE_LOCALHOST_PROTECTION knob.
+# Image is under ghcr.io/victoriametrics/, not the -community path the README shows. Has no
+# MCP_DISABLE_LOCALHOST_PROTECTION knob.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

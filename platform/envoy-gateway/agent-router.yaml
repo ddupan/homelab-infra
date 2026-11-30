@@ -1,6 +1,5 @@
-# Agent Router (formerly Envoy AI Gateway) — the control plane for apps/ai-gateway.
-# Lives here because it is half of Envoy Gateway's own config: EG calls its extension server
-# on every xDS translation (helmrelease.yaml values). Compatibility: v1.2.x needs EG >= 1.9.2.
+# Agent Router lives here because it is half of Envoy Gateway's own config: EG calls its
+# extension server on every xDS translation (helmrelease.yaml values).
 #
 # ⚠ The chart's pod-mutating webhook (injects the ext_proc sidecar into Envoy pods) is
 # failurePolicy: Fail, hard-coded. With the default objectSelector (every EG-managed Envoy pod)
@@ -54,13 +53,10 @@ spec:
   upgrade:
     # 无状态、不带 CRD：升级失败（timeout 内未 Ready）自动回滚到上一版。有状态或带 CRD 的
     # release 保持 RetryOnFailure，回滚撤不回数据库 migration 和 CRD。重试用尽后 HelmRelease
-    # 停在 Ready=False，由 FluxResourceNotReady 告警。
+    # 停在 Ready=False。
     remediation:
       retries: 3
   values:
-    # GenAI tracing → otel-collector → VictoriaTraces, next to the Claude API's own spans
-    # (service.name claude-platform). The ext_proc sidecar propagates traceparent upstream,
-    # so Anthropic's server-side spans nest under the gateway span in one trace.
     # ⚠ Sidecar env is injected at pod CREATE by the webhook: changing these needs the `ai`
     # Envoy pod recreated (delete it; EG's Deployment brings it back).
     extProc:
@@ -81,11 +77,8 @@ spec:
         - name: OTEL_SERVICE_NAME
           value: ai-gateway
     controller:
-      # Which gateway client (apps/ai-gateway SecurityPolicy forwardClientIDHeader) made the
-      # call; keeps the chart's default session mapping.
       spanRequestHeaderAttributes: "agent-session-id:session.id,x-ai-client:ai_gateway.client"
-      # Per-client usage for the key UI (apps/ai-gateway/keys-ui.yaml): last used, requests,
-      # tokens. Low cardinality — one value per issued key.
+      # Low cardinality — one value per issued key.
       metricsRequestHeaderAttributes: "x-ai-client:ai_gateway.client"
       mutatingWebhook:
         # Without cert-manager the chart mints a fresh self-signed cert on every render, and the

@@ -1,8 +1,6 @@
 # 账单只读身份：platform/observability/metrics/exporters/cloud-cost.yaml 的 CronJob 用它查 Usage API，
 # 金额写进 VictoriaMetrics，告警走 Alertmanager，所以这里没有 OCI Budget。
 #
-# 费用：服务用户、组、策略和 Usage API 都不收费。
-#
 # 映射规则在 spire-federation.tf 的 trust 里。一个 SPIFFE ID 只能映射一个用户，这个 Pod 有自己的
 # SPIFFE ID，所以能用真正只读的用户，而不是 terraform-ci。
 locals {
@@ -10,7 +8,6 @@ locals {
 }
 
 # 不和 terraform-ci 共用 spire_exchange：应用各用各的 client，轮换或泄露时互不影响。
-# 费用：身份域应用不收费。
 resource "oci_identity_domains_app" "cost_exchange" {
   idcs_endpoint   = local.identity_domain_url
   schemas         = ["urn:ietf:params:scim:schemas:oracle:idcs:App"]

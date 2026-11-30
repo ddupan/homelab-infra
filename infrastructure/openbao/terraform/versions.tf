@@ -14,8 +14,8 @@ terraform {
   }
 }
 
-# Authenticates from the ambient CLI session, same pattern as smtp-relay/terraform
-# uses `az login`: run `bao login -method=oidc` first, which writes ~/.vault-token.
+# Authenticates from the ambient CLI session: run `bao login -method=oidc` first, which
+# writes ~/.vault-token.
 # VAULT_ADDR/VAULT_TOKEN (or BAO_ADDR/BAO_TOKEN exported into them) override.
 # No credentials are stored in this config.
 provider "vault" {

@@ -1,5 +1,5 @@
 ---
-# oci-arm 上的 Gitea。秘密在 OCI Vault 的 ansible-gitea（oci_secrets 在主机上读取），刻意不读 Bao。
+# 秘密在 OCI Vault 的 ansible-gitea（oci_secrets 在主机上读取），刻意不读 Bao。
 # 迁移与升级流程见 docs/gitea-oci-migration-plan.md。
 - name: 在 oci-arm 上部署 Gitea
   hosts: oci_arm

@@ -1,6 +1,4 @@
 ---
-# Install the ddupan.top internal CA into LocalMachine\Root on the Windows box.
-# Requires collection: ansible.windows.
 
 # Fetched on the CONTROL NODE, not the target. Two reasons: the content can be
 # sanity-checked before anything is written to the trust store, and it keeps the

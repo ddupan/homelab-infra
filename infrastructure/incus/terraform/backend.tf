@@ -1,4 +1,3 @@
-# 与既有服务复用受限 tfstate 身份，使用独立对象与原生锁；不复用 Bao 的 state。
 terraform {
   backend "s3" {
     bucket                      = "tfstate"

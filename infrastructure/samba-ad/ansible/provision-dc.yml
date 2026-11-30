@@ -1,5 +1,4 @@
 ---
-# Provision the Samba AD Domain Controller.
 #   ansible-playbook provision-dc.yml --ask-vault-pass
 #   ansible-playbook provision-dc.yml --tags verify      # smoke tests only
 - name: Samba AD Domain Controller

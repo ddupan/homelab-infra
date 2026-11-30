@@ -1,6 +1,3 @@
-# ZFS-backed StorageClass for openebs zfs-localpv (provisioner zfs.csi.openebs.io).
-# Standalone resource — NOT part of the openebs Helm release. Backs PVCs on ZFS pool
-# `data/ceph`. Apply with: kubectl apply -f storageclasses.yaml
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

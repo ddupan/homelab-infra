@@ -1,9 +1,4 @@
-# Cert for the PUBLIC iam-login issuer hostname, so it can also be served on the LAN.
-#
-# Same reasoning as certificate-auth-ddupan.yaml: `*.ad.ddupan.top` cannot cover
-# `sso.ddupan.top`, and the issuer must be one name everywhere — the browser
-# reaches it through the Cloudflare tunnel, in-cluster RPs through Envoy.
-# Already public in CT via the Cloudflare edge cert, so naming it costs nothing.
+# `*.ad.ddupan.top` cannot cover `sso.ddupan.top`, and the issuer must be one name everywhere.
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -19,8 +14,8 @@ spec:
   commonName: "sso.ddupan.top"
   dnsNames:
     - "sso.ddupan.top"
-  duration: 2160h    # 90d — Let's Encrypt maximum
-  renewBefore: 720h  # 30d
+  duration: 2160h
+  renewBefore: 720h
   privateKey:
     algorithm: ECDSA
     size: 256

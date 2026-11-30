@@ -3,14 +3,12 @@
 # serial number and proper SANs. Samba's auto-generated cert uses a negative serial,
 # which Go 1.23+ LDAP clients (e.g. Authelia 4.39, since retired) reject at PARSE time with
 # "x509: negative serial number" — so tls.skip_verify on the client can't help.
-# Idempotent via community.crypto (only regenerates when inputs change).
 
 - name: Ensure python cryptography is present (for community.crypto)
   ansible.builtin.apt:
     name: python3-cryptography
     state: present
 
-# --- Internal CA ---
 - name: CA private key
   community.crypto.openssl_privatekey:
     path: /var/lib/samba/private/tls/ca-key.pem
@@ -37,7 +35,6 @@
     mode: "0644"
   notify: restart samba-ad-dc
 
-# --- Server (LDAPS) cert signed by our CA ---
 - name: Server private key
   community.crypto.openssl_privatekey:
     path: /var/lib/samba/private/tls/key.pem

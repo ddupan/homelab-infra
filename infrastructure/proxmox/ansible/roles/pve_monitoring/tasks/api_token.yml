@@ -1,5 +1,4 @@
 ---
-# pve-exporter@pve：PVE realm 本地用户，无密码，只能用 API token 登录；PVEAuditor 只读。
 # token 的值只在创建时返回一次：创建后立即写进 Bao，Ansible 不保留。
 - name: 读取现有用户
   ansible.builtin.command: pveum user list --output-format json

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # Laptop side of the restore drill; restore-drill.sh / .ps1 upload this file and call it.
-# Builds an empty instance with the real playbooks in a throwaway Incus VM
-# (ansible/inventory/drill.yml), cuts its network, then imports the off-site dump.
 # Comments stay ASCII: Windows PowerShell 5.1 mangles anything else when uploading this.
 set -euo pipefail
 
@@ -44,7 +42,7 @@ up() {
     git -C "$HOME/services" fetch -q origin main
     git -C "$HOME/services" archive origin/main infrastructure/shared-postgresql | tar -x -C "$TREE"
   fi
-  # preflight.yml wants 2 GiB for a dev instance; the dump expands to a few hundred MB.
+  # preflight.yml wants 2 GiB for a dev instance.
   incus init images:ubuntu/24.04 "$VM" --vm -s ayatori -n br0 \
     -c limits.cpu=2 -c limits.memory=3GiB -c security.secureboot=false -d root,size=10GiB
   incus start "$VM"
@@ -74,14 +72,14 @@ up() {
   echo "$VM is built and has no network"
 }
 
-fetch() { # newest ciphertext on stdout
+fetch() {
   latest="$(oci os object list -bn "$BUCKET" --all --query 'sort(data[].name) | [-1]' --raw-output)"
   [ -n "$latest" ] || die "bucket $BUCKET is empty"
   echo "dump: $latest" >&2
   oci os object get -bn "$BUCKET" --name "$latest" --file -
 }
 
-push() { # the decrypted dump (still zstd) on stdin
+push() {
   assert_isolated
   incus file push - "$VM/run/drill/dump" --mode 0644
   guest zstd -tq /run/drill/dump || die "the dump is empty or damaged (did gpg fail?)"

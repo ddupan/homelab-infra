@@ -1,15 +1,11 @@
 ---
-# windows_vm role — create a fresh Windows Server 2025 admin box from the ISO,
-# fully unattended via autounattend.xml, WinRM-ready for join-windows.yml to finish.
-#
 # Uses virtio disk (viostor) + virtio NIC (NetKVM): the drivers are injected during
 # Setup via autounattend DriverPaths (from the virtio-win ISO), and the full
 # virtio-win guest tools (QEMU guest agent, balloon, …) are installed at first logon.
 
 win_vm_name: "winadmin"
-# Off since 2026-10-11: winadmin is barely used and slated for removal (RSAT on the Windows
-# workstation replaces it). It also failed to boot after that day's host reboot and sat in
-# WinRE. Set true to bring it back with the host.
+# Off since 2026-10-11: it failed to boot after that day's host reboot and sat in WinRE.
+# Set true to bring it back with the host.
 win_vm_autostart: false
 win_vm_vcpus: 4
 win_vm_memory_mb: 6144
@@ -22,9 +18,7 @@ win_vm_zvol_dev: "/dev/zvol/{{ win_vm_zvol }}"
 win_vm_zvol_volblocksize: "16K"
 win_vm_bridge: "br0"
 
-# Install media (already in your iso pool)
 win_vm_iso: "/mnt/pool/proxmox/template/iso/zh-cn_windows_server_2025_updated_aug_2025_x64_dvd_9236d79b.iso"
-# virtio-win drivers + guest tools — injected during Setup, guest tools run at first logon
 win_vm_virtio_iso: "/mnt/pool/proxmox/template/iso/virtio-win-1.9.45.iso"
 win_vm_virtio_ver: "2k25"    # driver subfolder for Server 2025
 
@@ -37,7 +31,6 @@ win_vm_image_index: 2            # Standard (Desktop Experience) — GPMC needs 
 # in join-windows.yml against vlmcsd. Std=below; DC=D764K-2NDRG-47T6Q-P8T8W-YP6DF
 win_vm_gvlk: "TVRH6-WHNXV-R9WG3-9XRFY-MY832"
 
-# Locale (ISO is zh-CN)
 win_vm_ui_language: "zh-CN"
 win_vm_system_locale: "zh-CN"
 win_vm_user_locale: "zh-CN"
@@ -50,6 +43,4 @@ win_vm_prefix: 24
 win_vm_gateway: "192.168.10.1"
 win_vm_dns: "{{ samba_ad_dc_ip }}"    # point Windows at the DC directly (AD requirement)
 
-# Local Administrator password comes from vault (vault_win_local_admin_password),
-# surfaced as win_domain_admin_password / win_local_admin_password in group_vars.
 win_vm_admin_password: "{{ vault_win_local_admin_password }}"

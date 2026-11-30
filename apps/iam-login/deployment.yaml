@@ -25,23 +25,18 @@ spec:
           type: RuntimeDefault
       containers:
         - name: iam-login
-          # Tag = iam-login commit on main, pushed by its CI after the native browser test.
           image: zot.lab.ddupan.top/iam/iam-login:7453afcf743b4ee5fb781cef7de44b7684ae9b06
           args:
-            # The DC's LDAPS cert is signed by the internal CA, not a public one.
             - -Djavax.net.ssl.trustStore=/run/secrets/iam/truststore.p12
             - -Djavax.net.ssl.trustStorePassword=changeit
             - --spring.config.additional-location=file:/config/
           env:
-            # The feature set the binary was built with (iam-login application-prod.yaml).
             - name: SPRING_PROFILES_ACTIVE
               value: prod
             # iam.totp.key. Replacing it makes every set-up authenticator app unusable.
             - name: IAM_TOTP_KEY
               valueFrom:
                 secretKeyRef: { name: iam-login, key: totp-key }
-          # SPRING_DATASOURCE_URL/USERNAME/PASSWORD, rendered from the Ayatori credential;
-          # SPRING_LDAP_USERNAME/PASSWORD, the read-only AD service account.
           envFrom:
             - secretRef: { name: iam-login-db }
             - secretRef: { name: iam-login-ldap }
@@ -53,7 +48,6 @@ spec:
               cpu: 50m
               memory: 192Mi
             limits:
-              # Native RSS measured at ~200 MB under the browser E2E.
               memory: 384Mi
           securityContext:
             allowPrivilegeEscalation: false
@@ -62,10 +56,8 @@ spec:
               drop: [ALL]
           volumeMounts:
             - { name: config, mountPath: /config, readOnly: true }
-            # 内部 CA（trust-manager 分发），pgjdbc 以 sslrootcert 校验 pg-prod。
             - { name: internal-ca, mountPath: /etc/internal-ca, readOnly: true }
             - { name: secrets, mountPath: /run/secrets/iam, readOnly: true }
-            # Tomcat's work directory.
             - { name: tmp, mountPath: /tmp }
           readinessProbe:
             httpGet: { path: /actuator/health/readiness, port: http }

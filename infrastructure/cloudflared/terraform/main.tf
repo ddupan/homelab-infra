@@ -1,6 +1,5 @@
 # Manages the REMOTE (dashboard) config of the token-managed cloudflared tunnel.
-# This is what's actually authoritative when the pod runs with TUNNEL_TOKEN — the
-# in-cluster config.yml ingress is ignored in that mode. Terraform is the source of truth.
+# This is what's actually authoritative when the pod runs with TUNNEL_TOKEN.
 
 # One entry per public hostname. The tunnel route and its DNS record are both
 # derived from this list, so a hostname cannot be routed without resolving, or
@@ -8,8 +7,8 @@
 locals {
   tunnel_ingress = [
     {
-      # iam-login issuer. Straight to the Service; Cloudflare's
-      # X-Forwarded-Proto is what tells the app the request was HTTPS.
+      # Straight to the Service; Cloudflare's X-Forwarded-Proto is what tells the app
+      # the request was HTTPS.
       hostname = "sso.ddupan.top"
       service  = "http://iam-login.iam-login.svc.cluster.local:8080"
     },
@@ -22,9 +21,7 @@ locals {
       service  = "http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333"
     },
     {
-      # The SPIRE JWT issuer, for verifiers on the internet (Anthropic WIF, federation).
-      # LAN and pods reach the same Service through Envoy (split-horizon). Only the two
-      # public documents.
+      # The SPIRE JWT issuer. Only the two public documents.
       hostname = "spire-oidc.ddupan.top"
       path     = "^/(\\.well-known/openid-configuration|keys)$"
       service  = "http://spire-spiffe-oidc-discovery-provider.spire-server.svc.cluster.local:80"
@@ -64,9 +61,9 @@ resource "cloudflare_dns_record" "tunnel" {
   ttl      = 1
 }
 
-# DKIM for Microsoft 365 mail sent as *@ddupan.top (via the smtp-relay). CNAMEs point
-# at the tenant's DKIM keys; must be DNS-only (unproxied). Enable signing in Exchange
-# after these resolve: smtp-relay/scripts/enable-dkim.ps1.
+# DKIM for Microsoft 365 mail sent as *@ddupan.top. CNAMEs point at the tenant's DKIM
+# keys; must be DNS-only (unproxied). Enable signing in Exchange after these resolve:
+# smtp-relay/scripts/enable-dkim.ps1.
 resource "cloudflare_dns_record" "dkim_selector1" {
   zone_id = var.zone_id
   name    = "selector1._domainkey.ddupan.top"

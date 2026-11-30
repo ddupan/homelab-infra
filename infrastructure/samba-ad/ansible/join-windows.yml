@@ -1,5 +1,4 @@
 ---
-# Join the Windows admin box (RSAT/GPMC station) to the domain.
 #   ansible-playbook join-windows.yml --ask-vault-pass
 - name: Windows domain admin box
   hosts: windows_admin

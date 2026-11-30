@@ -1,6 +1,4 @@
 ---
-# Daily, from controller.yml's timer: renew the Patroni etcd client certificate
-# 14 days before expiry and HUP Patroni. Touches nothing else.
 - name: Renew the Patroni etcd client certificate
   hosts: postgres
   gather_facts: false

@@ -9,8 +9,8 @@ spec:
     - name: spire
   interval: 10m
   path: ./platform/dynamic-runner
-  # The runner backends are replaceable. Prune is required when a retired
-  # worker is removed from the component; otherwise it keeps consuming work.
+  # Prune is required when a retired worker is removed from the component;
+  # otherwise it keeps consuming work.
   prune: true
   sourceRef:
     kind: GitRepository

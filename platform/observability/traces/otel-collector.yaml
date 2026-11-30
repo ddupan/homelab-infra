@@ -1,10 +1,5 @@
-# OpenTelemetry Collector — OTLP ingress point. Receives OTLP over gRPC (4317) and HTTP
-# (4318), batches, and exports traces to VictoriaTraces and metrics to VictoriaMetrics.
-# Point your apps' OTEL_EXPORTER_OTLP_ENDPOINT at otel-collector.monitoring.svc:4317.
-#
-# :4319 is the PUBLIC door (otlp.ddupan.top via cloudflared, infrastructure/cloudflared):
-# OTLP/HTTP with a bearer token, for the Claude API's trace export. 4317/4318 stay
-# unauthenticated and in-cluster only — never route the tunnel at them.
+# :4319 is the PUBLIC door: OTLP/HTTP with a bearer token. 4317/4318 stay unauthenticated and
+# in-cluster only — never route the tunnel at them.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -82,8 +77,7 @@ data:
                     host: 0.0.0.0
                     port: 8888
 ---
-# Bearer token for the public receiver (:4319). The same value goes into the Claude Console
-# destination's "authorization: Bearer …" header.
+# The same value goes into the Claude Console destination's "authorization: Bearer …" header.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -127,7 +121,6 @@ spec:
       serviceAccountName: otel-collector
       containers:
         - name: otel-collector
-          # Pin to a current release; check https://github.com/open-telemetry/opentelemetry-collector-releases
           image: otel/opentelemetry-collector-contrib:0.166.0
           args: ["--config=/etc/otel/config.yaml"]
           ports:
@@ -172,7 +165,6 @@ spec:
     - { name: otlp-public, port: 4319, targetPort: 4319 }
     - { name: metrics, port: 8888, targetPort: 8888 }
 ---
-# Self-scrape the collector's own telemetry into VictoriaMetrics.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:

@@ -20,7 +20,7 @@ resource "oci_objectstorage_object_lifecycle_policy" "bao_snapshot" {
     action     = "DELETE"
     is_enabled = true
     target     = "objects"
-    # 所有备份统一留 7 天，够发现问题并回滚。一份约 0.8 MB。
+    # 所有备份统一留 7 天，够发现问题并回滚。
     time_amount = 7
     time_unit   = "DAYS"
   }

@@ -1,12 +1,10 @@
 # Incus 客户端专用 CA。Incus 开启 core.trust_ca_certificates 后，凡由 server.ca 签发、
 # 未过期的客户端证书都获得完整管理权限（等同 laptop root）——所以它必须是独立的根，
 # 绝不能挂在内部 CA 下，否则 pki/ 签过的任何证书都会成为 Incus 管理员。
-# 用途只有一个：CI 的 incus Terraform root 每个 job 签一张 30 分钟证书，过期即失效，
-# 无需吊销，也不存在静态凭据。私钥在 Bao 内生成且不可导出（type = internal）。
 resource "vault_mount" "pki_incus" {
   path                  = "pki-incus"
   type                  = "pki"
-  max_lease_ttl_seconds = 315360000 # 10y — 须覆盖根证书自身寿命
+  max_lease_ttl_seconds = 315360000 # 须覆盖根证书自身寿命
 }
 
 resource "vault_pki_secret_backend_root_cert" "incus" {

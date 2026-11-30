@@ -1,7 +1,4 @@
 ---
-# LINSTOR cluster: controller on one node, satellites everywhere, storage pools,
-# resource group, and the PVE storage entry.
-#
 # All linstor CLI calls run ONCE against the controller — LINSTOR is itself a
 # cluster-wide database, so repeating them per-host would just race.
 
@@ -21,8 +18,7 @@
     - inventory_hostname == pve_linstor_controller
 
 # The Debian package enables linstor-controller on install, so without this every
-# node runs one. The extra ones are EMPTY clusters (found 2026-10-09: 0 nodes, 0
-# resources on pve2/pve3) — harmless only while nothing points at them.
+# node runs one — an EMPTY cluster, harmless only while nothing points at it.
 - name: Stop and disable the controller everywhere else
   ansible.builtin.systemd_service:
     name: linstor-controller
@@ -55,7 +51,6 @@
   run_once: true
   delegate_to: "{{ pve_linstor_controller }}"
 
-# ── nodes ─────────────────────────────────────────────────────────────────
 - name: Register each node with LINSTOR
   linbit.linstor.node:
     name: "{{ item }}"
@@ -74,7 +69,6 @@
   run_once: true
   delegate_to: "{{ pve_linstor_controller }}"
 
-# ── storage pools ─────────────────────────────────────────────────────────
 - name: Create the storage pools
   linbit.linstor.storage_pool:
     name: "{{ item.1.pool }}"
@@ -89,7 +83,6 @@
   run_once: true
   delegate_to: "{{ pve_linstor_controller }}"
 
-# ── resource groups ───────────────────────────────────────────────────────
 # One per storage pool — a resource group binds to exactly one pool, so the hdd
 # pool needs its own or that capacity is unusable from Proxmox.
 - name: Create the resource groups
@@ -118,7 +111,6 @@
   run_once: true
   delegate_to: "{{ pve_linstor_controller }}"
 
-# ── PVE storage entries ───────────────────────────────────────────────────
 - name: Register each resource group as PVE storage
   ansible.builtin.command:
     cmd: >-

@@ -1,6 +1,3 @@
-# Kubelet + cAdvisor metrics (per-node pod/container CPU, memory, network, fs).
-# Scraped over the kubelet's authenticated https port using the vmagent pod's
-# ServiceAccount token. Pattern from the operator docs (VMNodeScrape / cadvisor).
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMNodeScrape
 metadata:

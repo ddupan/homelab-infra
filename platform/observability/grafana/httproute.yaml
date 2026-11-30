@@ -1,4 +1,3 @@
-# Grafana 自身使用 OIDC，不增加第二层 forward-auth。
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -14,7 +13,6 @@ metadata:
     gethomepage.dev/app: "grafana"
 spec:
   parentRefs:
-    # lab.ddupan.top (PowerDNS); external-dns publishes the record. See infrastructure/dns/README.md.
     - name: eg
       namespace: envoy-gateway-system
       sectionName: https-lab
@@ -25,7 +23,7 @@ spec:
         - name: grafana
           port: 80
 ---
-# The old name only redirects: root_url and the OAuth callback are on the lab name, and Grafana's OAuth state
+# root_url and the OAuth callback are on the lab name, and Grafana's OAuth state
 # cookie is per host, so a login started on the ad name would fail at the callback. Remove together with the
 # Samba A record once nothing uses the old name.
 apiVersion: gateway.networking.k8s.io/v1

@@ -1,8 +1,4 @@
 ---
-# Join this host to the AD domain as a Samba member (fileserver).
-# Idempotent: the actual `net ads join` runs only when `net ads testjoin` fails,
-# so re-running the play against an already-joined member is a no-op there.
-#
 # Ordering matters: packages → krb5.conf → split-DNS (so realm SRV resolves) →
 # smb.conf + nsswitch → join → start winbind. The join needs working realm DNS,
 # a valid krb5.conf, and <5 min clock skew (verified separately) to reach the KDC.
@@ -53,7 +49,6 @@
     mode: "0644"
     backup: true
 
-# --- Split-DNS: route the realm to the DC so SRV discovery works ----------------
 - name: Ensure resolved.conf.d drop-in directory exists
   ansible.builtin.file:
     path: /etc/systemd/resolved.conf.d
@@ -91,7 +86,6 @@
   failed_when: "'has SRV record' not in srv_check.stdout"
   when: not ansible_check_mode   # drop-in isn't really written under --check, so skip the probe
 
-# --- Samba config -------------------------------------------------------------
 - name: Back up the existing (standalone) smb.conf once
   ansible.builtin.copy:
     src: /etc/samba/smb.conf
@@ -122,7 +116,6 @@
     - passwd
     - group
 
-# --- Join ---------------------------------------------------------------------
 - name: Check whether the host is already joined
   ansible.builtin.command: net ads testjoin
   register: testjoin
@@ -161,7 +154,6 @@
   failed_when: false        # nmbd optional
   when: not ansible_check_mode
 
-# Apply pending smbd/nmbd/winbind restarts from the smb.conf change.
 - name: Flush handlers
   ansible.builtin.meta: flush_handlers
 

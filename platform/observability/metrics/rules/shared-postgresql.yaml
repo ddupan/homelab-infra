@@ -1,4 +1,3 @@
-# 使用 Patroni 原生指标及现有 Alertmanager；不新增监控栈。
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:

@@ -1,4 +1,4 @@
-# Gitea（oci-arm）直接用公网 IP，git.ddupan.top 在 Cloudflare 开代理。443 只放 Cloudflare：
+# Gitea 直接用公网 IP，git.ddupan.top 在 Cloudflare 开代理。443 只放 Cloudflare：
 # 否则爬虫可以直连源站 IP，绕过 cloudflared/terraform 里针对 git.ddupan.top 的 WAF 挑战
 # （2026-11-01 爬虫打满过 Gitea）。源站证书是 Cloudflare Origin CA，本来也只有 CF 信任。
 # 专用 NSG 挂在 A1 的 VNIC 上，不放进共用安全列表——同子网的 AMD 不需要 443。

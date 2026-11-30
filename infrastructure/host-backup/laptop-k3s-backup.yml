@@ -1,7 +1,5 @@
 ---
-# laptop 上 k3s 的每日备份：SQLite 数据存储 + server token，本地留 7 份，GPG 加密给 YubiKey 后传 OCI。
 #   VAULT_TOKEN=... ansible-playbook -i localhost, infrastructure/host-backup/laptop-k3s-backup.yml --check --diff
-# 只写 key 来自 infrastructure/oci/terraform/k3s-backup.tf，存在 Bao kv/infra/k3s-backup。
 - name: laptop 上 k3s 的每日备份
   hosts: localhost
   connection: local
@@ -41,7 +39,7 @@
         update_cache: true
         cache_valid_time: 3600
       register: k3s_backup_apt
-      retries: 3             # WAN 会随机断
+      retries: 3
       delay: 10
       until: k3s_backup_apt is succeeded
 
@@ -54,7 +52,7 @@
         mode: '0700'
       loop: ["{{ k3s_backup_dir }}", "{{ k3s_backup_conf_dir }}"]
 
-    # 和 pg-prod 异地 dump、TPM 封印密钥托管同一把公钥：解密靠 YubiKey，不用再保管一个密码。
+    # 解密靠 YubiKey，不用再保管一个密码。
     - name: 安装 YubiKey 加密公钥
       ansible.builtin.copy:
         src: "{{ playbook_dir }}/../openbao/ansible/roles/openbao/files/escrow-recipient.asc"

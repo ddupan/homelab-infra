@@ -1,26 +1,17 @@
 ---
-# Install with: ansible-galaxy collection install -r requirements.yml
-#
-# This file did not exist until ansible-lint flagged unresolvable modules: the
-# other two projects (samba-ad/, openbao/) declared their collections but this
-# one relied on whatever happened to be in the operator's environment. A fresh
-# checkout or a CI runner could not reproduce it.
 collections:
-  - name: ansible.netcommon     # network_cli connection for VyOS — it has no Python
-                                # interpreter, so the usual ssh+python path cannot work
-  - name: vyos.vyos             # vyos_config; see CLAUDE.md on preferring explicit
-                                # `set` lines over the resource modules, which lag upstream
+  - name: ansible.netcommon
+  - name: vyos.vyos
     version: ">=6.2.0"          # vyos_config match=enforce (roles/vyos_router); the 6.0.0
                                 # bundled with the `ansible` package rejects it
-  - name: ansible.posix         # mount, authorized_key
-  - name: community.general     # proxmox_kvm (guest lifecycle). NOTE: deb822_repository
-                                # is ansible.builtin, NOT community.general — see CLAUDE.md
-  - name: community.hashi_vault   # vault_kv2_get/write: pve-exporter token → Bao (roles/pve_monitoring)
+  - name: ansible.posix
+  - name: community.general     # NOTE: deb822_repository is ansible.builtin,
+                                # NOT community.general — see CLAUDE.md
+  - name: community.hashi_vault
   - name: community.proxmox
-    version: 2.0.0              # typed PVE API modules for HA, SDN and guest lifecycle
-  # LINSTOR nodes, pools, resource/volume groups (roles/pve_linstor). Not on
-  # Galaxy yet, nor are its linbit.* dependencies, so all four come from git.
-  # The modules need python-linstor on the controller host (via linstor-client).
+    version: 2.0.0
+  # The linbit.linstor modules need python-linstor on the controller host
+  # (via linstor-client).
   - name: linbit.linstor
     source: https://github.com/LINBIT/ansible-linstor-collection.git
     type: git

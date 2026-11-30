@@ -1,11 +1,6 @@
 ---
-# Deploy OpenBao as a systemd service with integrated Raft storage + a TLS listener.
 # This role ONLY installs and runs the daemon. It does NOT initialize/unseal or enable
 # any secrets engines/auth methods — that is the separate bootstrap play.
-#
-# NOTE: restarting a running, Shamir-sealed node re-seals it (needs manual unseal).
-# On first deploy the node is uninitialized, so the restart handler is harmless; with
-# transit auto-unseal a restart re-unseals automatically.
 
 - name: Assert required variables are set
   ansible.builtin.assert:
@@ -15,7 +10,7 @@
       - openbao_fqdn | length > 0
       - openbao_lan_ip | length > 0
       - (not openbao_auto_unseal) or (openbao_transit_address | length > 0 and openbao_transit_token | length > 0)
-      - not (openbao_auto_unseal and openbao_pkcs11_seal)   # one active seal only
+      - not (openbao_auto_unseal and openbao_pkcs11_seal)
       # vars.yml repeats the plugin release for its binary sha256 (one Renovate digest each).
       - openbao_pkcs11_plugin_binary_release == openbao_pkcs11_plugin_release
     fail_msg: >-
@@ -31,7 +26,6 @@
     state: present
     update_cache: true
 
-# --- Service account + directories --------------------------------------------
 - name: Create openbao group
   ansible.builtin.group:
     name: "{{ openbao_group }}"
@@ -58,7 +52,6 @@
     - { path: "{{ openbao_tls_dir }}", owner: "root", mode: "0750" }
     - { path: "{{ openbao_data_dir }}", owner: "{{ openbao_user }}", mode: "0700" }
 
-# --- Install binary (checksum-verified release tarball) ------------------------
 - name: Check installed bao version
   ansible.builtin.command: "{{ openbao_bin }} version"
   register: bao_installed
@@ -102,11 +95,9 @@
         mode: "0755"
       notify: restart openbao
 
-# --- Bootstrap TLS listener cert (replace with PKI-issued later) ---------------
 - name: Generate bootstrap TLS certificate
   ansible.builtin.import_tasks: tls.yml
 
-# --- pkcs11 seal (README "TPM seal") ---------------------------------------------
 - name: pkcs11 seal prerequisites
   when: openbao_pkcs11_seal
   block:
@@ -184,7 +175,6 @@
         openbao_pkcs11_pin: "{{ openbao_pkcs11_pin_raw.content | b64decode }}"
       no_log: true
 
-# --- Config + service ----------------------------------------------------------
 - name: Write OpenBao config
   ansible.builtin.template:
     src: config.hcl.j2
@@ -214,7 +204,6 @@
     enabled: true
     daemon_reload: true
 
-# --- Optional host firewall ----------------------------------------------------
 - name: Restrict API/cluster ports to tailnet + cluster CIDRs
   community.general.ufw:
     rule: allow

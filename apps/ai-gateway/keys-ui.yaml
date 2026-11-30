@@ -1,8 +1,3 @@
-# Key management UI: https://ai-keys.lab.ddupan.top (code: panxiao81/ai-gateway-keys).
-# Login via iam-login, members of platform-admins only. Writes keys to Bao
-# kv/k8s/ai-gateway-keys/<id> with its own Kubernetes-auth role (infrastructure/openbao/
-# terraform, policy ai-gateway-keys: create/revoke, never read a key back); reads usage from
-# VictoriaMetrics; nudges ExternalSecret client-keys so a change applies at once.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -35,8 +30,7 @@ subjects:
     name: ai-gateway-keys
     namespace: ai-gateway
 ---
-# client_id/secret: written by apps/iam-login/terraform (clients.tf). session_secret signs the
-# login cookie; random, rotating it only logs everyone out.
+# session_secret signs the login cookie; random, rotating it only logs everyone out.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -96,8 +90,7 @@ spec:
             - name: TZ
               value: Asia/Tokyo
             # The k8s API (ExternalSecret force-sync) is signed by the cluster's own CA, which
-            # Node does not trust by default; added to, not replacing, the system roots (Bao,
-            # iam-login and VictoriaMetrics still verify as before).
+            # Node does not trust by default; added to, not replacing, the system roots.
             - name: NODE_EXTRA_CA_CERTS
               value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
           ports:

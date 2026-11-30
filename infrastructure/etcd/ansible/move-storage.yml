@@ -1,5 +1,5 @@
 ---
-# 首次部署承载调整，逐节点迁移；普通 lxc.yml 不自动移动磁盘。
+# 普通 lxc.yml 不自动移动磁盘。
 - name: 逐个将新 etcd 容器迁入声明的 SSD 池
   hosts: etcd_pve
   become: true

@@ -39,8 +39,6 @@ spec:
           env:
             - name: BACKSTAGE_BASE_URL
               value: https://backstage.lab.ddupan.top
-            # The issuer (panxiao81/backstage app-config) and the iam-login client. The client comes from the
-            # Terraform-written backstage-sso Secret, not kv/k8s/backstage (envFrom below).
             - name: AUTH_OIDC_METADATA_URL
               value: https://sso.ddupan.top/.well-known/openid-configuration
             - name: AUTH_OIDC_CLIENT_ID
@@ -53,8 +51,8 @@ spec:
                 secretKeyRef:
                   name: backstage-sso
                   key: client_secret
-            # pg-prod（Ayatori 租户，database.yaml）。直连 5432 不走连接池，原因见 database.yaml。
-            # POSTGRES_PASSWORD 在这里显式给出，覆盖 envFrom 的 backstage Secret 中的旧 CNPG 密码。
+            # 直连 5432 不走连接池，原因见 database.yaml。
+            # POSTGRES_PASSWORD 在这里显式给出，覆盖 envFrom 的 backstage Secret 里的值。
             - name: POSTGRES_HOST
               valueFrom:
                 secretKeyRef:
@@ -90,8 +88,7 @@ spec:
                   key: sslmode
             - name: NODE_EXTRA_CA_CERTS
               value: /etc/internal-ca/ca.pem
-            # 每个插件（pluginDivisionMode: schema）各一个 knex 池；在 CNPG 上空闲时共占约 22 个连接。
-            # min 0 让空闲连接被回收，max 限制峰值，pg-prod 的 max_connections 只有 80。
+            # 每个插件（pluginDivisionMode: schema）各一个 knex 池；min 0 让空闲连接被回收。
             - name: APP_CONFIG_backend_database_knexConfig_pool_min
               value: "0"
             - name: APP_CONFIG_backend_database_knexConfig_pool_max
@@ -142,7 +139,6 @@ spec:
       volumes:
         - emptyDir: {}
           name: tmp
-        # trust-manager 分发（platform/trust-manager/bundle）。
         - name: internal-ca
           configMap:
             name: internal-ca

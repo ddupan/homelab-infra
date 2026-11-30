@@ -1,29 +1,11 @@
 #!/usr/bin/env bash
-# Subnet routes advertised by the laptop (192.168.10.127).
+# WHY the laptop rather than VyOS or a PVE node: it learns everything behind VyOS by BGP as
+# ordinary kernel routes, so no extra tailnet node is needed.
 #
-# The laptop is the tailnet's ONLY subnet router. Everything else in the tailnet
-# is either an operator-managed pod (the ts-* StatefulSets in the `tailscale`
-# namespace, one per exposed Service) or a client device — none of them route.
-#
-# WHY the laptop rather than VyOS or a PVE node: it already sits on every path
-# worth reaching. It is on the LAN, it is the NFS/k3s/netboot host, and it
-# speaks eBGP with the NEC IX, which relays the VyOS router's (vm:100) summaries
-# with the next hop left at 192.168.10.2 -- so everything behind VyOS shows up
-# as an ordinary kernel route without adding another tailnet node.
-#
-# WHY these two:
-#   192.168.10.0/24   the LAN — PVE nodes, the AD DC, OpenBao, k3s ingress
-#   10.60.0.0/14      everything behind VyOS, as one summary (role "internal"
-#                     in infrastructure/network/ipam.yml): SDN labnet
-#                     10.60.0.0/24, retronet 10.61.0.0/24 and the LoadBalancer
-#                     VIP pools 10.62.0.0/24 (Prod) and 10.62.1.0/24 (Dev).
-#                     The summary, not the /24s: per-subnet routes had to be
-#                     added here by hand and the VIP pools were forgotten for
-#                     weeks. Anything new carved from the /14 is covered.
-#                     retronet is included on purpose: the alternative is a
-#                     second VPN or a jump box just to reach an emulated Win98.
-#                     It is a quarantine network as seen from the LAN, not from
-#                     the tailnet.
+# 10.60.0.0/14 is one summary, not the /24s: per-subnet routes had to be added here by hand
+# and the VIP pools were forgotten for weeks; anything carved from the /14 is covered.
+# retronet is included on purpose (the alternative is a second VPN or a jump box); it is a
+# quarantine network as seen from the LAN, not from the tailnet.
 #
 # 10.60.0.0/14 is LEARNED BY BGP via the IX (VyOS's summary, next hop VyOS),
 # not configured here — check with `ip route show proto bgp`. If VyOS stops

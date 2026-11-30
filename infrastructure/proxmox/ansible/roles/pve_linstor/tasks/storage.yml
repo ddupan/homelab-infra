@@ -1,10 +1,7 @@
 ---
-# LVM volume groups that back the LINSTOR pools.
-#
 # DESTRUCTIVE. Everything that destroys data is gated behind
 # pve_linstor_wipe_hdd and guarded by an explicit "is this really free?" check.
 
-# ── SSD pool: the space the installer left beyond the 60G `pve` VG ─────────
 - name: Find the SSD holding the pve VG
   ansible.builtin.shell:
     cmd: |
@@ -96,7 +93,6 @@
     - _ssd_vg.rc != 0
     - (_ssd_partdev.stdout | trim) | length > 0
 
-# ── HDD pool: the whole 1TB spindle ───────────────────────────────────────
 - name: Confirm the HDD target is a whole disk
   # Same guard as the SSD path. wipefs/vgcreate against a partition by mistake is
   # how the pve VG on pve2/pve3 got destroyed on 2026-07-25; assert the device

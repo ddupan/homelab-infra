@@ -212,8 +212,6 @@ class Modem:
         self.incoming = None  # same, while the phone is ringing
         self.autoanswer = asyncio.Event()
 
-    # -- DTE plumbing ------------------------------------------------------
-
     async def reply(self, text):
         # V1 is verbose words, V0 is the numeric code. Both are in the wild.
         log.info("DCE< %s", text)
@@ -262,8 +260,6 @@ class Modem:
                 buf[-1:] = b""
             else:
                 buf += b
-
-    # -- command mode ------------------------------------------------------
 
     async def command(self, line):
         log.info("DTE> %s", line)
@@ -415,8 +411,6 @@ class Modem:
                 setattr(self, slot, None)
         await self._hook()
 
-    # -- data mode ---------------------------------------------------------
-
     async def online(self):
         """Pump both directions until +++ escapes or the far end drops.
 
@@ -562,8 +556,7 @@ async def serve(book, pppd, listen=None, connect=None, line=None, guard=GUARD,
         free = modem is not None and not modem.peer and not modem.incoming
         if free and not phone["srv"]:
             # 0.0.0.0, not "": an unspecified host binds one socket per family,
-            # and with port 0 each gets a *different* ephemeral port. v4-only is
-            # honest here -- retronet has no IPv6 and the laptop's is broken.
+            # and with port 0 each gets a *different* ephemeral port.
             phone["srv"] = await asyncio.start_server(call, "0.0.0.0", phone["port"])
             phone["port"] = phone["srv"].sockets[0].getsockname()[1]
         elif not free and phone["srv"]:

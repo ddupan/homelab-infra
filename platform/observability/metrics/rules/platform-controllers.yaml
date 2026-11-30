@@ -90,7 +90,7 @@ spec:
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-controllers.md
     # platform/spire/oci-instance-roots.pem 里最早到期的根（ap-osaka-1 Instance Identity Root）。
     # 它是静态文件，没有指标可抓，所以把 notAfter 写死在这里：轮换 PEM 时同步改这个时间戳。
-    # 根过期后 oci_instance 证明全部失败，OCI 上的 agent 拿不到 SVID（Renovate 等随之停摆）。
+    # 根过期后 oci_instance 证明全部失败，OCI 上的 agent 拿不到 SVID。
     # 提前 90 天：轮换需要一个已认证的 OCI 主体去取新根（platform/spire/README.md）。
     - alert: OciInstanceRootCaExpiring
       expr: vector(1875208837) - time() < 90 * 86400
@@ -188,8 +188,6 @@ spec:
         description: 检查 sandbox 的 kube-state-metrics 自定义资源配置（platform/sandbox-monitoring/workloads）、vmagent-sandbox
           的 remote write；不能把空结果当作健康。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-controllers.md
-    # OpenSandbox controller（sandbox 集群，platform/sandbox-opensandbox/monitor-scrape.yaml）。只有
-    # controller-runtime 标准指标；server 与 egress sidecar 的 OTLP 指标待升级 1.x 时接入。
     - alert: PlatformControllerMetricsUnavailable
       expr: up{job="monitoring/opensandbox-controller"} == 0 or absent(up{job="monitoring/opensandbox-controller"})
       for: 5m

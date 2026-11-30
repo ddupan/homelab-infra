@@ -4,8 +4,7 @@
 # locator records are left alone. Each entry is a complete RRset (exact: true).
 #
 # Not here: names whose creator registers them itself (incus.ad: ../../../incus/ansible/dns.yml),
-# and everything in lab.ddupan.top, which is where new names go. This list only
-# shrinks as services finish moving to lab.
+# and everything in lab.ddupan.top, which is where new names go.
 samba_ad_dns_records:
   - { zone: ad.ddupan.top, name: bao, type: A, values: [192.168.10.8] }
   - { zone: ad.ddupan.top, name: pve1, type: A, values: [192.168.10.4] }
@@ -21,15 +20,12 @@ samba_ad_dns_records:
   - { zone: ad.ddupan.top, name: zot-push, type: A, values: [192.168.10.127] }
 
   - { zone: ad.ddupan.top, name: backstage, type: A, values: [192.168.10.127] }
-  # Poweradmin UI for PowerDNS; moves to dns.lab.ddupan.top with the other services.
   - { zone: ad.ddupan.top, name: dns, type: A, values: [192.168.10.127] }
   - { zone: ad.ddupan.top, name: pg-prod, type: A, values: [192.168.10.2] }
   - { zone: ad.ddupan.top, name: pg-dev, type: A, values: [192.168.10.127] }
 
 # Deleted from AD (state: absent) by the samba_ad_dc role. Kept as tombstones so a
-# rerun stays a no-op and the names cannot creep back. These hosts live in
-# lab.ddupan.top now; nothing connects to them by their ad name — kube-apiserver
-# and Bao auth use IPs (checked 2026-10-05).
+# rerun stays a no-op and the names cannot creep back.
 samba_ad_dns_retired:
   - { zone: ad.ddupan.top, name: ayatori-dev, type: A }
   - { zone: ad.ddupan.top, name: ayatori-prod, type: A }

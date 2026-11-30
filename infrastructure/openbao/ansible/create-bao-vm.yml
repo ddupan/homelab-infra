@@ -1,6 +1,4 @@
 ---
-# Create the OpenBao host as a small Ubuntu VM locally via libvirt + cloud-init.
-# Runs on the libvirt host itself (localhost / qemu:///system).
 #   ansible-playbook create-bao-vm.yml
 # Then deploy + initialize OpenBao:
 #   ansible-playbook provision-openbao.yml --ask-vault-pass

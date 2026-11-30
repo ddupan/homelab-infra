@@ -1,5 +1,4 @@
 ---
-# SSH certificate authority: sign short-lived client certs for the ai-agent role.
 
 - name: Enable the SSH secrets engine at {{ openbao_ssh_mount }}/
   ansible.builtin.command: "bao secrets enable -path={{ openbao_ssh_mount }} ssh"
@@ -10,7 +9,6 @@
     - ssh_enable.rc != 0
     - "'already in use' not in (ssh_enable.stderr | default('')) + (ssh_enable.stdout | default(''))"
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Check whether the SSH CA signing key already exists
@@ -41,7 +39,6 @@
   register: ssh_role
   changed_when: ssh_role.rc == 0
   no_log: "{{ openbao_no_log }}"
-  # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
 - name: Fetch the SSH CA public key

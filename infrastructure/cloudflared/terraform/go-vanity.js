@@ -1,5 +1,3 @@
-// go.ddupan.top: Go vanity import paths. `go get go.ddupan.top/<module>/...` fetches
-// `?go-get=1` and reads the go-import meta tag; browsers are redirected to the repository.
 // MODULES (a JSON binding from go-vanity.tf) maps the first path segment to its repository.
 export default {
   async fetch(request, env) {

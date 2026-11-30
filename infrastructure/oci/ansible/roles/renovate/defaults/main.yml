@@ -1,6 +1,6 @@
 ---
-# Self-hosted Renovate on oci-arm (#642): an hourly systemd timer runs the container, which used to
-# be a CronJob on the laptop k3s (it was a big part of the laptop's memory pressure).
+# Runs here rather than as a CronJob on the laptop k3s: it was a big part of the laptop's
+# memory pressure.
 
 # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
 renovate_version: "44.260.2@sha256:c57ccd64ad082e801aad63504fc03d36c35b33f7953febac69f5c903e75cd8a3"

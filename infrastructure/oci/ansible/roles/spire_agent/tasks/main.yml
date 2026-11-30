@@ -1,8 +1,8 @@
 ---
-# lab.ddupan.top exists only inside the LAN. The tailnet already pushes split DNS for it
-# (lab.ddupan.top -> 192.168.10.127, with no global resolvers), so accepting Tailscale DNS adds only
-# those routing domains on tailscale0. A global resolved DNS= would also receive every other query,
-# and Docker copies resolved's upstream list, so Gitea would ask the LAN first for every name.
+# lab.ddupan.top exists only inside the LAN. The tailnet already pushes split DNS for it (with
+# no global resolvers), so accepting Tailscale DNS adds only those routing domains on tailscale0.
+# A global resolved DNS= would also receive every other query, and Docker copies resolved's
+# upstream list, so Gitea would ask the LAN first for every name.
 - name: Read Tailscale prefs
   ansible.builtin.command: tailscale debug prefs
   register: _ts_prefs

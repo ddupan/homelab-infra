@@ -1,6 +1,4 @@
 ---
-# Create VMs that do not exist yet. Idempotent by existence check only — this
-# role does NOT reconcile the config of a live VM (see defaults for why).
 
 - name: Check which VMs already exist
   ansible.builtin.command:

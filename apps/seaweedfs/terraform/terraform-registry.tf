@@ -1,8 +1,3 @@
-# Terraform provider registry served as static files (https://terraform.lab.ddupan.top, see
-# ../httproute-terraform-registry.yaml): discovery document, versions index, per-platform download
-# documents, zips, SHA256SUMS and its GPG signature, uploaded by the provider repositories' release
-# jobs (OpenBao role ci-terraform-registry-publisher).
-#
 # Reads are anonymous by bucket policy and limited to GetObject: no listing, no writes. Everything in
 # the bucket is public by design (it is what `terraform init` downloads), so nothing else may go here.
 resource "aws_s3_bucket_policy" "terraform_registry" {

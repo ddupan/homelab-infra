@@ -1,5 +1,4 @@
-# sandbox Patroni 的部署与每日续签身份：只签 etcd 客户端证书、读自己的 etcd 账号和
-# K3s/复制密码。与 homelab-postgresql 分开，sandbox 出问题不牵连 prod 续签。
+# 与 homelab-postgresql 分开，sandbox 出问题不牵连 prod 续签。
 resource "vault_policy" "sandbox_postgresql" {
   name   = "homelab-sandbox-postgresql"
   policy = <<-EOT

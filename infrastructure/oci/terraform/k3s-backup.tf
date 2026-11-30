@@ -1,4 +1,4 @@
-# laptop 上 k3s 的数据存储（SQLite state.db）+ server token 的异地副本。
+# laptop 上 k3s 的数据存储 + server token 的异地副本。
 # token 是 bootstrap 数据（集群 CA 等）的加密密钥，两者缺一不可（docs.k3s.io/datastore/backup-restore）。
 # 应用本身能靠 Flux + ESO 重建，这份备份保住的是集群身份：CA、kubeconfig、SA 签名密钥，
 # 以及 ESO / SPIRE 对 k8s 的信任。laptop 用不了 instance principal，发 Customer Secret Key；
@@ -22,7 +22,7 @@ resource "oci_objectstorage_object_lifecycle_policy" "k3s_backup" {
     action     = "DELETE"
     is_enabled = true
     target     = "objects"
-    # 所有备份统一留 7 天。压缩后一份约 30 MB，7 份约 0.2 GB。
+    # 所有备份统一留 7 天。
     time_amount = 7
     time_unit   = "DAYS"
   }

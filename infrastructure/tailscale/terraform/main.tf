@@ -4,9 +4,6 @@ resource "tailscale_acl" "policy" {
   acl = file("${path.module}/policy.hujson")
 }
 
-# Split DNS. Before this root existed these were set by hand in the admin console.
-# lab.ddupan.top: Blocky on the laptop; ad.ddupan.top: the DC; oraclevcn.com: OCI's resolver,
-# reachable from tailnet clients only via homelab-vm's own route.
 locals {
   split_dns = {
     "ad.ddupan.top"  = ["192.168.10.5"]

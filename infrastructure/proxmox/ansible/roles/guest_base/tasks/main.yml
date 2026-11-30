@@ -1,7 +1,7 @@
 ---
-# Baseline every lab VM needs to be manageable. Cloud-init installs these on a
-# FRESH VM; this role covers VMs that already exist (cloud-init's package module
-# runs once per instance) and repairs any that failed a WAN blip on first boot.
+# Cloud-init installs these on a FRESH VM; this role covers VMs that already exist
+# (cloud-init's package module runs once per instance) and repairs any that failed
+# a WAN blip on first boot.
 
 # The WAN drops mid-transaction often enough that dpkg gets left interrupted
 # ("dpkg was interrupted, you must manually run 'sudo dpkg --configure -a'"),

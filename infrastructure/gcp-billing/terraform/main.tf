@@ -7,7 +7,6 @@ locals {
   spire_pool = "projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/spire"
 }
 
-# 费用：启用 API 不收费。
 resource "google_project_service" "bigquery" {
   project = var.project_id
   service = "bigquery.googleapis.com"
@@ -17,14 +16,10 @@ resource "google_project_service" "bigquery" {
 
 # 导出本身只能在控制台开启（见 ../README.md），这里只建目标数据集。
 #
-# 没有 google_billing_budget：金额由 cloud-cost CronJob 写进 VictoriaMetrics，阈值和告警都在
-# platform/observability/metrics/rules/cloud-cost.yaml，走现有的 Alertmanager。
+# 没有 google_billing_budget：阈值和告警在 platform/observability/metrics/rules/cloud-cost.yaml。
 #
-# 费用：导出写入免费；存储每月前 10 GiB 免费，超出约 $0.01/GiB 起；查询每月前 1 TiB 免费，超出约
-# $6.25/TiB（2026-11 官方定价页）。单项目的 Standard 导出是 MB 级，CronJob 每 3 小时查一次，每次按
-# 最低 10 MB 计，一个月约 2.4 GB，预期一直是 ¥0。
 # Detailed 导出也开：GKE cost allocation 把 Pod label（ci.ddupan.top/repo、size）带进 Detailed 表，
-# 按仓库拆的是实际账单，不用自己维护会浮动的 Spot 单价。单项目每月 MB 级，查询量由下面的 quota 封顶。
+# 按仓库拆的是实际账单，不用自己维护会浮动的 Spot 单价。
 resource "google_bigquery_dataset" "billing" {
   project     = var.project_id
   dataset_id  = "billing_export"
@@ -40,9 +35,8 @@ resource "google_bigquery_dataset" "billing" {
   depends_on = [google_project_service.bigquery]
 }
 
-# 免费额度是每月 1 TiB 查询。项目默认上限是 200 TiB/天（单位 MiB），压到 30 GiB/天：31 天合计
-# 930 GiB，手写的全表扫描只会被拒绝，不会产生费用。采集器自己另有 maximumBytesBilled。
-# 降幅超过 10% 必须 force。
+# 免费额度是每月 1 TiB 查询。压到 30 GiB/天（单位 MiB）：31 天合计 930 GiB，手写的全表扫描只会
+# 被拒绝，不会产生费用。采集器自己另有 maximumBytesBilled。降幅超过 10% 必须 force。
 resource "google_service_usage_consumer_quota_override" "query_usage" {
   provider       = google-beta
   project        = var.project_id
@@ -55,7 +49,6 @@ resource "google_service_usage_consumer_quota_override" "query_usage" {
   depends_on = [google_project_service.bigquery]
 }
 
-# 只读身份。费用：服务账号、IAM 和 Workload Identity Federation 都不收费。
 resource "google_service_account" "reader" {
   project      = var.project_id
   account_id   = "finops-reader"

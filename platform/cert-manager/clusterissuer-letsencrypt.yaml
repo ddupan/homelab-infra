@@ -1,5 +1,3 @@
-# Let's Encrypt via DNS-01 (Cloudflare).
-#
 # WHY DNS-01 and not HTTP-01: ad.ddupan.top names resolve ONLY on the LAN, so
 # Let's Encrypt cannot reach http://<host>/.well-known/... to validate. DNS-01
 # proves control of the name by writing a TXT record into the PUBLIC ddupan.top
@@ -19,13 +17,12 @@ spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
     email: panxiao81@outlook.com
-    # Account key. cert-manager creates this; losing it just means a new account.
+    # cert-manager creates this; losing it just means a new account.
     privateKeySecretRef:
       name: letsencrypt-account-key
     solvers:
       - dns01:
           cloudflare:
-            # Token is reused from cloudflared/terraform (see cert-manager/README.md).
             # ⚠ It also carries Account·Cloudflare Tunnel:Edit, so anything able to
             # read this Secret can rewrite tunnel routing, not just DNS. Narrowing it
             # to Zone·DNS:Edit is a worthwhile follow-up.

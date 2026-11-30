@@ -47,8 +47,7 @@ resource "google_container_cluster" "ci" {
 
   # Autopilot turns on Managed Prometheus with cAdvisor, kubelet, kube-state and
   # Dataplane V2 metrics. They are billed per sample and were nearly all of the
-  # trial credit spent (2026-11); the cloud pool is watched from homelab through
-  # cloud-scheduler's metrics instead. System metrics are free and stay.
+  # trial credit spent (2026-11). System metrics are free and stay.
   # Managed Prometheus itself cannot be turned off on Autopilot (1.25+, the API
   # rejects it); with no components and no PodMonitoring it ingests nothing.
   monitoring_config {
@@ -67,7 +66,6 @@ resource "google_container_cluster" "ci" {
   depends_on = [google_project_service.this]
 }
 
-# 镜像只发布到 ghcr.io，节点经这个同区域的远程仓库拉取。Cloud Run 也能用，且不需要直接访问 ghcr。
 resource "google_artifact_registry_repository" "ghcr" {
   repository_id = "ghcr"
   location      = var.region

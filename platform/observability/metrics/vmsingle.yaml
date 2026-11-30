@@ -1,5 +1,3 @@
-# Single-node metrics TSDB. Replaces the Compose `victoriametrics` service.
-# Service exposed by the operator: vmsingle-main.monitoring.svc:8428
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMSingle
 metadata:
@@ -7,25 +5,22 @@ metadata:
   namespace: monitoring
 spec:
   retentionPeriod: "6"          # months
-  removePvcAfterDelete: false   # keep data if the CR is deleted
+  removePvcAfterDelete: false
   storage:
     accessModes:
       - ReadWriteOnce
-    storageClassName: localpv-zfs-ceph   # OpenEBS ZFS (data/ceph pool)
+    storageClassName: localpv-zfs-ceph
     resources:
       requests:
         storage: 50Gi
   extraArgs:
     dedup.minScrapeInterval: 30s
-    # Default 5s fsyncs in-memory data every 5s. Everything shares one consumer
-    # SATA SSD (ZFS pool data); at peak these fsync storms pushed OpenBao's Raft
+    # Default 5s fsyncs in-memory data every 5s. At peak these fsync storms pushed OpenBao's Raft
     # writes past CI's 15s login timeout (2026-10-09). 10m cuts the fsyncs ~120x.
     # Cost: an unclean shutdown (power loss, OOM, SIGKILL) loses up to 10m of
     # data — accepted for metrics and logs; a normal shutdown still flushes all.
-    # Buffered data stays queryable; at current ingest it is a few dozen MB.
+    # Buffered data stays queryable.
     inmemoryDataFlushInterval: 10m
-    # Serves vmalert's /api/v1/alerts and /rules under vmsingle, for Grafana-style alert views
-    # and the MCP gateway's `alerts`/`rules` tools (apps/ai-gateway/mcp.yaml).
     vmalert.proxyURL: http://vmalert-main.monitoring.svc:8080
   resources:
     requests:

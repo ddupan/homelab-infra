@@ -1,6 +1,5 @@
 ---
-# 每日 samba-tool domain backup offline → 本地留 N 份 + GPG 加密给 YubiKey 后 curl 传 OCI。幂等。
-# 与 pg-prod 异地 dump、laptop 的 k3s 备份同一套做法：上传方解不开自己的备份，也没有密码要保管。
+# 上传方解不开自己的备份，也没有密码要保管。
 
 - name: Install backup tools
   ansible.builtin.apt:

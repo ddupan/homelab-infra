@@ -17,18 +17,16 @@ spec:
     spec:
       containers:
         - name: postfix
-          # Stock Postfix relay with SASL user/password to OCI Email Delivery. The queue is
-          # in the container: mail queued at restart is lost, as it was with the M365 image.
+          # The queue is in the container: mail queued at restart is lost.
           image: docker.io/boky/postfix:5.2.1-alpine@sha256:f88cc3667ca4f48e0f96edc63fb1689b8f47430724b383938908449d17aa060b
           envFrom:
             - secretRef:
-                name: smtp-relay-secret   # RELAYHOST_USERNAME, RELAYHOST_PASSWORD
+                name: smtp-relay-secret
           env:
             - name: TZ
               value: 'Asia/Shanghai'
             - name: POSTFIX_myhostname
-              value: 'smtp-relay.ddupan.top'   # HELO name
-            # Same region as Gitea's mailer (infrastructure/oci/ansible/roles/gitea).
+              value: 'smtp-relay.ddupan.top'
             - name: RELAYHOST
               value: '[smtp.email.ap-osaka-1.oci.oraclecloud.com]:587'
             # Default is `may`: a stripped STARTTLS would send the SASL password in clear.
@@ -43,7 +41,7 @@ spec:
             - name: ALLOWED_SENDER_DOMAINS
               value: 'ddupan.top'
             - name: POSTFIX_message_size_limit
-              value: '26214400'                # 25 MiB
+              value: '26214400'
           ports:
             - name: smtp
               containerPort: 587

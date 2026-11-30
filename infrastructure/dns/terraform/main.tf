@@ -1,18 +1,13 @@
-# lab.ddupan.top — the internal zone for hosts and services, served by PowerDNS
-# behind Blocky (apps/blocky/). Samba keeps ad.ddupan.top for AD's own records.
-#
 # Several writers share this zone, each through the API:
 #   this root     — the zone itself, plus hosts no code creates (hosts.tf)
-#   owning roots  — records next to the thing they name (incus: ayatori-*)
+#   owning roots  — records next to the thing they name
 #   external-dns  — HTTPRoute hostnames, marked by its TXT ownership records
 #   Poweradmin    — ad-hoc records added by hand
 # Terraform only touches the RRsets it declares, so the others are safe.
 
 resource "powerdns_zone" "lab" {
-  name = "lab.ddupan.top."
-  kind = "Native"
-  # Bump the SOA serial on every API change. Nothing transfers this zone yet;
-  # a future pdns secondary (see apps/blocky/README.md) will rely on it.
+  name         = "lab.ddupan.top."
+  kind         = "Native"
   soa_edit_api = "DEFAULT"
 }
 
@@ -31,8 +26,7 @@ resource "powerdns_record_soa" "lab" {
   minimum = 60
 }
 
-# Internal-only zone: nothing delegates to it, clients reach it through Blocky's
-# conditional forward. NS and ns1 exist because a zone without them is malformed.
+# NS and ns1 exist because a zone without them is malformed.
 resource "powerdns_record" "lab_ns" {
   zone    = powerdns_zone.lab.name
   name    = powerdns_zone.lab.name

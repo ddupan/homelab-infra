@@ -1,4 +1,4 @@
-# OCI repositories. Path-based routing: anonymous pulls are
+# Path-based routing: anonymous pulls are
 # nexus.lab.ddupan.top/oci-public/<namespace>/<image>:<tag> (official images under
 # library/), authenticated pushes go to oci-hosted.
 
@@ -45,9 +45,7 @@ resource "sonatyperepo_repository_oci_proxy" "docker_hub" {
   cosign  = { enforcement = "NONE" }
 }
 
-# ghcr.io 与 registry.k8s.io：CI 的 pod runner 不能直连它们（homelab-cookbooks 的 homelab_ayatori
-# Kitchen 要拉 ESO、Flux、kube-state-metrics），经 oci-public 组拉取。镜像都按 digest 引用，
-# 组内成员同名镜像不会混淆。匿名拉取不限流，不需要账号。
+# 镜像都按 digest 引用，组内成员同名镜像不会混淆。匿名拉取不限流，不需要账号。
 resource "sonatyperepo_repository_oci_proxy" "ghcr" {
   name   = "oci-proxy-ghcr"
   online = true

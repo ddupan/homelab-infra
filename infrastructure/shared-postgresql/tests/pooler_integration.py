@@ -10,7 +10,7 @@ gv = yaml.safe_load((A/'inventory/group_vars/all.yml').read_text())
 v = dict(gv, pg_profile=dict(gv['pg_profiles']['prod'], user='postgres'), pg_config_dir='/cfg',
          pg_socket_dir='/run/pg', pg_address='127.0.0.1', pg_instance='prod')
 t = (A/'roles/pg_instance/templates/patroni.yml.j2').read_text()
-t = t[t.index('  pg_hba:'):t.index('  remove_data_directory')]  # 只渲染 HBA/ident 段
+t = t[t.index('  pg_hba:'):t.index('  remove_data_directory')]
 patroni = yaml.safe_load(env.from_string(t).render(**v))
 hba = '\n'.join(patroni['pg_hba'])+'\n'; ident = '\n'.join(patroni['pg_ident'])+'\n'
 ini = env.from_string((A/'templates/pgbouncer.ini.j2').read_text()).render(**v)

@@ -3,7 +3,7 @@
   # `netplan apply` re-applies EVERY netplan file, including the cloud-init one
   # that owns the management NIC this play is connected over. It does not
   # normally bounce an unchanged interface, but if a run ever hangs here that
-  # is the reason -- check the console via `qm terminal 101`.
+  # is the reason -- check the console via `qm terminal <vmid>`.
   ansible.builtin.command:
     cmd: netplan apply
   changed_when: true

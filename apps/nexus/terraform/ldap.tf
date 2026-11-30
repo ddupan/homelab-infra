@@ -1,8 +1,8 @@
 # AD login. Nexus CE has no OIDC, so platform administrators sign in over LDAP;
 # the local admin stays for Terraform and as break-glass.
 
-# The DC's LDAPS certificate is issued by the internal CA, which the JVM does not
-# trust. One PEM for the whole lab, referenced rather than copied.
+# The JVM does not trust the internal CA. One PEM for the whole lab, referenced rather
+# than copied.
 resource "sonatyperepo_security_ssl_truststore" "internal_ca" {
   # The provider rejects anything but a single trailing newline.
   pem = "${trimspace(file("${path.module}/../../../platform/trust-manager/bundle/internal-ca.pem"))}\n"

@@ -680,7 +680,6 @@ if __name__ == "__main__":
     ap.add_argument("--image-dir", default=Handler.image_dir)
     ap.add_argument("--phonebook", default=Handler.phonebook,
                     help="modem phonebook; on pmxcfs so every node sees it")
-    # The node's own ACME certificate (role pve_acme), the one pveproxy serves.
     ap.add_argument("--cert", default="/etc/pve/local/pveproxy-ssl.pem")
     ap.add_argument("--key", default="/etc/pve/local/pveproxy-ssl.key")
     ap.add_argument(

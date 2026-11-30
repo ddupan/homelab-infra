@@ -5,7 +5,7 @@ global:
       name: chrislusf/seaweedfs
       tag: latest
     # worker 连 admin、调 S3 LifecycleDelete 都要靠 jwt.filer_signing.key，没有 key 时只放行本机客户端。
-    # 代价是 filer 的 HTTP 写入要带 JWT；S3 自己会签名，集群里没有别的客户端直接写 filer。
+    # 代价是 filer 的 HTTP 写入要带 JWT；S3 自己会签名。
     securityConfig:
       jwtSigning:
         # chart 默认 true；这里只需要 filer 的 key，不给 volume 写入加认证。
@@ -31,8 +31,8 @@ volume:
       size: 100Gi
       storageClass: localpv-zfs-ceph
       maxVolumes: 0
-  # Index lives next to the .dat on the data PVC. emptyDir (used up to 4.22) wiped it on every
-  # restart and forced a full rebuild from the .dat; chart >= 4.4x refuses to render it.
+  # Index lives next to the .dat on the data PVC. emptyDir wiped it on every restart and forced
+  # a full rebuild from the .dat; newer charts refuse to render it.
   idx: {}
   logs:
     type: emptyDir
@@ -49,18 +49,12 @@ filer:
   s3:
     enabled: true
     enableAuth: true
-    # Identities come from a Secret synced out of OpenBao by External Secrets
-    # (../../platform/external-secrets/externalsecrets.yaml -> kv/k8s/seaweedfs-s3), NOT from
-    # the chart's own s3.credentials.
-    #
-    # WHY: those keys used to be INLINE in this file and were committed in the
-    # initial commit. They also slipped past a content scan, because the regex
-    # looked for `secret[:=]` and the key is written `secretKey` — the word is
-    # followed by "Key", not a colon. See CLAUDE.md on scanning by content.
-    # The leaked anvAdmin key is in git history and still needs ROTATING.
+    # Identities come from a Secret, NOT from the chart's own s3.credentials: those keys
+    # used to be INLINE in this file and were committed. The leaked anvAdmin key is in
+    # git history and still needs ROTATING.
     existingConfigSecret: seaweedfs-s3-config
-  # Embedded IAM API writes (users/keys/policies via the AWS IAM API on :8333), used by
-  # ./terraform. Default is read-only. Dynamic identities live in filer /etc/iam/, merged with
+  # Embedded IAM API writes (users/keys/policies via the AWS IAM API on :8333). Default is
+  # read-only. Dynamic identities live in filer /etc/iam/, merged with
   # the static file above; IAM writes against a STATIC identity are silent no-ops, so
   # Terraform-managed user names must never collide with static ones.
   extraArgs: ["-s3.iam.readOnly=false"]
@@ -73,7 +67,7 @@ s3:
 admin:
   enabled: true
   replicas: 1
-  # `weed admin` has no login of its own; >= 4.46 refuses a non-loopback bind without this. The login
+  # `weed admin` has no login of its own and refuses a non-loopback bind without this. The login
   # is the gateway's (securitypolicy-admin.yaml), and networkpolicy-admin.yaml keeps the UI port from
   # being reached around it.
   allowInsecureBind: true
@@ -81,16 +75,15 @@ admin:
     type: emptyDir
   logs:
     type: emptyDir
-  # The tailnet ingress had no login in front of it; the UI is now httproute-admin.yaml.
+  # The tailnet ingress had no login in front of it.
   ingress:
     enabled: false
 
 # 执行 S3 lifecycle 规则：bucket 上的规则本身不会删对象，没有 worker 时数据会一直留着。
-# 只跑 s3_lifecycle，不做 vacuum、balance、EC：volume 就在笔记本那块 SSD 上，写高峰时 IO 已经饱和。
 worker:
   enabled: true
   replicas: 1
-  # chart 默认要求 worker 分散到不同节点；单节点上滚动更新时新 pod 等旧 pod 退场，旧 pod 等新 pod Ready，会死锁。
+  # chart 默认要求 worker 分散到不同节点；节点不够时滚动更新会死锁：新 pod 等旧 pod 退场，旧 pod 等新 pod Ready。
   affinity: ""
   # chart 默认连 12535.22535，会被 networkpolicy-admin.yaml 拦下；留给 worker 的 gRPC 端口是 33646。
   adminServer: seaweedfs-admin.seaweedfs:23646.33646

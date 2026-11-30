@@ -43,10 +43,8 @@ resource "powerdns_record" "lb_ns" {
   records  = ["ns1.lab.ddupan.top."]
 }
 
-# Delegation in the parent. pdns already answers from the most specific zone it
-# hosts, so this changes nothing for Blocky today; it makes the tree correct for
-# any resolver that walks it (and for a future pdns secondary). No glue needed:
-# ns1 sits in lab.ddupan.top itself, outside the delegated zones.
+# Delegation in the parent: makes the tree correct for any resolver that walks it.
+# No glue needed: ns1 sits in lab.ddupan.top itself, outside the delegated zones.
 resource "powerdns_record" "lb_delegation" {
   for_each = powerdns_zone.lb
   zone     = powerdns_zone.lab.name

@@ -1,41 +1,27 @@
 ---
-# LDAPS certificate for the DC, auto-renewed from OpenBao's internal ACME.
-#
-# WHY: the first bao-issued LDAPS cert (2026-07-25) was placed by hand and expires
-# 2027-07-25 with nothing to renew it. If it lapses, iam-login loses its LDAPS
-# backend and every SSO consumer (Gitea, Grafana, OpenBao's own OIDC login) fails
-# at once — a year later, with no memory of how it got there.
+# WHY: the first bao-issued LDAPS cert (2026-07-25) was placed by hand. If it lapses,
+# iam-login loses its LDAPS backend and every SSO consumer fails at once — a year
+# later, with no memory of how it got there.
 
-# --- lego (ACME client) ---
-# Ownership: Cinc homelab_base installs lego and manages this symlink as part of dc1's
-# baseline (shared by spire-node-cert and this role). The version is tracked in one place
-# only, the cookbook; this role only calls the binary — it does not install or pin it.
 samba_ad_acme_bin: "/usr/local/bin/lego"
 
-# --- Paths ---
-samba_ad_acme_dir: "/etc/samba/acme"                   # lego state (account + certs)
-samba_ad_acme_tls_dir: "/var/lib/samba/private/tls"    # where Samba reads cert/key/ca
+samba_ad_acme_dir: "/etc/samba/acme"
+samba_ad_acme_tls_dir: "/var/lib/samba/private/tls"
 
-# --- Identity ---
 samba_ad_acme_domain: "dc1.ad.ddupan.top"
 samba_ad_acme_email: "panxiao81@outlook.com"
 
 # OpenBao's ACME directory, pinned to the ROLE-scoped path so issuance is capped by
-# the bao-server role (allowed_domains=ad.ddupan.top) rather than sign-verbatim.
+# the bao-server role rather than sign-verbatim.
 samba_ad_acme_server: "https://bao.ad.ddupan.top:8200/v1/pki/roles/bao-server/acme/directory"
 
-# http-01: lego binds this address only while validating, then releases it. Verified nothing
-# else listens on :80 on the DC, and bao (192.168.10.8) can reach it.
+# http-01: lego binds this address only while validating, then releases it.
 # NOTE: this yields a cert with a DNS SAN ONLY — no IP SAN, unlike the hand-issued
 # one it replaces. Clients MUST connect as dc1.ad.ddupan.top, not 192.168.10.5.
 # NOTE: lego v5 calls this --http.address (NOT --http.port, which is a v4-ism
 # and fails with "flag provided but not defined"). Mirrors --tls.address.
 samba_ad_acme_http_address: ":80"
 
-# OpenBao's ACME caps certificate lifetime (issued cert is ~32 days, NOT the
-# role's 1y max_ttl — ACME deliberately issues short-lived certs). A 30-day
-# threshold against a 32-day cert would try to renew on almost every run, so keep
-# the window well inside the lifetime: renew with ~10 days of headroom.
 samba_ad_acme_renew_days: 10
 samba_ad_acme_renew_oncalendar: "*-*-* 03:42:00"
 

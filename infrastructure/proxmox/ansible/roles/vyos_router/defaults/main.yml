@@ -1,6 +1,4 @@
 ---
-# VyOS router VM (VM 100) — gateway for the PVE SDN VNets, BGP peer to the NEC IX.
-#
 # HOW THIS IS MANAGED — and why not the obvious way:
 # We drive `vyos.vyos.vyos_config` with explicit `set` lines from a template,
 # NOT the collection's resource modules (vyos_interfaces / vyos_ospfv2 /
@@ -15,21 +13,19 @@
 # vyos_owned_paths (bottom of this file). Under an owned path the template IS the desired state:
 # anything it no longer renders is deleted, so changing a multi-value node (name-server,
 # wins-server) replaces the old value instead of appending next to it. Outside owned paths
-# nothing is touched. Since 2026-11-18 this role is vyos-rtr's ONLY CLI-config writer -- the
-# OCI/DN42 part used to live in infrastructure/oci -- so do not add a second one.
+# nothing is touched. This role must stay vyos-rtr's ONLY CLI-config writer -- do not add a
+# second one.
 
 vyos_router_hostname: vyos-rtr
 
-# LAN leg — eBGP to the NEC IX; the laptop learns our summaries through the IX.
 vyos_lan_interface: eth0
 vyos_lan_address: "192.168.10.2/24"
 vyos_lan_gateway: "192.168.10.1"
 vyos_lan_network: "192.168.10.0/24"
 
 vyos_nameserver: "192.168.10.5"
-vyos_dhcp_nameserver: "192.168.10.5"     # the Samba DC — see the flaky-WAN notes
+vyos_dhcp_nameserver: "192.168.10.5"
 
-# SDN legs. `vnet` is the PVE VNet the NIC is attached to.
 # `dhcp.subnet_id` MUST be unique across the whole dhcp-server config (VyOS 1.4+
 # requires it explicitly). Ranges deliberately start at .100 so .2-.99 stay free
 # for anything that wants a static address inside a VNet.
@@ -60,16 +56,14 @@ vyos_sdn_interfaces:
       domain: "ad.ddupan.top"
       # Retro Windows (9x/NT/2000) resolves names via NetBIOS, not DNS, so the
       # segment needs a WINS server -- this is the whole reason retronet exists.
-      # Was 192.168.10.5 (the Samba DC); now retro-pdc, which is the PDC of the
-      # RETRONET domain, so browser elections and domain logons resolve on-segment
-      # and retronet keeps no dependency on the production DC.
+      # It points at retro-pdc, the PDC of the RETRONET domain, so browser elections and
+      # domain logons resolve on-segment and retronet keeps no dependency on the production DC.
       # PRECONDITION: the WINS service must actually be installed and running on
       # retro-pdc -- an unanswering wins-server option is worse than the old one.
       wins: "10.61.0.5"
 
-# 内置 Prometheus exporter（COVERAGE P6）。只听 LAN 地址：VyOS 没有配置 firewall，
-# 绑 0.0.0.0 会把指标也暴露到 SDN 网段和 wg42。集群 vmagent 经 LAN 抓取
-# （platform/observability/metrics/scrapes/vyos.yaml）。端口显式写出，不依赖发行版默认值。
+# 只听 LAN 地址：VyOS 上没有 firewall，绑 0.0.0.0 会把指标也暴露到 SDN 网段和 wg42。
+# 端口显式写出，不依赖发行版默认值。
 vyos_monitoring_listen_address: "192.168.10.2"
 vyos_node_exporter_port: 9100
 vyos_frr_exporter_port: 9342
@@ -85,15 +79,13 @@ vyos_lb_peer_groups:
   - name: LB-PROD
     remote_as: 65100
     vip_pool: "10.62.0.0/24"
-    neighbors: ["10.60.0.30", "10.60.0.31"]   # lb-prod-1, lb-prod-2
+    neighbors: ["10.60.0.30", "10.60.0.31"]
   - name: LB-DEV
     remote_as: 65101
     vip_pool: "10.62.1.0/24"
-    neighbors: ["10.60.0.32", "10.60.0.33"]   # lb-dev-1, lb-dev-2
+    neighbors: ["10.60.0.32", "10.60.0.33"]
 
-# BGP to the NEC IX (replaces OSPF; infrastructure/network/README.md 迁移清单第 1 条).
-# The IX only gets summaries: its route budget is single digits. 10.60.0.0/14 is an
-# aggregate (labnet, retronet, the VIP pools); the other two come from OCI over iBGP.
+# The IX only gets summaries: its route budget is single digits.
 # Nothing is imported: VyOS keeps its static default to the IX, which is all it needs.
 # No BFD on the IX, so short timers instead; the hold time negotiates to the lower side.
 vyos_ix_neighbor: "192.168.10.1"
@@ -101,15 +93,10 @@ vyos_ix_remote_as: 65000
 vyos_ix_aggregates: ["10.60.0.0/14"]
 vyos_ix_export: ["10.60.0.0/14", "10.0.0.0/24", "172.20.0.0/14"]
 
-# ── OCI / DN42 ────────────────────────────────────────────────────────────
-# wg42 to OCI AMD, iBGP over it, DN42 SNAT, ULA RA and DNS forwarding. Lived in infrastructure/oci
-# until 2026-11-18; moved so this box has ONE writer. The AMD end of the tunnel stays there and
-# reads our public key back (infrastructure/oci/ansible/vyos-wg-pubkey.yml).
 # Same allocation as infrastructure/oci/ansible/group_vars/all.yml (dn42_*), which the AMD side uses.
 vyos_dn42_asn: 4242421811
 vyos_dn42_ipv4: "172.21.111.160/27"
 vyos_dn42_ipv6: "fdd0:98df:15b0::/48"
-# LANs behind this router: exported to AMD, SNATed towards DN42, allowed to use the DNS forwarder.
 vyos_dn42_lan_prefixes: "{{ [vyos_lan_network] + vyos_sdn_interfaces | map(attribute='network') | list }}"
 # AMD's WireGuard public key is a var, not read live, so this play needs no access to OCI. It is
 # public. Rotating AMD's key means updating it here (`sudo wg show wg-oci public-key` on AMD).

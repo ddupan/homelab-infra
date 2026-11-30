@@ -1,6 +1,4 @@
 ---
-# Installs the daily etcd client certificate renewal on the laptop, next to the
-# shared PostgreSQL one but with its own Bao role (homelab-sandbox-postgresql).
 - name: Install the sandbox certificate renewal timer
   hosts: localhost
   connection: local

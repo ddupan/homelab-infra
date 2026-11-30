@@ -1,6 +1,4 @@
-# Terraform provider registry: https://terraform.lab.ddupan.top serves the terraform-registry bucket
-# (static files, anonymous GetObject by bucket policy in terraform/terraform-registry.tf). Provider
-# source addresses embed this hostname, so it must not change.
+# Provider source addresses embed this hostname, so it must not change.
 #
 # GET only, and every path is pinned under /terraform-registry/: other buckets (tfstate!) are not
 # reachable through this name even though the backend is the same S3 service. Envoy normalizes

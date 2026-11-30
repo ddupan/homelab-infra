@@ -122,7 +122,6 @@ tests:
 - name: IO 等待占比持续超过 30% 触发，短时尖峰不触发
   interval: 1m
   input_series:
-  # 每分钟增长 24s = 40%；尖峰只持续 5 分钟后回落到 3s/min = 5%
   - series: node_pressure_io_waiting_seconds_total{job="node-exporter",instance="spike"}
     values: 0+24x5 120+3x20
   - series: node_pressure_io_waiting_seconds_total{job="node-exporter",instance="laptop"}
@@ -142,7 +141,6 @@ tests:
 - name: 内存全量停顿超过 5% 触发
   interval: 1m
   input_series:
-  # 每分钟增长 6s = 10%
   - series: node_pressure_memory_stalled_seconds_total{job="node-exporter",instance="laptop"}
     values: 0+6x15
   - series: node_pressure_memory_stalled_seconds_total{job="node-exporter",instance="idle"}
