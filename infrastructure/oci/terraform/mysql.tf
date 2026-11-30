@@ -19,6 +19,8 @@ resource "oci_mysql_mysql_db_system" "free" {
   is_highly_available     = false
   hostname_label          = "mysql"
 
+  depends_on = [oci_identity_policy.mysql_nsg]
+
   lifecycle {
     prevent_destroy = true
     # 免费实例的版本固定为最新、备份策略固定，provider 读回的值不由我们决定。
@@ -50,4 +52,17 @@ resource "oci_core_network_security_group_security_rule" "mysql_from_k0s" {
 
 output "mysql_endpoint" {
   value = { ip = oci_mysql_mysql_db_system.free.ip_address, port = oci_mysql_mysql_db_system.free.port }
+}
+
+# DB system 以自己的 resource principal 把 VNIC 挂进 NSG，不借用调用者（CI 的 manage all-resources）
+# 的权限。缺这两条时 API 照样接受 create，几分钟后工作请求才以 AuthorizationFailed 失败（2026-11-30）。
+# https://docs.oracle.com/en-us/iaas/mysql-database/doc/mandatory-policies-permissions.html
+resource "oci_identity_policy" "mysql_nsg" {
+  compartment_id = var.compartment_ocid
+  name           = "mysql-dbsystem-nsg"
+  description    = "Let MySQL DB systems attach their VNICs to NSGs"
+  statements = [
+    "Allow any-user to {NETWORK_SECURITY_GROUP_UPDATE_MEMBERS} in tenancy where all {request.principal.type='mysqldbsystem', request.resource.compartment.id='${var.compartment_ocid}'}",
+    "Allow any-user to {VNIC_CREATE, VNIC_UPDATE, VNIC_ASSOCIATE_NETWORK_SECURITY_GROUP, VNIC_DISASSOCIATE_NETWORK_SECURITY_GROUP} in tenancy where all {request.principal.type='mysqldbsystem', request.resource.compartment.id='${var.compartment_ocid}'}",
+  ]
 }
