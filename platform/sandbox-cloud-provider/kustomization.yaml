@@ -1,16 +1,16 @@
 # Ayatori cloud-provider（Ayatori ADR-0028）：带 loadBalancerClass ayatori.ddupan.top/loadbalancer 的 Service
 # 翻译为 ayatori-dev 中 namespace sandbox 的 LoadBalancer。未设 class 的 Service 不受影响。
-# 基础清单取自 ddupan/ayatori#52 的 commit，镜像由同一 commit 构建（dev-cloud-provider-ff105fb）；
-# 发版后 ref 与 digest 改为 release tag 及其镜像。audience 由 cloud-provider 从发现信息读取。
+# 基础清单与镜像来自同一 release（v0.6.1），与 ayatori-dev 的控制面版本一致（Ayatori ADR-0024）。
+# audience 由 cloud-provider 从发现信息读取。
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/ddupan/ayatori//config/cloud-provider?ref=ff105fbb6ac4d8f564afccd6c1adee317e02fd0a
+  - https://github.com/ddupan/ayatori//config/cloud-provider?ref=v0.6.1
   - clusterspiffeid.yaml
 images:
-  - name: ayatori-manager
-    newName: zot.lab.ddupan.top/panxiao81/ayatori-manager
-    digest: sha256:12ade33309db3ced69bc6694e9e068951ff75834986ab462b0b7382bfc97634e
+  - name: ayatori-cloud-provider
+    newName: zot.lab.ddupan.top/panxiao81/ayatori-cloud-provider
+    digest: sha256:c6a92dc5ba071e4899ec2ca2a679cff77faa684570693f0f301c10a67331c73f
 # ayatori-dev apiserver 的 CA，即 kube-public/ayatori-login 公布的 CA（sha256 E5:CB:50:0F…0C:53）。
 configMapGenerator:
   - name: ayatori-ca
