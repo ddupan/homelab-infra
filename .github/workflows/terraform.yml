@@ -47,11 +47,10 @@ permissions:
   contents: read
 
 jobs:
-  # GitHub 托管 runner（2026-11-27 起试运行，原先在 homelab ARC runner）：云 API 不再绕 homelab 的 WAN，
+  # GitHub 托管 runner（2026-11-27 从 homelab ARC runner 迁来）：云 API 不再绕 homelab 的 WAN，
   # state、Bao、Incus、PowerDNS 这些 LAN 服务经 tailnet（laptop 的 subnet route）访问。身份经
   # spire-identity-exchange 的 hosted stack：PR 上是 …/homelab-infra/terraform-plan，main 的 push 是
   # …/terraform-apply（bao role ci-terraform、GCP/OCI 联邦、iam-login admin-ids 都按这两个 ID 授权）。
-  # 回到 ARC：runs-on 改回 homelab，tailscale/等待 LAN 两步换回 setup-artifact-keeper。
   terraform-plan:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
