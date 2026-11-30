@@ -39,8 +39,8 @@ env:
   # 不接入的 root，每行 `<root> <原因>`。lint.yml 的 tf_roots.py 要求每个 root 必须在 TF_ROOTS
   # 或这里二者之一，新 root 不会被悄悄漏掉。
   TF_ROOTS_EXCLUDED: |
-    apps/e5renew/terraform 改 Entra 租户（Graph），CI 的 Azure 身份是只有 azurerm 权限的托管身份
-    infrastructure/ddupan-entra/terraform 改 Entra 租户（Graph），CI 的 Azure 身份是只有 azurerm 权限的托管身份
+    apps/e5renew/terraform 属于另一个 Azure 账户/租户，CI 的 Azure 身份不在该租户
+    infrastructure/ddupan-entra/terraform 属于另一个 Azure 账户/租户，CI 的 Azure 身份不在该租户
     infrastructure/azure-identity/terraform 管理 CI 自己的 Azure 身份，该身份无权改 homelab-identity 资源组
     infrastructure/gcp-org/terraform 组织级授权，CI 的 terraform-ci 只有项目权限
     infrastructure/gcp-billing/terraform pending decision (see PR)
