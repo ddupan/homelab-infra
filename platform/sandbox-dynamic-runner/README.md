@@ -25,12 +25,11 @@ Gitea 就把 job 交给谁，不需要额外的调度配置（见 gitea-dynamic-
   经 LAN 网关（`runner-cache.lab.ddupan.top`）走 homelab 的 cache-server
   （`platform/dynamic-runner/cache-server.yaml`），与 homelab 成员共享；共享密钥由 ESO 从
   `kv/k8s/gitea-runner-cache-s3` 的 `external_secret` 同步。
-- **容量**：sandbox1 为 4 CPU / 8G（宿主 pve1 的 i3 与 iam-spike-build 共用），sandbox2 为
-  8 CPU / 6G / 64G rootfs。executor 的 CPU request 很小，调度只受内存 request 约束
-  （见 `limitrange.yaml`），预留内存后放得下 13 个，但实际上限是 `POD_CAPACITY=6`：两台 PVE
-  宿主同时承载生产 etcd，7 个 executor 起 etcd fsync 明显变慢，13 个时 pve2 换页、leader 反复切换
-  （2026-11-09）。接近 16 个时两台宿主 CPU 跑满，K3s 的数据库随之超时（2026-11-06）。
-  超出可调度数量的 Pod 会 Pending 并在交接期限后失败，所以改节点规格时要一起核对。
+- **容量**：上限是 `deployment.yaml` 的 `POD_CAPACITY`，按宿主压力定，而不是按放得下多少定。
+  executor 的 CPU request 很小，调度只受内存 request 约束（见 `limitrange.yaml`），但两台 PVE
+  宿主同时承载生产 etcd，executor 一多 etcd fsync 就变慢、宿主换页，再多 K3s 的数据库会超时；
+  实测数据写在 `POD_CAPACITY` 上方的注释里。超出可调度数量的 Pod 会 Pending 并在交接期限后
+  失败，所以改节点规格（`infrastructure/sandbox-cluster/ansible/inventory/`）时要一起核对。
 
 ## 上线
 

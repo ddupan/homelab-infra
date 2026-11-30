@@ -5,15 +5,18 @@ Cinc（`homelab_loadbalancer` cookbook）负责，`lb_*` 配置段由 Ayatori �
 某个 VIP 由每台主机上的 agent 在本机判断（ADR-0014/0015），agent 内嵌 GoBGP，只主动连 VyOS。网络规则见
 [`../network/README.md`](../network/README.md)。
 
-| 主机 | 环境 | PVE | VMID | 地址 |
-|---|---|---|---|---|
-| lb-prod-1 | prod | pve3 | 160 | 10.60.0.30 |
-| lb-prod-2 | prod | pve1 | 161 | 10.60.0.31 |
-| lb-dev-1 | dev | pve1 | 162 | 10.60.0.32 |
-| lb-dev-2 | dev | pve2 | 163 | 10.60.0.33 |
+PVE 节点、VMID、地址以 `ansible/inventory/hosts.yml` 为准，LXC 规格以
+`ansible/inventory/group_vars/all.yml` 为准；下表只列角色。
+
+| 主机 | 环境 | PVE |
+|---|---|---|
+| lb-prod-1 | prod | pve3 |
+| lb-prod-2 | prod | pve1 |
+| lb-dev-1 | dev | pve1 |
+| lb-dev-2 | dev | pve2 |
 
 - 每个环境两台、分在不同 PVE 节点；pve3 按约定放基础设施，Prod 有一台在那里。
-- 无特权 LXC，Debian 13，1 核 / 512 MiB / 4 GiB `local-lvm`。主机无状态：Cinc 重建节点配置，
+- 无特权 LXC，Debian 13，根盘在本节点存储。主机无状态：Cinc 重建节点配置，
   Ayatori 重新收敛 `lb_*`，所以不用 DRBD，也不进 PVE HA（冗余靠两台主机和 BGP）。
 - 放在 labnet；环境由 BGP AS 区分（Prod 65100、Dev 65101），与地址无关。邻居是 VyOS
   `10.60.0.1`，它对内以 AS 65002 出现；VyOS 侧每台主机一条静态邻居。

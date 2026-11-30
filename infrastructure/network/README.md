@@ -4,7 +4,7 @@ LAN 是一台傻瓜交换机下的扁平二层（192.168.10.0/24），上面有�
 它们各自的职责、地址怎么划、AS 怎么分，新网段、新 VIP、新 BGP 邻居都按这里来。
 地址与 AS 的数据在 [`ipam.yml`](ipam.yml)，由 `infrastructure/dns/generate.py` 校验。
 
-**IPv4 是完整规划；IPv6 只有暂定方向（见文末），未实施。** WAN 没有 IPv6 接入。
+**IPv4 是完整规划；IPv6 只落地了 ULA 的 SLAAC 部分，网关部分仍是暂定方向（见文末）。** WAN 没有 IPv6 接入。
 
 ## 路由职责
 
@@ -128,11 +128,20 @@ PDNS_API_KEY=$(bao kv get -field=api_key kv/k8s/powerdns) \
 没有 key 时直接失败，不退回只读文件——只看文件正是 etcd-pve1/2（10.60.0.20/21）部署后对
 IPAM 不可见的原因。分配之后立即注册 DNS：两步之间没有预留，单人操作下可接受。
 
-## IPv6（暂定方向，未实施）
+## IPv6（部分实施）
 
-WAN 没有 IPv6，因此 IPv6 只在内部使用，地址取本站 dn42 ULA `fdd0:98df:15b0::/48`：
+WAN 没有 IPv6，因此 IPv6 只在内部使用，地址取本站 dn42 ULA `fdd0:98df:15b0::/48`。
 
-- **每个二层一个 /64，SLAAC。** LAN、labnet、retronet 各从 /48 切一个 /64，登记进 `ipam.yml`。
+**已实施：** VyOS 在 LAN、labnet、retronet 上发 RA，各通告一个从 /48 切出的 /64 供 SLAAC，外加
+`fd00::/8` 的路由信息（RIO），但 router lifetime 为 0——不做默认路由器、不下发 DNS，主机只把
+dn42 目的交给 VyOS。接口与前缀见 `vyos_router` 角色的
+`defaults/main.yml`（`vyos_dn42_ra_lans`），RA 参数见 `templates/vyos.conf.j2`
+（均在 `infrastructure/proxmox/ansible/roles/vyos_router/`）。这三个 /64 目前只在角色 defaults
+里，`ipam.yml` 只登记了 /48。
+
+**以下仍是暂定方向，未实施：**
+
+- **每个二层一个 /64，SLAAC。** 前缀已按上文分好；`ipam.yml` 应补登这三个 /64。
   不要求主机改内核参数：主机照常接收 RA、自动配地址和默认路由。
 - **内部路由器（VyOS，将来的 `homelab_router`）是唯一的 IPv6 网关。** 它在各网段发 RA 并作为
   默认路由器；IX 在 LAN 上不得再以默认路由器身份发 RA（router lifetime 0 或关闭 RA）。

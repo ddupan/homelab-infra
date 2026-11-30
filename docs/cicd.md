@@ -2,7 +2,9 @@
 
 > 历史设计记录（始于 2026-07-28），正文中的现状描述未随实施更新；现行 CI 以
 > `.github/workflows/` 与 `platform/dynamic-runner/` 为准。仓库已迁到 GitHub（Gitea 仓已归档），
-> CI 已迁到 GitHub Actions，由自托管 ARC runner 执行；Gitea Actions 不再是 CI 控制面。
+> CI 已迁到 GitHub Actions；Gitea Actions 不再是 CI 控制面。job 跑在哪由各 workflow 的 `runs-on` 决定：
+> 多数在 GitHub 托管 runner 上，只有要访问 LAN（SSH 到主机、读仅限 LAN 的服务）的 job 用
+> `runs-on: homelab`（自托管 ARC runner），原因见对应 workflow 的注释。
 
 ## Goal
 
@@ -101,9 +103,10 @@ Routine changes always land through CI.
 ## Substrate — decided
 
 > Superseded: this section is the decision record from that time. Current CI is
-> GitHub Actions on self-hosted ARC runners — see `.github/workflows/`,
-> `platform/sandbox-arc/` and `platform/dynamic-runner/`. The text below is kept
-> as history.
+> GitHub Actions: GitHub-hosted runners by default, the self-hosted ARC runner
+> (`runs-on: homelab`) only for jobs that must reach the LAN — see `runs-on` in
+> `.github/workflows/`, plus `platform/sandbox-arc/` and `platform/dynamic-runner/`.
+> The text below is kept as history.
 
 Gitea Actions is the CI control plane. It integrates directly with repository
 permissions and status checks and preserves GitHub Actions workflow syntax.
