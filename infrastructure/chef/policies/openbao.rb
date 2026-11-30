@@ -4,7 +4,7 @@ name 'openbao'
 run_list 'homelab_base::default'
 # 按 cookbook 自己的版本从静态 supermarket 取（SeaweedFS bucket，homelab-cookbooks README「发布」）。
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
-cookbook 'homelab_base', '= 0.4.6'
+cookbook 'homelab_base', '= 0.5.0'
 
 # Exporter on the LAN address, as monitor-openbao has it. sshd deliberately not pinned (no
 # ssh.socket rebind on the trust-root host), hence the per-service attribute, not listen_address.

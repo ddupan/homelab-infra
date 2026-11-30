@@ -1,5 +1,5 @@
 {
-  "revision_id": "2b3b0c27eb172bb4467815179333c7001a03175d3dc4d3251597ed7b5d71298c",
+  "revision_id": "83bf0907c6bd7437bcec39712b80453ff4f49c4feb05ceaabf893d9dfdbe55b1",
   "name": "openbao",
   "run_list": [
     "recipe[homelab_base::default]"
@@ -9,14 +9,14 @@
   ],
   "cookbook_locks": {
     "homelab_base": {
-      "version": "0.4.6",
-      "identifier": "4b274e10115602740c07f6181974fc3cb856f9c2",
-      "dotted_decimal_identifier": "21153839483803138.32664325631514996.277337720945090",
-      "cache_key": "homelab_base-0.4.6-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.4.6.tar.gz",
+      "version": "0.5.0",
+      "identifier": "92765f1dcae2bdd575bdb55b6b9ed4b52c555dd4",
+      "dotted_decimal_identifier": "41225497493562045.60083627691305886.233874597961172",
+      "cache_key": "homelab_base-0.5.0-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.5.0.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.4.6.tar.gz",
-        "version": "0.4.6"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.5.0.tar.gz",
+        "version": "0.5.0"
       }
     }
   },
@@ -34,11 +34,11 @@
     "Policyfile": [
       [
         "homelab_base",
-        "= 0.4.6"
+        "= 0.5.0"
       ]
     ],
     "dependencies": {
-      "homelab_base (0.4.6)": [
+      "homelab_base (0.5.0)": [
 
       ]
     }
