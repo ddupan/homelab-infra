@@ -14,13 +14,14 @@ variable "workload_resource_group" {
   default = "homelab"
 }
 
-# SPIFFE IDs allowed to act as the identity. Entra matches sub exactly. CI subjects
-# (spiffe://ddupan.top/ci/github/ddupan/homelab-infra/terraform-{plan,apply}) go here
-# when the azure root joins TF_ROOTS, together with `azure` in
-# platform/sandbox-identity-exchange mintAudiences.
+# SPIFFE IDs allowed to act as the identity. Entra matches sub exactly (no globs), so
+# each CI job identity is listed. Plan and apply share the identity, as for GCP/OCI:
+# a PR plan already runs with whatever the PR's code asks for.
 variable "subjects" {
   type = map(string)
   default = {
-    dev-panxiao81 = "spiffe://ddupan.top/dev/panxiao81"
+    dev-panxiao81      = "spiffe://ddupan.top/dev/panxiao81"
+    ci-terraform-plan  = "spiffe://ddupan.top/ci/github/ddupan/homelab-infra/terraform-plan"
+    ci-terraform-apply = "spiffe://ddupan.top/ci/github/ddupan/homelab-infra/terraform-apply"
   }
 }

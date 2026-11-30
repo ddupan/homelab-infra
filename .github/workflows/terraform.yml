@@ -35,6 +35,7 @@ env:
     apps/iam-login/terraform
     infrastructure/oci/terraform
     infrastructure/gcp-ci/terraform
+    infrastructure/azure/terraform
     infrastructure/tailscale/terraform
 
   # 耗时几乎全在解压 provider（aws 解压后 789MB），不在 root 数量。同一 job 内各 root 共用一份。

@@ -38,14 +38,20 @@ az-arm 上 `sudo wg show wg-vyos latest-handshakes`、`sudo vtysh -c 'show bgp s
 
 ## 运行
 
-不进 CI（CI 没有 Azure 身份）。登录放在单独的配置目录，不覆盖 ddupan.top 那份：
+**CI 拥有这个 root**：它在 `TF_ROOTS` 里，PR 上 plan，合并到 main 后 apply；main 即期望状态，手工改动会在下次合并时被回滚。
+
+不用 `az login`。`tf.py` 的 `run_azure` 取 aud `azure` 的 JWT-SVID，经 Entra federated credential 登录托管身份 `terraform`
+（`infrastructure/azure-identity/terraform`，Contributor 只到 `homelab` 资源组）。CI 经 spire-identity-exchange 取 SVID
+（`mintAudiences` 含 `azure`），身份是 `…/homelab-infra/terraform-plan`、`…/terraform-apply`；本机用
+`spiffe://ddupan.top/dev/panxiao81`：
 
 ```bash
-export AZURE_CONFIG_DIR=~/.azure-students
-az login --use-device-code          # 新账号
 # BAO_ADDR/BAO_TOKEN 用 SPIRE local-development 登录取得
-python3 .github/scripts/tf.py run infrastructure/azure/terraform plan
+uv run .github/scripts/tf.py run infrastructure/azure/terraform plan
 ```
+
+`azure-identity` 不进 CI：身份不能给自己加 subject。改它要订阅 Owner 的交互登录（新租户的 security defaults
+禁用设备码，用浏览器授权码流程），`AZURE_CONFIG_DIR=~/.azure-students`。
 
 `tf.py` 从 `kv/infra/terraform/azure` 取 `ssh_public_key`（与 OCI 相同的登录公钥）。
 
@@ -55,4 +61,3 @@ python3 .github/scripts/tf.py run infrastructure/azure/terraform plan
 ## 未做
 
 - 成本告警：按惯例接入 `platform/observability/metrics/exporters/cloud-cost.yaml`，不用 Azure 预算邮件。
-- SSH CA 信任、Chef/SPIRE 接入：先确定两台机器的用途。
