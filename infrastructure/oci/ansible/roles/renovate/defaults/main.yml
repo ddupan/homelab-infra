@@ -3,7 +3,7 @@
 # memory pressure.
 
 # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
-renovate_version: "44.260.2@sha256:c57ccd64ad082e801aad63504fc03d36c35b33f7953febac69f5c903e75cd8a3"
+renovate_version: "44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1"
 # The image's own user. The host user with the same uid is what the SPIRE entry
 # spiffe://ddupan.top/node/oci-arm/renovate selects (platform/spire/oci-arm.yaml), so changing it
 # means changing that entry too.
