@@ -16,5 +16,5 @@ azure_vnet_gateway: 10.63.0.1
 azure_home_prefixes: [192.168.10.0/24, 10.60.0.0/14]
 # vyos-rtr's wg43 public key. Rotating it on the router means updating it here
 # (`show interfaces wireguard wg43 public-key` on vyos-rtr). Empty until the
-# router side exists: the role then only generates our key and stops.
-azure_vyos_public_key: ""
+# router side exists: the role then only generates our key and stops (first build).
+azure_vyos_public_key: "NBNvEjxDMnOfWgftda71k2LB57S0RyXwuVien2UPqBo="
