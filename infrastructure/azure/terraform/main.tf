@@ -117,10 +117,13 @@ resource "azurerm_network_interface" "vm" {
   }
 }
 
-# Unauthenticated endpoint; bao by hostname (its cert has DNS SANs only). Read on the
-# operator's machine at plan time, since the VM cannot reach the LAN at first boot.
+# Unauthenticated endpoints; bao by hostname (its cert has DNS SANs only). Read on the
+# operator's machine at plan time, since the VM cannot reach the LAN at first boot. One
+# key per issuer, like openbao_ssh_ca_trust, so a CA rotation (switching the default
+# issuer) does not lock agents and CI out of these VMs.
 data "http" "ssh_ca" {
-  url = "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/public_key"
+  for_each = toset(var.ssh_ca_issuers)
+  url      = "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer/${each.key}/public_key"
 
   lifecycle {
     postcondition {
@@ -160,7 +163,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
     write_files:
       - path: /etc/ssh/openbao_user_ca.pub
         permissions: "0644"
-        content: ${jsonencode(data.http.ssh_ca.response_body)}
+        content: ${jsonencode(join("", [for i in var.ssh_ca_issuers : "${trimspace(data.http.ssh_ca[i].response_body)}\n"]))}
       - path: /etc/ssh/sshd_config.d/50-openbao-ca.conf
         permissions: "0644"
         content: "# Managed by Cinc (homelab_base)\nTrustedUserCAKeys /etc/ssh/openbao_user_ca.pub\n"

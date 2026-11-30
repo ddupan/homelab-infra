@@ -34,7 +34,7 @@ Windows（2026-11-30 试过后移除）：Windows 有独立的免费 meter（账
 export AZURE_CONFIG_DIR=~/.azure-students
 az login --use-device-code          # 新账号
 # BAO_ADDR/BAO_TOKEN 用 SPIRE local-development 登录取得
-python3 .gitea/scripts/tf.py run infrastructure/azure/terraform plan
+python3 .github/scripts/tf.py run infrastructure/azure/terraform plan
 ```
 
 `tf.py` 从 `kv/infra/terraform/azure` 取 `ssh_public_key`（与 OCI 相同的登录公钥）。

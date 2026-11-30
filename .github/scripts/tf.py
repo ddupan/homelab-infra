@@ -130,6 +130,22 @@ def run_gcp(root, args, env):
         return subprocess.run(['terraform', f'-chdir={root}', *args], env=env).returncode
 
 
+def run_azure(root, args, env):
+    """用 SPIRE JWT-SVID（aud azure）经 Entra federated credential 以托管身份 terraform 运行
+    （infrastructure/azure-identity/terraform）。关掉 Azure CLI，不会退回到人的 az login。"""
+    shm = '/dev/shm' if os.path.isdir('/dev/shm') else None
+    with tempfile.TemporaryDirectory(dir=shm) as directory:
+        Path(f'{directory}/jwt').write_text(spire_jwt(env, 'azure'))
+        env.update({
+            'ARM_USE_OIDC': 'true',
+            'ARM_OIDC_TOKEN_FILE_PATH': f'{directory}/jwt',
+            'ARM_CLIENT_ID': '5da0723d-2e73-4911-a6ec-b65a89ac5a70',
+            'ARM_TENANT_ID': '699e884a-f6eb-4b7a-b70f-714caa2e82f7',
+            'ARM_USE_CLI': 'false',
+        })
+        return subprocess.run(['terraform', f'-chdir={root}', *args], env=env).returncode
+
+
 def run_oci(root, args, env):
     """用 SPIRE JWT-SVID 换 OCI UPST 后执行 terraform（infrastructure/oci/terraform/spire-federation.tf）。
 
@@ -239,6 +255,8 @@ def run(root, args):
         return run_oci(root, args, env)
     if name == 'gcp-ci':
         return run_gcp(root, args, env)
+    if name == 'azure':
+        return run_azure(root, args, env)
 
     # terraform-provider-homelab 平时每次请求从 Workload API 取 SVID；没有 socket 时（GitHub）给它一个现取的
     # （有效期 5 分钟，覆盖一个 root 的 plan/apply）。

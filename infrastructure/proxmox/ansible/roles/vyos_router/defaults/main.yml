@@ -109,7 +109,7 @@ vyos_oci_amd_public_key: "YN3J1JePC5JvleVRH/VamHYLBv7QglpoYmyaVo6oKAI="
 # (double NAT here, a public IP there). The az-arm end is infrastructure/azure/ansible.
 # az-arm's public key: `sudo wg show wg-vyos public-key` there; update on rotation.
 vyos_azure_endpoint: "20.70.184.235"
-vyos_azure_public_key: "F2MPoNzlpaWWUHP6dJrsQxQ6McMcIJwQskosBYeFF1w="
+vyos_azure_public_key: "U+3uBQqaaxwN2kL/UCJs4Rv8KxSXGRapCO6rtrMm7mA="
 vyos_azure_remote_as: 65004
 # Transport /30 (ipam.yml). wg42 already holds UDP 51820 here, hence 51821.
 vyos_azure_address: "10.63.255.1/30"

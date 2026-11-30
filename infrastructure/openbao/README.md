@@ -334,7 +334,7 @@ The `ssh-client-signer` mount holds several **issuers**; `sign/<role>` uses the 
 (every role has `issuer_ref=default`, `algorithm_signer=default`, so the roles in
 `terraform/ssh.tf` need no change). Hosts trust a **list** of issuers, fetched from the
 unauthenticated `issuer/<ref>/public_key` endpoint and written one per line to
-`TrustedUserCAKeys`. The list lives in four places — keep them in step:
+`TrustedUserCAKeys`. The list lives in five places — keep them in step:
 
 | Where | What |
 |---|---|
@@ -342,6 +342,7 @@ unauthenticated `issuer/<ref>/public_key` endpoint and written one per line to
 | homelab-cookbooks `homelab_base` attribute `ssh_ca_issuers` | every Cinc node (dc1, etcd, LBs, compute, ayatori) |
 | `../proxmox/ansible/roles/vyos_router/defaults/main.yml` `vyos_ssh_user_ca_issuers` | VyOS: `cert-authority` keys on user `vyos` (its `pki openssh` takes only one ssh-rsa CA) |
 | `../router-nixos/router-poc.nix` `ssh/openbao_user_ca.pub` | the NixOS router PoC, keys inline |
+| `../azure/terraform/variables.tf` `ssh_ca_issuers` | Azure VMs' first boot (cloud-init); only new VMs pick it up, then Cinc owns the file |
 
 Done once (2026-11) to replace the original `ssh-rsa` CA, which SwiftNIO SSH (Tenohira)
 cannot parse, with `ed25519-2026`. A new install bootstraps ed25519 directly

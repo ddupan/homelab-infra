@@ -17,3 +17,14 @@ variable "ssh_public_key" {
   description = "Admin login key, same as OCI. Comes from kv/infra/terraform/azure via tf.py."
   type        = string
 }
+
+# Bao SSH CA issuers the VMs trust. One of the lists kept in step during a CA rotation
+# (infrastructure/openbao/README.md "Rotating the SSH CA"). First boot only: after that
+# Cinc's homelab_base owns /etc/ssh/openbao_user_ca.pub.
+variable "ssh_ca_issuers" {
+  type = list(string)
+  default = [
+    "2a23763d-fa0a-7d7f-d74e-f98d6d932066", # ssh-rsa, the original CA — remove after the rotation
+    "ed25519-2026",
+  ]
+}
