@@ -169,6 +169,28 @@ configFiles:
                 "read"
               ]
             },
+            "panxiao81/ayatori-cloud-provider": {
+              "policies": [
+                {
+                  "users": [
+                    "spiffe://ddupan.top/ci/panxiao81/ayatori/publish-image",
+                    "spiffe://ddupan.top/ci/github/ddupan/ayatori/publish-image"
+                  ],
+                  "actions": [
+                    "read",
+                    "create",
+                    "update"
+                  ]
+                },
+                {
+                  "users": ["spiffe://ddupan.top/dev/panxiao81"],
+                  "actions": ["read", "create", "update", "delete"]
+                }
+              ],
+              "defaultPolicy": [
+                "read"
+              ]
+            },
             "iam/iam-login": {
               "policies": [
                 {
