@@ -1,0 +1,43 @@
+# OCI 上的 k0s 集群（docs/oci-migration-design.md）。用 run.py 执行，不要直接跑 k0sctl：
+# ${...} 由 k0sctl 的 envsubst 在解析前替换，值来自 run.py（Bao 里的密码、tmpfs 里的 ssh 配置）。
+apiVersion: k0sctl.k0sproject.io/v1beta1
+kind: Cluster
+metadata:
+  name: oci
+spec:
+  hosts:
+    # 两台都是 controller+worker（k0s-2 等 homelab-vm 迁出后加）。noTaints：没有专职 worker，
+    # 控制面节点必须能跑普通负载。
+    - role: controller+worker
+      noTaints: true
+      privateAddress: 10.0.0.11
+      openSSH:
+        address: 10.0.0.11
+        configPath: ${K0S_SSH_CONFIG}
+  k0s:
+    # renovate: datasource=github-releases depName=k0sproject/k0s
+    version: v1.37.2+k0s.1
+    config:
+      apiVersion: k0s.k0sproject.io/v1beta1
+      kind: ClusterConfig
+      metadata:
+        name: oci
+      spec:
+        api:
+          sans:
+            - 10.0.0.11
+        storage:
+          # kine → MySQL.Free：controller 不存状态，两节点也能都当 controller，不用凑 etcd quorum。
+          type: kine
+          kine:
+            dataSource: mysql://kine:${KINE_MYSQL_PASSWORD}@tcp(10.0.0.136:3306)/kine
+            extraArgs:
+              # kine 默认不限连接数；sandbox k3s 就这样把 pg-prod 打满过（memory sandbox-k3s-crash-loop）。
+              # MySQL.Free 还要分给 JuiceFS、Gitea、iam-login、SPIRE。
+              datastore-max-open-connections: "20"
+              datastore-max-idle-connections: "5"
+        network:
+          # k0s 默认的 kube-router：overlay，自带 NetworkPolicy。Pod/Service 网段不进 VCN 路由。
+          provider: kuberouter
+          podCIDR: 10.244.0.0/16
+          serviceCIDR: 10.96.0.0/12

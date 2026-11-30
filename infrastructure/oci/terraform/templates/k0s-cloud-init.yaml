@@ -26,4 +26,17 @@ runcmd:
     grep -E '^(ssh-(rsa|ed25519)|ecdsa-sha2-)' "$tmp" > /etc/ssh/openbao_user_ca.pub
     chmod 0644 /etc/ssh/openbao_user_ca.pub
     rm -f "$tmp"
-    systemctl reload ssh
+    # 24.04 的 sshd 由 ssh.socket 按需拉起，首次启动时 ssh.service 不在运行，reload 会失败；
+    # 新连接本来就会读到新配置。
+    systemctl try-reload-or-restart ssh
+  - |
+    # Oracle 镜像的 iptables 在 INPUT/FORWARD 末尾 REJECT 22 以外的一切（icmp-host-prohibited）：
+    # apiserver 6443 从 LAN 报 no route to host，Pod 转发也被拒。入站由 security list + NSG 管，删掉这两条。
+    # 169.254（实例元数据）的 REJECT 是 Oracle 有意保留的，不动。
+    set -eu
+    # 镜像换代时规则文件可能不在了（nftables 等），没有就跳过，不让 runcmd 失败。
+    if [ -f /etc/iptables/rules.v4 ]; then
+      sed -i '/-j REJECT --reject-with icmp-host-prohibited/d' /etc/iptables/rules.v4
+    fi
+    while iptables -D INPUT -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
+    while iptables -D FORWARD -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
