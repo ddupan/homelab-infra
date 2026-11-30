@@ -51,10 +51,10 @@ guest 内启动临时 SPIRE Agent，并满足以下约束：
 `spiffe://ddupan.top/ci/poc/task/build` X.509-SVID，Pod 正常退出。PoC 资源随后全部清理，
 中央 SPIRE 恢复声明式配置。
 
-SPIRE Server 本身支持 `use_pod_uid_for_agent_id`，但上游 hardened chart 未把它暴露到
-values/template，因此中央 SPIRE 使用补齐该字段的内部 fork chart，并以独立的
-`sandbox-kata` profile 启用（见 `platform/spire/README.md` 与 `platform/spire/values.yaml`）；
-不得把手工修改 Server ConfigMap 作为运行方案。
+SPIRE Server 的 `use_pod_uid_for_agent_id` 由上游 hardened chart 以 `podAgents` 暴露。中央
+SPIRE 在 `sandbox` profile 下以 podAgents 子项 `kata` 启用，cluster 名为 `sandbox/kata`
+（见 `platform/spire/README.md` 与 `platform/spire/values.yaml`）；不得把手工修改 Server
+ConfigMap 作为运行方案。
 
 ## 上线验收
 

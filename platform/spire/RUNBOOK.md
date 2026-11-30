@@ -42,8 +42,8 @@ SPIRE Server（trust domain: ddupan.top）
 
 | 项目 | 当前值 |
 |---|---|
-| SPIRE chart | 内部 fork，tag 见 `ocirepository-fork.yaml` |
-| SPIRE | 该 fork chart 的 appVersion |
+| SPIRE chart | 上游 `spire`（HelmRepository `spiffe-hardened`），版本见 `helmrelease.yaml` |
+| SPIRE | 该 chart 的 appVersion |
 | SPIRE CRDs chart | 见 `helmrelease-crds.yaml` |
 | trust domain | `ddupan.top` |
 | Kubernetes cluster name | `homelab` |
