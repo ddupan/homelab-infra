@@ -85,7 +85,6 @@
   ansible.builtin.debug:
     msg: "{{ _vyos_cfg.commands | default(['(no changes)']) }}"
 
-# ── post-deploy verification ──────────────────────────────────────────────
 # Proving the config was WRITTEN is not the same as proving the network still
 # WORKS. These assert operational state, which is the part a bad change breaks.
 - name: Collect operational state

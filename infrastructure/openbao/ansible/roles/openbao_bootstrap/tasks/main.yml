@@ -1,5 +1,4 @@
 ---
-# Orchestrator. Preflight, then each concern as its own tagged task file.
 
 - name: Assert a bao token is provided
   ansible.builtin.assert:

@@ -1,4 +1,3 @@
-# ── issuing role ──────────────────────────────────────────────────────────
 # Caps what ACME (and direct issuance) may mint. dc1's LDAPS cert comes from here.
 resource "vault_pki_secret_backend_role" "bao_server" {
   backend = vault_mount.pki.path
@@ -27,7 +26,6 @@ resource "vault_pki_secret_backend_role" "bao_server" {
   use_csr_common_name = true
 }
 
-# ── cluster paths ─────────────────────────────────────────────────────────
 # ACME directory/order URLs are built from these and embedded in issued certs as
 # AIA URLs, so they must be reachable by clients exactly as written. Uses the
 # public hostname (real Let's Encrypt cert via the openbao_acme Ansible role),
@@ -38,7 +36,6 @@ resource "vault_pki_secret_backend_config_cluster" "this" {
   aia_path = "${var.bao_address}/v1/${vault_mount.pki.path}"
 }
 
-# ── ACME ──────────────────────────────────────────────────────────────────
 # WHY: dc1's LDAPS cert was hand-issued 2026-07-25 and expires 2027-07-25 with
 # nothing to renew it. If it lapses, iam-login loses its LDAPS backend and every
 # SSO consumer fails at once. ACME takes the human out of that loop.
@@ -64,7 +61,6 @@ resource "vault_pki_secret_backend_config_acme" "this" {
   depends_on = [vault_pki_secret_backend_config_cluster.this]
 }
 
-# ── issuing / CRL URLs ────────────────────────────────────────────────────
 # Embedded in every issued cert so clients can fetch the CA and check the CRL.
 # Previously set by ../ansible (pki.yml, "Configure issuing/CRL URLs") — moved
 # here as part of the Terraform-owns-configuration split.

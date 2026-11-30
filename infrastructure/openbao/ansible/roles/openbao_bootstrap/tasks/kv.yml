@@ -1,5 +1,4 @@
 ---
-# KV v2 engine for static agent secrets.
 
 - name: Enable KV v2 at {{ openbao_kv_path }}/
   ansible.builtin.command: "bao secrets enable -path={{ openbao_kv_path }} -version=2 kv"

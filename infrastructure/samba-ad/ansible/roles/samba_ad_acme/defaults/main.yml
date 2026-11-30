@@ -6,17 +6,14 @@
 # backend and every SSO consumer (Gitea, Grafana, OpenBao's own OIDC login) fails
 # at once — a year later, with no memory of how it got there.
 
-# --- lego (ACME client) ---
 # Ownership: Cinc homelab_base installs lego and manages this symlink as part of dc1's
 # baseline (shared by spire-node-cert and this role). The version is tracked in one place
 # only, the cookbook; this role only calls the binary — it does not install or pin it.
 samba_ad_acme_bin: "/usr/local/bin/lego"
 
-# --- Paths ---
 samba_ad_acme_dir: "/etc/samba/acme"                   # lego state (account + certs)
 samba_ad_acme_tls_dir: "/var/lib/samba/private/tls"    # where Samba reads cert/key/ca
 
-# --- Identity ---
 samba_ad_acme_domain: "dc1.ad.ddupan.top"
 samba_ad_acme_email: "panxiao81@outlook.com"
 

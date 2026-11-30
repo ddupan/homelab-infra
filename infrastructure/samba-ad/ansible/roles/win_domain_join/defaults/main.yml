@@ -1,5 +1,4 @@
 ---
-# win_domain_join role defaults.
 # Target host must be reachable over WinRM (see inventory/hosts.yml windows group).
 
 win_dc_ip: "10.10.10.10"                 # DC IP — becomes the box's primary DNS

@@ -1,6 +1,4 @@
 ---
-# Resolver configuration.
-#
 # ORDER MATTERS AND IS NOT ARBITRARY:
 #   .5  = Samba AD DC (dc1) -- AUTHORITATIVE for ad.ddupan.top AND forwards
 #         external queries onward. Resolves both internal and public names.
@@ -36,7 +34,6 @@
   delay: 5
   until: _dns_probe is succeeded
 
-# ── address-family preference ─────────────────────────────────────────────
 # These nodes are IPv4-ONLY: no global IPv6 address, no default IPv6 route
 # (verified 2026-07-25). But the DC returns AAAA records and glibc hands those
 # out first, so anything resolving a dual-stack name tries a dead IPv6 path.

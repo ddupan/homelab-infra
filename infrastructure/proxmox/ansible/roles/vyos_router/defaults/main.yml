@@ -101,7 +101,6 @@ vyos_ix_remote_as: 65000
 vyos_ix_aggregates: ["10.60.0.0/14"]
 vyos_ix_export: ["10.60.0.0/14", "10.0.0.0/24", "172.20.0.0/14"]
 
-# ── OCI / DN42 ────────────────────────────────────────────────────────────
 # wg42 to OCI AMD, iBGP over it, DN42 SNAT, ULA RA and DNS forwarding. Lived in infrastructure/oci
 # until 2026-11-18; moved so this box has ONE writer. The AMD end of the tunnel stays there and
 # reads our public key back (infrastructure/oci/ansible/vyos-wg-pubkey.yml).

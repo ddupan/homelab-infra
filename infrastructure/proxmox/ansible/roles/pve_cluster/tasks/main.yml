@@ -57,7 +57,6 @@
     - not _in_cluster
     - inventory_hostname != pve_cluster_primary
 
-# ── create / join ─────────────────────────────────────────────────────────
 - name: Create the cluster on the primary
   ansible.builtin.command:
     cmd: "pvecm create {{ pve_cluster_name }} --link0 {{ pve_cluster_link0 }}"

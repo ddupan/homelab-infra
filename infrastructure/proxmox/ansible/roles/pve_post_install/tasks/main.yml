@@ -27,7 +27,6 @@
       // Managed by Ansible (role pve_post_install). Nodes have no IPv6 egress.
       Acquire::ForceIPv4 "true";
 
-# ── repositories ────────────────────────────────────────────────────────
 # PVE 9 / Debian 13 uses deb822 (.sources) files, NOT the old one-line .list
 # format, so these use deb822_repository rather than apt_repository.
 #
@@ -81,7 +80,6 @@
 - name: Apply repository changes now
   ansible.builtin.meta: flush_handlers
 
-# ── subscription nag ────────────────────────────────────────────────────
 # The web UI shows a "No valid subscription" modal on every login. The check is
 # a single JS expression; forcing it false removes the dialog.
 
@@ -139,7 +137,6 @@
       DPkg::Post-Invoke { "/usr/local/sbin/pve-remove-nag.sh || true"; };
   when: pve_remove_subscription_nag
 
-# ── updates ─────────────────────────────────────────────────────────────
 
 - name: Update the apt cache
   ansible.builtin.apt:

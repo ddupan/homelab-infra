@@ -29,7 +29,6 @@ pve_ha_portable_vms:
     node: pve3
     cpu: x86-64-v2-AES
 
-# --- Watchdog ---------------------------------------------------------------
 # ⚠ WHY THIS MATTERS: adding ANY HA resource arms fencing cluster-wide. PVE's
 # default is `softdog`, a SOFTWARE watchdog — a kernel timer, which CANNOT fire if
 # the kernel itself is frozen. A hardware watchdog is independent silicon and

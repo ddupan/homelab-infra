@@ -40,6 +40,5 @@ bao_vm_prefix: 24
 bao_vm_gateway: "192.168.10.1"
 bao_vm_boot_dns: "192.168.10.5"     # internal resolver (the Samba DC); or the gateway
 
-# Cloud-init login user + the public key Ansible will connect with.
 bao_vm_user: "ansible"
 bao_vm_ssh_pubkey_file: "~/.ssh/id_ed25519.pub"

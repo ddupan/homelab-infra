@@ -16,7 +16,6 @@ ansible_python_interpreter: /usr/bin/python3
 # 2026-07-25. This is the Samba AD realm (see services/samba-ad/).
 pve_domain: ad.ddupan.top
 
-# ── apt / repositories ──────────────────────────────────────────────────
 # Debian codename PVE 9.2 is built on. Derived at runtime, but pinned here as a
 # fallback so a failed fact-gather cannot silently point apt at the wrong suite.
 pve_suite: trixie
@@ -29,7 +28,6 @@ pve_enable_no_subscription_repo: true
 # was far too slow. LINSTOR/DRBD replaces it, so the Ceph repo is disabled.
 pve_disable_ceph_repo: true
 
-# Strip the "No valid subscription" web-UI dialog.
 pve_remove_subscription_nag: true
 
 # Run a full dist-upgrade. Off by default: the home uplink is unstable and a
@@ -37,7 +35,6 @@ pve_remove_subscription_nag: true
 # deliberately:  -e pve_dist_upgrade=true
 pve_dist_upgrade: false
 
-# ── outbound mail ───────────────────────────────────────────────────────
 # These nodes cannot deliver mail directly from a residential IP, so all mail
 # relays through the k3s smtp-relay on the laptop. See apps/smtp-relay/.
 pve_mail_relayhost: "[192.168.10.127]:25"
@@ -45,12 +42,10 @@ pve_mail_relayhost: "[192.168.10.127]:25"
 # rewritten to this one.
 pve_mail_from: noreply@ddupan.top
 
-# ── internal PKI ────────────────────────────────────────────────────────
 # OpenBao (192.168.10.8) is the homelab root-of-trust. This endpoint is
 # unauthenticated by design, so nodes can (re)fetch the CA without a token.
 pve_internal_ca_url: https://bao.lab.ddupan.top:8200/v1/pki/ca/pem
 
-# ── DNS ─────────────────────────────────────────────────────────────────
 # See roles/pve_dns for WHY the DC must come first.
 pve_dns_search: ad.ddupan.top
 pve_nameservers:

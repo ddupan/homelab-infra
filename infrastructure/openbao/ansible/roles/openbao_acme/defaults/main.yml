@@ -1,7 +1,6 @@
 ---
 # openbao_acme role defaults. Cloudflare token comes from group_vars/all/vault.yml.
 
-# --- lego (ACME client) release ---
 # Exact git tag + the tarball's sha256, both kept current by Renovate (renovate.json, renovate-attachment).
 # renovate-attachment: depName=go-acme/lego
 openbao_acme_release: "v5.6.0"
@@ -10,13 +9,11 @@ openbao_acme_version: "{{ openbao_acme_release | regex_replace('^v', '') }}"
 openbao_acme_url: "https://github.com/go-acme/lego/releases/download/v{{ openbao_acme_version }}/lego_v{{ openbao_acme_version }}_linux_amd64.tar.gz"
 openbao_acme_bin: "/usr/local/bin/lego"
 
-# --- Paths / identity ---
 openbao_acme_dir: "/etc/openbao/acme"          # lego state (account, certs, cloudflare.env)
 openbao_acme_tls_dir: "/etc/openbao/tls"       # where bao's listener reads cert.pem/key.pem
 openbao_user: "openbao"
 openbao_group: "openbao"
 
-# --- Certificate ---
 openbao_acme_domain: "{{ openbao_fqdn }}"      # bao.ad.ddupan.top (from group_vars/all)
 # Extra SANs on the same cert. The primary above stays first: lego names the cert files
 # after it, and the deploy hook and the first-run guard read those paths. bao.lab is the

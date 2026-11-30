@@ -8,7 +8,7 @@
 # VM. Changing a definition here does NOT retro-fit a live VM — adjust it with
 # `qm set` deliberately, or destroy and recreate.
 
-pve_vm_node: pve1          # where new VMs are created
+pve_vm_node: pve1
 
 # Anything a VM needs to be MANAGEABLE, installed by cloud-init on first boot —
 # before Ansible ever connects. qemu-guest-agent especially: without it PVE

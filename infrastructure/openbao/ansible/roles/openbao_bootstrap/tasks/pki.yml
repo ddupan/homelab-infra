@@ -1,5 +1,4 @@
 ---
-# PKI engine — internal TLS CA. Optionally re-issues bao's own listener cert.
 
 - name: Enable the PKI secrets engine at {{ openbao_pki_mount }}/
   ansible.builtin.command: "bao secrets enable -path={{ openbao_pki_mount }} pki"
@@ -64,7 +63,6 @@
   # Terraform owns this (../terraform). See openbao_config_managed_by_terraform.
   when: not openbao_config_managed_by_terraform | bool
 
-# --- GATED: replace the self-signed listener cert with a PKI-issued one ----------
 - name: Replace bao's listener cert from PKI
   when: openbao_pki_replace_listener_cert | bool
   block:

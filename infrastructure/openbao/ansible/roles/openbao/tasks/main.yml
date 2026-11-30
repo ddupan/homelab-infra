@@ -31,7 +31,6 @@
     state: present
     update_cache: true
 
-# --- Service account + directories --------------------------------------------
 - name: Create openbao group
   ansible.builtin.group:
     name: "{{ openbao_group }}"
@@ -58,7 +57,6 @@
     - { path: "{{ openbao_tls_dir }}", owner: "root", mode: "0750" }
     - { path: "{{ openbao_data_dir }}", owner: "{{ openbao_user }}", mode: "0700" }
 
-# --- Install binary (checksum-verified release tarball) ------------------------
 - name: Check installed bao version
   ansible.builtin.command: "{{ openbao_bin }} version"
   register: bao_installed
@@ -184,7 +182,6 @@
         openbao_pkcs11_pin: "{{ openbao_pkcs11_pin_raw.content | b64decode }}"
       no_log: true
 
-# --- Config + service ----------------------------------------------------------
 - name: Write OpenBao config
   ansible.builtin.template:
     src: config.hcl.j2
@@ -214,7 +211,6 @@
     enabled: true
     daemon_reload: true
 
-# --- Optional host firewall ----------------------------------------------------
 - name: Restrict API/cluster ports to tailnet + cluster CIDRs
   community.general.ufw:
     rule: allow

@@ -9,7 +9,6 @@ pve_linstor_repo_url: "http://packages.linbit.com/public/"
 pve_linstor_repo_key_url: "https://packages.linbit.com/package-signing-pubkey.asc"
 pve_linstor_keyring: /usr/share/keyrings/linbit-keyring.gpg
 
-# --- Roles ---
 # Controller on pve1: most RAM (16G vs 8G). With controller HA (below) this is
 # only where the migration runs and the first controller starts; afterwards
 # drbd-reactor's promoter decides which node runs it.
@@ -34,7 +33,6 @@ pve_linstor_db_pool: "{{ pve_linstor_ssd_pool }}"
 pve_linstor_controller_vip: ""
 pve_linstor_controller_vip_prefix: 24
 
-# --- Storage pools ---
 # SSD = VM disks (fast). Built from the space the installer left free beyond the
 # 60G `pve` VG: ~107G on pve1's SATA SSD, ~178G on the ThinkCentres' NVMe.
 pve_linstor_ssd_vg: vg_ssd
@@ -46,7 +44,6 @@ pve_linstor_hdd_vg: vg_hdd
 pve_linstor_hdd_pool: hdd
 pve_linstor_hdd_disk: /dev/sda
 
-# --- Resource groups ---
 # place-count 2 = two replicas across three nodes: survives losing any one node
 # while costing 2x rather than 3x capacity.
 #

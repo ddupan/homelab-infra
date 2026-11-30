@@ -66,11 +66,9 @@ pve_auth_case_sensitive: 0
 # hiccup delete users, their properties, or their ACLs from a live cluster.
 pve_auth_sync_defaults: "scope=both,enable-new=1,remove-vanished=none"
 
-# --- scheduled sync ---
 pve_auth_sync_job: pve-ad-sync
 pve_auth_sync_schedule: "*-*-* 04:11:00"
 
-# --- RBAC ---
 # PVE RENAMES synced groups to "<name>-<realm>", so AD's platform-admins becomes
 # platform-admins-ad. Granting the ACL to "platform-admins" would silently match nothing.
 # The role only adds this ACL; replacing the group means revoking the old grant by hand

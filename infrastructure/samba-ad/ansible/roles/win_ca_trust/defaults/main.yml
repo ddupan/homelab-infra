@@ -1,6 +1,4 @@
 ---
-# win_ca_trust role defaults.
-#
 # Windows counterpart to services/proxmox/ansible/roles/pve_ca_trust: installs the
 # homelab's internal CA into the machine-wide Trusted Root store so browsers and
 # .NET/PowerShell on this box validate certificates issued by OpenBao's pki/ mount.

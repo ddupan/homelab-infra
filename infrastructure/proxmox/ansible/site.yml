@@ -1,6 +1,4 @@
 ---
-# Baseline configuration for the 3-node Proxmox cluster.
-#
 #   ansible-playbook site.yml --check      # dry run first
 #   ansible-playbook site.yml
 #   ansible-playbook site.yml --limit pve2

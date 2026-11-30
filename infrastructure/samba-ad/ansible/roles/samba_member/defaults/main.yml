@@ -11,7 +11,6 @@
 # NetBIOS name of THIS member (<=15 chars, uppercase). Defaults to the short hostname.
 samba_member_netbios_name: "{{ ansible_facts['hostname'] | upper }}"
 
-# --- ID mapping ---------------------------------------------------------------
 # Algorithmic RID backend: deterministic UIDs/GIDs from the AD RID, no RFC2307
 # attributes required. (The DC was provisioned --use-rfc2307, so switching to the
 # `ad` backend for centrally-managed uidNumber/gidNumber is possible later — see README.)
@@ -22,18 +21,15 @@ samba_member_idmap_domain_range: "10000-999999"     # idmap config DOMAIN (rid)
 # `DDUPAN\alice`). Only shadows a local account if an AD user shares its name.
 samba_member_use_default_domain: true
 
-# Shell/home template applied to AD users by winbind.
 samba_member_template_shell: "/bin/bash"
 samba_member_template_homedir: "/home/%U"
 
-# --- Split-DNS ----------------------------------------------------------------
 # The domain member MUST resolve _ldap._tcp / _kerberos._udp SRV records for the
 # realm to discover the DC. The LAN router does NOT forward ad.ddupan.top here, so
 # route just the realm to the DC via a systemd-resolved drop-in. Set false if your
 # resolver already answers realm SRV lookups.
 samba_member_configure_split_dns: true
 
-# --- Packages -----------------------------------------------------------------
 # Deliberately NO libpam-winbind: this is a fileserver join, not an OS-login join.
 # libnss-winbind IS included so `getent passwd` / `ls -l` resolve AD owners.
 #
@@ -52,7 +48,6 @@ samba_member_packages:
   - smbclient
   - ldb-tools
 
-# --- Preserved shares ---------------------------------------------------------
 # Custom shares carried over verbatim from the pre-join standalone smb.conf.
 # [printers]/[print$] and the Cockpit `include` are emitted by the template itself.
 samba_member_shares:

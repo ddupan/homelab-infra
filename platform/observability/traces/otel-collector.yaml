@@ -172,7 +172,6 @@ spec:
     - { name: otlp-public, port: 4319, targetPort: 4319 }
     - { name: metrics, port: 8888, targetPort: 8888 }
 ---
-# Self-scrape the collector's own telemetry into VictoriaMetrics.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:

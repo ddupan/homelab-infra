@@ -209,7 +209,6 @@ spec:
     - github_actions:base_ref:main
     - github_actions:event_name:pull_request
 ---
-# Terraform apply on main.
 apiVersion: spire.spiffe.io/v1alpha1
 kind: ClusterStaticEntry
 metadata:

@@ -21,7 +21,6 @@ sidecar:
     provider:
       foldersFromFilesStructure: true
 
-# --- Provisioned datasources ---
 datasources:
   datasources.yaml:
     apiVersion: 1
@@ -51,7 +50,6 @@ datasources:
         # VictoriaTraces (VTSingle CR) exposes a Jaeger-compatible query API under /select/jaeger.
         url: http://vtsingle-main.monitoring.svc:10428/select/jaeger
 
-# --- Persistence on OpenEBS ZFS ---
 persistence:
   enabled: true
   storageClassName: localpv-zfs-ceph

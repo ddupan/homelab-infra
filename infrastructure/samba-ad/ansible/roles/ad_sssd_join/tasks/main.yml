@@ -80,7 +80,6 @@
 - name: Flush handlers before verifying
   ansible.builtin.meta: flush_handlers
 
-# --- verification: prove the join actually resolves a domain user ------------
 - name: Verify a domain user resolves through NSS
   ansible.builtin.command: "id {{ ad_sssd_verify_user | default('Administrator') }}"
   register: _id

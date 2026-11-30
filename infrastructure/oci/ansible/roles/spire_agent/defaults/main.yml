@@ -4,7 +4,6 @@
 # OCI hosts ever join Cinc (#642).
 
 spire_agent_version: 1.15.3
-# Map Ansible's architecture name to the release naming (aarch64 -> arm64).
 spire_agent_arch: "{{ {'aarch64': 'arm64', 'x86_64': 'amd64'}[ansible_architecture] }}"
 # From spire-<v>-linux-<arch>-musl_sha256sum.txt, cross-checked with the GitHub asset digest.
 spire_agent_sha256:

@@ -1,7 +1,6 @@
 # Human login is auth/oidc-sso (iam-login, sso.ddupan.top), declared with its client in
 # apps/iam-login/terraform/clients.tf. The Authelia mount auth/oidc was retired on 2026-10-09.
 
-# ── Kubernetes auth: the External Secrets Operator ─────────────────────────
 # The BACKEND itself (auth/kubernetes/config) is NOT managed here — it needs the
 # cluster CA and a long-lived reviewer JWT, which is key material Terraform must
 # not hold. That stays in ../ansible (openbao_bootstrap/tasks/auth_kubernetes.yml),

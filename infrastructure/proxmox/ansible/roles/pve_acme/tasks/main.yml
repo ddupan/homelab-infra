@@ -6,7 +6,6 @@
 # our job -- pve-daily-update.timer runs `pvenode acme cert renew` once a day and
 # PVE reissues when the cert is inside 30 days of expiry.
 
-# --- Preconditions -----------------------------------------------------------
 # The standalone plugin binds :80 for the challenge. If something else holds it,
 # the order fails deep inside pvenode with a confusing error, so check up front.
 - name: Check that port 80 is free for the http-01 challenge
@@ -26,7 +25,6 @@
       bind it and the order would fail. Free the port or switch to a dns-01 plugin.
     quiet: true
 
-# --- ACME account (cluster-wide, registered once) ----------------------------
 # /etc/pve/priv/acme/ is on the pmxcfs, so the account is shared by all three
 # nodes. Guarding on the file -- rather than run_once -- is deliberate: this play
 # uses serial: 1, where each host is its own batch and run_once would therefore
@@ -54,7 +52,6 @@
   when: not _acme_account.stat.exists
   changed_when: true
 
-# --- Per-node domain config --------------------------------------------------
 # Written to /etc/pve/nodes/<node>/config as an `acmedomain0:` line. That file
 # does not exist until the first `pvenode config set`, hence the default('').
 - name: Read the node config
@@ -76,7 +73,6 @@
   when: _want not in (_node_cfg.content | default('') | b64decode)
   changed_when: true
 
-# --- Certificate -------------------------------------------------------------
 # Order only when there is no usable cert already. Checking the ISSUER rather
 # than mere existence means a leftover self-signed or previously-Let's-Encrypted
 # pveproxy-ssl.pem gets replaced, while our own cert is left alone for PVE's
@@ -104,7 +100,6 @@
     or pve_acme_domain not in _current_cert.stdout
   changed_when: true
 
-# --- Renewal -----------------------------------------------------------------
 # This timer is what keeps the cert alive; without it the cert simply expires in
 # place. Enabled by default on PVE, asserted here so the guarantee is explicit
 # rather than assumed.

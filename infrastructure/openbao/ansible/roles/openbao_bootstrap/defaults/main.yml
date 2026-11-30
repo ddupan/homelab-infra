@@ -19,10 +19,8 @@ openbao_cli_env:
   BAO_CACERT: "{{ openbao_tls_dir }}/cert.pem"
   BAO_TOKEN: "{{ openbao_token }}"
 
-# --- KV v2 (static agent secrets) ---
 openbao_kv_path: "kv"
 
-# --- SSH certificate authority (short-lived agent certs) ---
 openbao_ssh_mount: "ssh-client-signer"
 # Name of the issuer the first bootstrap generates (ed25519). Hosts trust issuers by ref,
 # see openbao_ssh_ca_issuers in roles/openbao_ssh_ca_trust.
@@ -56,7 +54,6 @@ openbao_k8s_reviewer_jwt: "{{ vault_openbao_k8s_reviewer_jwt | default('') }}"
 openbao_k8s_agent_sa: "ai-agent"
 openbao_k8s_agent_ns: "agents"
 
-# --- PKI (internal TLS; can replace the self-signed listener cert) ---
 openbao_pki_mount: "pki"
 openbao_pki_ca_cn: "ddupan.top Internal CA"
 openbao_pki_max_lease_ttl: "87600h"        # 10y

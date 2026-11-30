@@ -212,8 +212,6 @@ class Modem:
         self.incoming = None  # same, while the phone is ringing
         self.autoanswer = asyncio.Event()
 
-    # -- DTE plumbing ------------------------------------------------------
-
     async def reply(self, text):
         # V1 is verbose words, V0 is the numeric code. Both are in the wild.
         log.info("DCE< %s", text)
@@ -262,8 +260,6 @@ class Modem:
                 buf[-1:] = b""
             else:
                 buf += b
-
-    # -- command mode ------------------------------------------------------
 
     async def command(self, line):
         log.info("DTE> %s", line)
@@ -414,8 +410,6 @@ class Modem:
                     pass
                 setattr(self, slot, None)
         await self._hook()
-
-    # -- data mode ---------------------------------------------------------
 
     async def online(self):
         """Pump both directions until +++ escapes or the far end drops.

@@ -1,6 +1,4 @@
 ---
-# Jumbo frames on the LAN.
-#
 # VERIFIED 2026-07-25: the unmanaged switch passes 8972-byte payloads with DF set
 # between all three nodes, so jumbo works despite there being no managed switch.
 #

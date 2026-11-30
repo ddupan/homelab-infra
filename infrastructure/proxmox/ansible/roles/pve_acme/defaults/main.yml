@@ -1,12 +1,9 @@
 ---
-# pve_acme role defaults.
-#
 # Gives pveproxy (the :8006 web UI) a real certificate from the homelab's own CA,
 # using PVE's BUILT-IN ACME client rather than a bolted-on lego/certbot. PVE then
 # owns the whole lifecycle itself: it writes the cert, restarts pveproxy, and
 # renews daily via pve-daily-update.timer. Nothing extra to install or babysit.
 
-# --- Which certificate this role touches -------------------------------------
 # ONLY /etc/pve/local/pveproxy-ssl.pem -- the optional override pveproxy serves.
 #
 # It must NEVER be confused with /etc/pve/local/pve-ssl.pem, which is signed by
@@ -17,7 +14,6 @@
 # exactly the untrusted-cert warning this role exists to remove.
 pve_acme_cert_file: /etc/pve/local/pveproxy-ssl.pem
 
-# --- CA / directory ----------------------------------------------------------
 # OpenBao's internal PKI, via the ROLE-SCOPED ACME directory (same endpoint shape
 # as samba-ad's samba_ad_acme role). The role scope matters for security: the
 # unscoped /v1/pki/acme/directory would fall back to whatever
@@ -42,7 +38,6 @@ pve_acme_account: default
 # OpenBao ignores the contact address, but the ACME protocol requires one.
 pve_acme_email: panxiao81@outlook.com
 
-# --- Challenge ---------------------------------------------------------------
 # "standalone" is PVE's built-in http-01 plugin: it starts a throwaway listener on
 # port 80 for the duration of the challenge. That works here -- and would NOT work
 # against Let's Encrypt -- because bao is on the same flat LAN, resolves

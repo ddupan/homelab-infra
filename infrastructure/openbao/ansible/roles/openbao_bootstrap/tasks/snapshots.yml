@@ -1,5 +1,4 @@
 ---
-# Automated Raft snapshots via a systemd timer + a scoped periodic token.
 
 - name: Write the snapshot policy (read raft snapshots only)
   ansible.builtin.command: "bao policy write snapshot -"

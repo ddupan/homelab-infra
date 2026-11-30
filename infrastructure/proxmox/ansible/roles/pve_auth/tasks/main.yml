@@ -127,7 +127,6 @@
     msg: "{{ _realm_after.stdout | from_json | selectattr('realm', 'equalto', pve_auth_realm) | list }}"
   run_once: true
 
-# --- initial sync ----------------------------------------------------------
 - name: Dry-run the sync first
   # Proves the bind and filters work, and shows what WOULD be imported, without
   # writing to user.cfg.
@@ -153,7 +152,6 @@
   changed_when: true
   run_once: true
 
-# --- scheduled sync --------------------------------------------------------
 - name: List existing realm-sync jobs
   ansible.builtin.command:
     cmd: "pvesh get /cluster/jobs/realm-sync --output-format json"
@@ -173,7 +171,6 @@
   when: pve_auth_sync_job not in (_jobs.stdout | from_json | map(attribute='id') | list)
   run_once: true
 
-# --- RBAC ------------------------------------------------------------------
 - name: Read current ACLs
   ansible.builtin.command:
     cmd: "pveum acl list --output-format json"

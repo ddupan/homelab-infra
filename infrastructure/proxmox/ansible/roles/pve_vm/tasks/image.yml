@@ -1,6 +1,4 @@
 ---
-# Write a base image onto a freshly created VM disk.
-#
 # ⚠️ Deliberately NOT `qm importdisk`. On this LINSTOR/DRBD storage it reported
 # success ("transferred 3.5 GiB", exit 0) but left ZEROS where the partition
 # table belongs, producing a silently unbootable disk. `qemu-img convert`

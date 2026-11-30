@@ -10,7 +10,6 @@
     name: python3-cryptography
     state: present
 
-# --- Internal CA ---
 - name: CA private key
   community.crypto.openssl_privatekey:
     path: /var/lib/samba/private/tls/ca-key.pem
@@ -37,7 +36,6 @@
     mode: "0644"
   notify: restart samba-ad-dc
 
-# --- Server (LDAPS) cert signed by our CA ---
 - name: Server private key
   community.crypto.openssl_privatekey:
     path: /var/lib/samba/private/tls/key.pem

@@ -1,5 +1,4 @@
 ---
-# samba_ad_dc role defaults — override in group_vars/host_vars.
 # Secrets (samba_ad_admin_password) MUST come from an Ansible Vault file, not here.
 
 samba_ad_realm: "AD.EXAMPLE.COM"        # DNS realm, uppercase. Delegated subdomain you own.

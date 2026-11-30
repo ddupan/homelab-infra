@@ -1,5 +1,4 @@
 ---
-# SSH certificate authority: sign short-lived client certs for the ai-agent role.
 
 - name: Enable the SSH secrets engine at {{ openbao_ssh_mount }}/
   ansible.builtin.command: "bao secrets enable -path={{ openbao_ssh_mount }} ssh"

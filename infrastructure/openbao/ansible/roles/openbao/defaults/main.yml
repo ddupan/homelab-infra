@@ -2,23 +2,19 @@
 # openbao role defaults — override in group_vars/host_vars.
 # Secrets (openbao_transit_token) MUST come from an Ansible Vault file, not here.
 
-# --- Release ---
 # renovate: datasource=github-releases depName=openbao/openbao
 openbao_version: "2.7.3"
 openbao_download_checksum: ""           # "sha256:..."  REQUIRED — set in group_vars
 openbao_download_url: "https://github.com/openbao/openbao/releases/download/v{{ openbao_version }}/openbao_{{ openbao_version }}_linux_amd64.tar.gz"
 
-# --- Service account ---
 openbao_user: "openbao"
 openbao_group: "openbao"
 
-# --- Paths ---
 openbao_bin: "/usr/local/bin/bao"
 openbao_config_dir: "/etc/openbao"
 openbao_tls_dir: "/etc/openbao/tls"
 openbao_data_dir: "/opt/openbao/data"   # integrated Raft storage
 
-# --- Identity / addresses ---
 openbao_fqdn: "bao.example.com"
 openbao_lan_ip: "10.10.10.10"
 openbao_api_port: 8200
@@ -74,7 +70,6 @@ openbao_pkcs11_escrow_dest: "{{ playbook_dir }}/../tpm-seal-key.gpg"
 # the recovery itself, then set it back.
 openbao_disable_unauthed_generate_root: true
 
-# --- Optional host firewall ---
 openbao_manage_firewall: false
 openbao_allowed_cidrs:
   - "100.64.0.0/10"

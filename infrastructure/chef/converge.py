@@ -123,7 +123,6 @@ def parse_omnitruck(text):
     return meta["url"].strip(), meta["sha256"].strip()
 
 
-# ── controller side ─────────────────────────────────────────────────────────────
 
 def export_archives(policies, workstation, out):
     # With a lock present `cinc install` only fetches the pinned revisions into the
@@ -156,7 +155,6 @@ def cinc_package(platform, version):
     return path
 
 
-# ── node side ───────────────────────────────────────────────────────────────────
 
 class Node:
     def __init__(self, n, identity):

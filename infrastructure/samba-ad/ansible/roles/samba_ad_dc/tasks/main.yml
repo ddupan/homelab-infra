@@ -41,7 +41,6 @@
     state: started
     enabled: true
 
-# --- Stop conflicting daemons --------------------------------------------------
 - name: Disable distro smbd/nmbd/winbind (AD DC uses the unified samba service)
   ansible.builtin.systemd:
     name: "{{ item }}"
@@ -59,7 +58,6 @@
     name: samba-ad-dc
     masked: false
 
-# --- Provision the domain (guarded) --------------------------------------------
 - name: Check whether the domain is already provisioned
   ansible.builtin.stat:
     path: /var/lib/samba/private/sam.ldb
@@ -85,7 +83,7 @@
       - "--adminpass={{ samba_ad_admin_password }}"
       - "--option=dns forwarder = {{ samba_ad_dns_forwarder }}"
     creates: /var/lib/samba/private/sam.ldb
-  no_log: true   # keep the admin password out of logs
+  no_log: true
 
 - name: 持续管理已初始化域控的 DNS 上游
   ansible.builtin.import_tasks: dns_forwarder.yml
@@ -144,7 +142,6 @@
   ansible.builtin.import_tasks: legacy.yml
   when: samba_ad_legacy_clients | default(false) | bool
 
-# --- Post-provision: reverse DNS zone (optional) -------------------------------
 - name: Create reverse DNS zone
   ansible.builtin.command:
     cmd: >-
@@ -172,7 +169,6 @@
     - "'already exists' not in (ptr_add.stderr | default('')) + (ptr_add.stdout | default(''))"
   no_log: true
 
-# --- KMS auto-activation records (_vlmcs SRV → vlmcsd) --------------------------
 - name: Register the KMS host A record (SRV target)
   ansible.builtin.command:
     cmd: >-
@@ -201,7 +197,6 @@
     - "'already exists' not in (kms_srv.stderr | default('')) + (kms_srv.stdout | default(''))"
   no_log: true
 
-# --- Directory objects and explicitly managed DNS records ----------------------
 - name: Service accounts and RBAC groups
   ansible.builtin.import_tasks: directory_objects.yml
   tags: [directory, accounts]
