@@ -1,6 +1,6 @@
 ---
 # Stage 1 of the infra pipeline: static checks only. No cluster access, no
-# credentials or mutation. It runs only when YAML-related paths change.
+# credentials or mutation. It runs only when YAML, DNS or Terraform paths change.
 #
 # Stages 2 (kubectl --dry-run=server) and 3 (k3d / molecule) come later and DO
 # need cluster access; keep them in separate workflows so a credential problem
@@ -17,6 +17,8 @@ on:
       - '**/*.yaml'
       - '**/*.yml'
       - 'infrastructure/dns/**'
+      - '**/*.tf'
+      - '.github/scripts/tf_roots.py'
       - '.yamllint.yml'
       - '.github/workflows/lint.yml'
   pull_request:
@@ -24,6 +26,8 @@ on:
       - '**/*.yaml'
       - '**/*.yml'
       - 'infrastructure/dns/**'
+      - '**/*.tf'
+      - '.github/scripts/tf_roots.py'
       - '.yamllint.yml'
       - '.github/workflows/lint.yml'
 
@@ -51,3 +55,6 @@ jobs:
         run: |
           uv run infrastructure/dns/generate.py --check
           uv run infrastructure/dns/test_ipam.py
+
+      - name: Every Terraform root is wired or excluded
+        run: uv run .github/scripts/tf_roots.py

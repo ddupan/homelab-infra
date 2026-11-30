@@ -20,8 +20,7 @@ on:
 
 env:
   # 接入 plan/apply 的 root，按依赖顺序：openbao 先于依赖其 PKI/auth 的 etcd、
-  # shared-postgresql 与 incus（凭 pki-incus 签发的短期客户端证书访问）。未接入的
-  # 缺前置条件：动 Entra 租户的 root（ddupan-entra、e5renew）没有 Azure 身份。
+  # shared-postgresql 与 incus（凭 pki-incus 签发的短期客户端证书访问）。
   # tailscale 放最后：policy 改动即时生效，改坏 tag:ci 的规则会切断本 job 后续 root 的 LAN 访问。
   TF_ROOTS: >-
     infrastructure/openbao/terraform
@@ -37,6 +36,14 @@ env:
     infrastructure/gcp-ci/terraform
     infrastructure/azure/terraform
     infrastructure/tailscale/terraform
+  # 不接入的 root，每行 `<root> <原因>`。lint.yml 的 tf_roots.py 要求每个 root 必须在 TF_ROOTS
+  # 或这里二者之一，新 root 不会被悄悄漏掉。
+  TF_ROOTS_EXCLUDED: |
+    apps/e5renew/terraform 改 Entra 租户（Graph），CI 的 Azure 身份是只有 azurerm 权限的托管身份
+    infrastructure/ddupan-entra/terraform 改 Entra 租户（Graph），CI 的 Azure 身份是只有 azurerm 权限的托管身份
+    infrastructure/azure-identity/terraform 管理 CI 自己的 Azure 身份，该身份无权改 homelab-identity 资源组
+    infrastructure/gcp-org/terraform 组织级授权，CI 的 terraform-ci 只有项目权限
+    infrastructure/gcp-billing/terraform pending decision (see PR)
 
   # 耗时几乎全在解压 provider（aws 解压后 789MB），不在 root 数量。同一 job 内各 root 共用一份。
   # 托管 runner 直接从 registry 拉 provider，不经 tailnet 绕回 LAN 的 Artifact Keeper。
