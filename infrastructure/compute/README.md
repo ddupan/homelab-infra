@@ -4,11 +4,13 @@ Ayatori 自建计算后端（Ayatori ADR-0015）的节点：libvirt/LXC 实例�
 按 Ayatori API 收敛。Dev 节点是 PVE 上的 VM（嵌套 KVM）；节点配置由 Cinc 负责（policy
 `../chef/policies/compute-dev.rb`）。
 
-| 主机 | 用途 | PVE | VMID | 地址 | 规格 |
-|---|---|---|---|---|---|
-| compute-dev-1 | 实例 | pve1 | 170 | 10.60.0.50 | 4 核 / 6 GiB / 40 GiB |
-| compute-dev-2 | 实例 | pve2 | 171 | 10.60.0.51 | 2 核 / 2 GiB / 20 GiB |
-| compute-dev-3 | DRBD 仲裁（ADR-0020），不跑实例 | pve3 | 172 | 10.60.0.52 | 1 核 / 1 GiB / 10 GiB |
+PVE 节点、VMID、地址与 CPU/内存/磁盘规格以 `ansible/inventory/hosts.yml` 为准，下表只列角色。
+
+| 主机 | 用途 | PVE |
+|---|---|---|
+| compute-dev-1 | 实例 | pve1 |
+| compute-dev-2 | 实例 | pve2 |
+| compute-dev-3 | DRBD 仲裁（ADR-0020），不跑实例 | pve3 |
 
 - 每台在不同 PVE 节点。pve2、pve3 内存只有 8 GiB，只有 pve1 上的一台给得多。
 - Debian 13 genericcloud，CPU type `host`（嵌套 KVM），开 balloon（下限为一半），根盘在 `pve-rg-hdd`

@@ -8,18 +8,21 @@ k3s 内原 CNPG（`shared-db`）上的应用已于 2026-10-13 全部迁入，CNP
 
 ## 入口与拓扑
 
-| 承载 | 角色 | 数据目录/入口 | 初始预算 |
-| --- | --- | --- | --- |
-| laptop | prod 正常主库 / Patroni | `/var/lib/homelab-postgresql/prod`，192.168.10.127:5432 | ZFS quota 32 GiB；PG MemoryMax 1 GiB |
-| pve1 LXC150 | prod standby，与 etcd 共置 | 同 prod 目录，10.60.0.20:5432 | HDD mp0 16 GiB；容器 1536 MiB |
-| laptop | dev 独立实例 | `/var/lib/homelab-postgresql/dev`，pg-dev.ad.ddupan.top:5433 | ZFS quota 8 GiB；MemoryMax 384 MiB |
-| pve2 LXC151 | pgBackRest 仓库，与 etcd 共置 | `/var/lib/homelab-pgbackrest` | HDD mp0 32 GiB；容器 768 MiB |
-| Ayatori LB | 生产稳定 TCP 入口 | pg-prod.lab.ddupan.top:5432/6432 → VIP（`clusters/ayatori-prod/pg-prod.yaml`） | 按 Patroni `/primary` 只送 primary；原 VyOS HAProxy 已于 2026-11-24 下线 |
+主机、地址、LXC 与数据盘大小以 `ansible/inventory/hosts.yml` 为准；端口、DNS 名、MemoryHigh/Max、
+shared_buffers、max_connections 在 `ansible/inventory/group_vars/all.yml` 的 `pg_profiles`；ZFS
+quota 与 dataset 属性在 `ansible/storage.yml`。下表只列角色。
+
+| 承载 | 角色 |
+| --- | --- |
+| laptop | prod 正常主库 / Patroni |
+| pve1 LXC（etcd-pve1） | prod standby，与 etcd 共置 |
+| laptop | dev 独立实例 |
+| pve2 LXC（etcd-pve2） | pgBackRest 仓库，与 etcd 共置 |
+| Ayatori LB | 生产稳定 TCP 入口：`pg-prod.lab.ddupan.top` → VIP（`clusters/ayatori-prod/pg-prod.yaml`），按 Patroni `/primary` 只送 primary；原 VyOS HAProxy 已于 2026-11-24 下线 |
 
 两个 LXC 的 rootfs 保持 `pve-rg` SSD DRBD，数据盘为 `pve-rg-hdd`。
-laptop ZFS 使用 recordsize=16K、lz4、atime=off。预算不是容量或 SLA 承诺，standby 的 16 GiB
-小于主库 quota，扩容应以较小容量为约束。PG prod/dev 分别为 `pgprod`/`pgdev`，配置和 socket 隔离。
-初始 prod shared_buffers=128 MiB / max_connections=80；dev 为 32 MiB / 30。
+这些大小是初始预算，不是容量或 SLA 承诺；standby 的数据盘小于主库 quota，扩容应以较小容量为约束。
+PG prod/dev 分别以独立 OS 用户运行，配置和 socket 隔离。
 PostgreSQL 主版本为 18（minor 随 PGDG 包更新，现场以 `psql --version` 为准）；Patroni 与
 pgBackRest 版本固定在 `ansible/inventory/group_vars/all.yml`（`pg_patroni_version`、
 `pg_pgbackrest_version`）。

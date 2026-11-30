@@ -61,7 +61,7 @@ files on the box come from two more, so its monitoring is split the same way:
 | what | deployed by | covers |
 |---|---|---|
 | built-in `node-exporter` + `frr-exporter` (`service monitoring prometheus`) | `ansible/vyos.yml` (role `vyos_router`) | host, interfaces, BGP sessions (IX, LB hosts, DN42 iBGP) |
-| `vyos-unit-metrics.timer` → textfile | `ansible/vyos-monitoring.yml` (ssh+python, inventory `vyos_shell`) | frr, kea, pdns-recursor, radvd, chrony |
+| `vyos-unit-metrics.timer` → textfile | `ansible/vyos-monitoring.yml` (ssh+python, inventory `vyos_shell`) | systemd units listed in `ansible/roles/vyos_unit_metrics/defaults/main.yml` (`vyos_unit_metrics_units`), including the two exporters themselves |
 | blackbox: DN42 SOA via `192.168.10.2` | `platform/observability/metrics/probes/probes.yaml` | DN42 resolution (pg-prod and sandbox entry points moved to Ayatori LB) |
 
 Run order: `vyos.yml` (enables the exporters and creates the textfile dir) → `vyos-monitoring.yml`.

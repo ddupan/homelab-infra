@@ -6,14 +6,17 @@ Ansible 管 LXC、etcd 账号与成员增删；独立 Terraform root 管现有 B
 不管理 CA 或秘密值。
 旧 Ansible Vault 不在本次迁移范围。
 
-| 成员 | 承载 | 地址 | 资源 |
-| --- | --- | --- | --- |
-| etcd-pve1 | pve1 新无特权 LXC 150 | 10.60.0.20 | 1 core / 1536 MiB / 8 GiB SSD DRBD |
-| etcd-pve2 | pve2 新无特权 LXC 151 | 10.60.0.21 | 1 core / 768 MiB / 8 GiB SSD DRBD |
-| etcd-pve3 | pve3 LXC 152 | 10.60.0.22 | 取代 etcd-laptop（#570） |
+VMID、地址与 LXC 内存以 `ansible/inventory/hosts.yml` 为准，其余 LXC 参数见
+`ansible/inventory/group_vars/all.yml` 与 `ansible/lxc.yml`；下表只列角色。
+
+| 成员 | 承载 | 说明 |
+| --- | --- | --- |
+| etcd-pve1 | pve1 无特权 LXC | 与 PG prod standby 共置 |
+| etcd-pve2 | pve2 无特权 LXC | 与 pgBackRest 仓库共置 |
+| etcd-pve3 | pve3 LXC | 取代 etcd-laptop（#570） |
 
 资源限额是初始测试预算，不是已测容量。LXC 已增加 PG standby/备份的独立 HDD mp0 与内存上限，生产 PG standby 与备份仓库已启动。
-etcd 自身的 MemoryHigh/MemoryMax 仍为 256/384 MiB。labnet 依赖现有 VyOS 路由；切换 bare-metal 时复用服务角色，更换主机 inventory。
+etcd 自身的 MemoryHigh/MemoryMax 在 homelab-cookbooks 的 `cookbooks/homelab_data/recipes/etcd.rb`（systemd unit）里。labnet 依赖现有 VyOS 路由；切换 bare-metal 时复用服务角色，更换主机 inventory。
 
 ## 接入方式与认证
 
