@@ -20,7 +20,6 @@ configMapGenerator:
 resources:
   - namespaces.yaml
   - helmrepository.yaml
-  - ocirepository-fork.yaml
   - helmrelease-crds.yaml
   - helmrelease.yaml
   - httproute.yaml
