@@ -231,8 +231,8 @@ def run(root, args):
 
     # PowerDNS API key 只有一份，在 kv/k8s/powerdns（ESO 只能读 k8s/，Poweradmin 与
     # external-dns 也用它），所以不按上面的约定复制到 kv/infra/terraform/<root>。
-    # dns 管 zone，incus 注册自己实例的记录。
-    if name in ('dns', 'incus'):
+    # dns 管 zone，incus、azure 注册自己实例的记录。
+    if name in ('dns', 'incus', 'azure'):
         env['PDNS_API_KEY'] = bao_kv('k8s/powerdns')['api_key']
 
     # Cloudflare token 只有一份，在 cloudflared root 的路径下：每多一个 root 多一把 token 就多一份轮换。

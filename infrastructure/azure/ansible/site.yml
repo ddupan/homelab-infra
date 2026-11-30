@@ -1,5 +1,5 @@
 ---
-# Azure VMs: the tunnel endpoint's WireGuard + BGP to vyos-rtr.
+# Azure VMs: the tunnel to vyos-rtr and lab name resolution.
 #   ansible-playbook site.yml --check --diff
 #   ansible-playbook site.yml
 #   ansible-playbook site.yml   # second run must be changed=0
@@ -7,3 +7,8 @@
   hosts: tunnel_endpoints
   roles:
     - vyos_tunnel
+
+- name: Lab name resolution
+  hosts: all
+  roles:
+    - lab_dns

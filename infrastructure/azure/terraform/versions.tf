@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
     }
+    powerdns = {
+      source  = "mmianl/powerdns"
+      version = "~> 2.5"
+    }
     http = {
       source  = "hashicorp/http"
       version = "~> 3.5"
@@ -22,4 +26,11 @@ provider "azurerm" {
   #   az provider register -n Microsoft.Compute / Microsoft.Network / Microsoft.Storage
   resource_provider_registrations = "none"
   features {}
+}
+
+# The VMs register their own lab names (a record lives with whatever creates the
+# thing). API key: PDNS_API_KEY from tf.py. LAN address: only reachable from the LAN
+# or the tailnet, which is where this root runs.
+provider "powerdns" {
+  server_url = "http://192.168.10.127:8053"
 }

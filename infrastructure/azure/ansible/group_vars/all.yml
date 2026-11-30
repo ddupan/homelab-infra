@@ -18,3 +18,5 @@ azure_home_prefixes: [192.168.10.0/24, 10.60.0.0/14]
 # (`show interfaces wireguard wg43 public-key` on vyos-rtr). Empty until the
 # router side exists: the role then only generates our key and stops (first build).
 azure_vyos_public_key: "NBNvEjxDMnOfWgftda71k2LB57S0RyXwuVien2UPqBo="
+# Blocky on the laptop: answers lab.ddupan.top (PowerDNS behind it). Reached via wg43.
+azure_lab_dns: 192.168.10.127

@@ -1,0 +1,25 @@
+---
+# lab.ddupan.top exists only inside the LAN; Azure's resolver cannot answer it. Route just
+# that zone to Blocky on the laptop (through vyos-rtr's wg43); everything else stays on
+# Azure DNS. A routing-only domain (~) keeps this server off the default route, so a dead
+# tunnel breaks lab names only, never general resolution.
+# The Ubuntu cloud image ships no drop-in directory (and --check cannot tell).
+- name: Create the resolved drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Route lab.ddupan.top to Blocky
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/50-lab.conf
+    content: |
+      # Managed by Ansible (infrastructure/azure/ansible, lab_dns).
+      [Resolve]
+      DNS={{ azure_lab_dns }}
+      Domains=~lab.ddupan.top
+    mode: "0644"
+  notify: Restart resolved
+
+- name: Apply the resolver change before anything below needs lab names
+  ansible.builtin.meta: flush_handlers

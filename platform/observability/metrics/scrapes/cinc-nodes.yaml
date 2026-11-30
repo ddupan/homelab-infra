@@ -43,3 +43,8 @@ spec:
     labels:
       node: lb-dev-2
     interval: 30s
+  - targets:
+    - az-amd.lab.ddupan.top:9100
+    labels:
+      node: az-amd
+    interval: 30s

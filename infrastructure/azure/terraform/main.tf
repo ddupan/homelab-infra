@@ -243,3 +243,14 @@ resource "azurerm_subnet_route_table_association" "this" {
   subnet_id      = azurerm_subnet.this.id
   route_table_id = azurerm_route_table.this.id
 }
+
+# Lab names for the VMs' private addresses, reached through vyos-rtr's wg43. Converge,
+# monitoring and the SPIRE node cert (http-01 from Bao) all use these names.
+resource "powerdns_record" "vm" {
+  for_each = local.vms
+  zone     = "lab.ddupan.top."
+  name     = "${each.key}.lab.ddupan.top."
+  type     = "A"
+  ttl      = 300
+  records  = [each.value.ip]
+}
