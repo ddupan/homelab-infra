@@ -1,6 +1,7 @@
 # DNS 声明与权威边界
 
 记录跟着它的 owner 走：谁创建资源，谁在自己的代码里注册名字；没有母资源的主机手动注册。
+不要为了"一览"把记录重新集中到一个文件——那是 AD 时代的折中，2026-10-09 已拆除；同一条规则也是全仓库没有 `terraform_remote_state` 的原因。
 `records.yml` 原是 AD DNS 时代的统一清单，现在只剩 split horizon（生成到 Blocky 与 CoreDNS）；
 地址池已移到 `../network/ipam.yml`：
 

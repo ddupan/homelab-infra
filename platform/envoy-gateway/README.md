@@ -12,7 +12,8 @@ holds **192.168.10.127** (k3s ServiceLB); routing is by `Host` header.
 
 1. an `HTTPRoute` with `parentRefs` → `eg` / `envoy-gateway-system`, `sectionName: https-lab`
 2. DNS: external-dns publishes `<name>.lab.ddupan.top` for routes on that listener by itself.
-   Do not add new `ad.ddupan.top` names (the `https` listener only serves the legacy ones).
+   Do not add new `ad.ddupan.top` names (the `https` listener only serves the legacy ones);
+   `*.ad.ddupan.top` is only for machines actually joined to AD.
 3. **a health probe**: add the service's health endpoint (one that answers `200` without a
    redirect — not `/` if that bounces to a login page) to `lan-https` in
    `../observability/metrics/probes/probes.yaml`. Without it, nothing notices when the route
@@ -35,6 +36,14 @@ No authentication either: the Gateway has no forward-auth. An app that needs log
 AD-group access control does it itself, as an OIDC client of iam-login
 (`../../apps/iam-login/`, `sso.ddupan.top`). The Authelia forward-auth that used to
 live here went with Authelia's retirement (2026-10-11).
+
+An app with **no login at all** (e.g. `weed admin`) gets one at the gateway instead: an
+Envoy Gateway `SecurityPolicy` with `oidc` against iam-login plus a `groups` claim rule, and a
+NetworkPolicy so the port is reachable only from Envoy — copy
+`apps/seaweedfs/securitypolicy-admin.yaml`. No oauth2-proxy. ⚠ Keep its explicit
+`authorizationEndpoint`/`tokenEndpoint`: without them EG fetches discovery once, never
+retries, and a failed fetch silently drops the OIDC filter (policy `Accepted=False`, users see
+"Jwt is missing").
 
 ## Why not Contour
 

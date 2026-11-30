@@ -104,6 +104,7 @@ LB 主机接入 VyOS：
 ## IPAM
 
 IPAM 只维护**地址池**；"哪个地址被谁占用"以 DNS 为准。
+NetBox 于 2026-10-04 评估后退役：它只是没人读的派生镜像，对单节点又太重。不要再引入 UI 形式的 SoT。
 
 - `ipam.yml`：网段、DHCP 池与预留段（`ranges`，单个租约不归 IPAM 管），以及没有 A 记录的
   地址（`addresses`：路由器、网关、自行向 AD 注册的域成员、AP、laptop）。

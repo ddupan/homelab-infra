@@ -17,6 +17,24 @@ KV, PKI, transit) — the root-of-trust for AI agents and internal TLS.
   Tailscale.
 - **Integrated Raft storage** — no external DB.
 
+## Rebuild order — bao comes first
+
+The chain is deliberately rooted in one hardware key:
+
+1. **repo + YubiKey** → `gpg -dq .vault_pass.gpg > .vault_pass` (encrypted to cv25519
+   `5A6A04D1B216C64E`, the [E] subkey of `0166F47B5400ECC2`; **expires 2027-04-07** — re-encrypt
+   when the subkey rotates).
+2. `.vault_pass` decrypts `infrastructure/openbao/ansible/group_vars/all/vault.yml` → provision +
+   bootstrap bao. **infrastructure/openbao/ must never read its own secrets from bao** —
+   `vault_openbao_cf_dns_token` gets bao its TLS cert — which is why it stays on ansible-vault
+   while everything later may use `community.hashi_vault` lookups.
+3. bao up → ESO syncs every Kubernetes Secret; other projects look secrets up directly.
+
+The bao root token is PGP-wrapped to the same key (`gpg -dq`, touch YubiKey) — see
+`infrastructure/openbao/ansible/bootstrap-openbao.yml`. A copy of the vault password at
+`kv/infra/ansible-vault` is convenience only (it is *inside* the thing being recovered);
+`.vault_pass.gpg` is the authoritative recovery path.
+
 ## Layout
 
 ```
@@ -189,7 +207,7 @@ tpm2-pkcs11, with an RSA-2048 key that is **imported, not generated in the TPM**
 
 - Raft stores ONE seal-wrapped root key, so every node (and every `raft join`) needs the
   SAME seal key. The YubiKey escrow `tpm-seal-key.gpg` is how a new node or a replacement
-  TPM gets it, and it keeps the YubiKey as the root of trust (CLAUDE.md "Rebuild order").
+  TPM gets it, and it keeps the YubiKey as the root of trust ([Rebuild order](#rebuild-order--bao-comes-first)).
 - With auto-unseal the Shamir key becomes a **recovery key: it can no longer decrypt
   anything**. Losing the TPM AND the escrow means losing the data.
 - Only one seal is active. The phone (teekms) was the alternative; it adds a device, WiFi

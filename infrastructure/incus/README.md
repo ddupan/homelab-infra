@@ -15,6 +15,7 @@ ANSIBLE_LOCAL_TEMP=/tmp/ansible-incus ansible-playbook -i infrastructure/incus/a
 
 ## 管理边界
 
+- Incus 用于 LXC 与新建 Linux VM；libvirt VM 与裸机 k3s 保留不迁。重启 `incus.service` 对运行中的实例安全（`KillMode=process`）。
 - `site.yml` 管安装；`access.yml` 管 Web UI/OIDC 入口。不执行 `incus admin init`，不创建存储池、profile、实例或受管网络。
 - 保留 libvirt VM、k3s、现有 bridge、路由和防火墙配置；不引入 OVN/SDN/LB。
 - HTTPS listener 为 `192.168.10.127:8443`，域名入口经现有 Envoy；不新增 `incus-admin` 成员。本地 `sudo incus` 保留为恢复入口。
@@ -115,7 +116,7 @@ Terraform 通过 `cloud-init.network-config` 配置静态地址：Dev `192.168.1
 Prod `192.168.10.12`（`ayatori-{dev,prod}.lab.ddupan.top`）。地址只在 `terraform/main.tf`
 声明一次，同一 root 用它写 cloud-init 并注册 lab 记录；须位于
 NEC IX DHCP 池（`.128–.250`）之外，新地址先用 `generate.py --next-free` 查空闲。
-本地运行需 Bao 能读 `kv/k8s/powerdns`（`run.py` 取 API key）。⚠ 镜像模板只在创建/复制时渲染 cloud-init seed，
+本地运行需 Bao 能读 `kv/k8s/powerdns`（`run.py` 取 API key）。⚠ 镜像模板只在创建/复制时渲染 cloud-init seed（`when: [create, copy]`），编辑已有实例的 `cloud-init.*` 不起作用；
 对已有实例改地址不会生效（重启、`cloud-init clean` 都不行），只能重建实例。
 
 SSH 全部由 cloud-init 完成：安装 openssh-server，创建 `panxiao81`（`ansible/files/panxiao81.pub`
@@ -140,11 +141,11 @@ cloud-init 用户设置主要在首次启动执行，修改声明不能替代后
 
 state 在 S3 `tfstate` bucket 的 `incus/terraform.tfstate`，原生 lockfile 加锁；2026-10-04 由本地
 backend 经 `init -migrate-state` 迁入。`run.py` 与 etcd 相同，凭据只在内存中传给子进程。
-本 root 由 CD 接管（`.github/workflows/terraform.yml`）：PR 上 plan 并评论，合并到 main 后 apply；
+本 root 在 `TF_ROOTS` 中，由 CD 接管（`.github/workflows/terraform.yml`）：PR 上 plan 并评论，合并到 main 后 apply；
 main 即期望状态，手工改动会被回滚。CI 经 `https://192.168.10.127:8443` 访问，每次调用由
 `.github/scripts/tf.py` 向 Bao `pki-incus/issue/ci-terraform` 现签 30 分钟客户端证书；Incus 凭
 `server.ca`（`ansible/access.yml` 从 Bao 下发）与 `core.trust_ca_certificates` 信任它，不入信任列表，
-过期即失效。这张证书等同 Incus 完整管理权限，即 laptop root。`terraform/server.crt` 是 Incus 自签
+过期即失效。这张证书等同 Incus 完整管理权限，即 laptop root。⚠ 因此 `pki-incus` 是独立 root，**永远不要挂到 `pki/` 之下**：`core.trust_ca_certificates=true` 让该 CA 签出的任何未过期证书都是完整管理员。`server.ca` 由 Ansible（`access.yml`）下发，CI 不能给自己授权。`terraform/server.crt` 是 Incus 自签
 服务器证书的公钥，CI 以它固定校验服务器（2036-09 到期，重新生成后须更新）。laptop 本地仍可经
 Unix socket 运行上面的命令。
 实例和池启用 `prevent_destroy`；删除需显式审阅，不能通过移走整个资源块绕过保护。

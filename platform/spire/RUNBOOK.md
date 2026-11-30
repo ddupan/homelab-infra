@@ -257,6 +257,9 @@ export BAO_TOKEN="$(printf '%s' "$LOGIN_RESPONSE" | jq -er '.auth.client_token')
 ```
 
 不要在 shell 中启用 `set -x`，不要 `echo "$JWT_SVID"` 或输出完整 login response。
+`spire-agent api fetch jwt -output json` 返回的每个响应块都含 `svids` 与 `bundles`：先私下捕获
+stdout 并检查类型再取字段；响应本身已是数组时 `list(response)` 会打印完整 token。不要通过打印
+容器对象来查看凭据，也不要把取到的 JWT 放进命令参数或 Pod 日志。
 cleanup 阶段可以尽力主动吊销；短 TTL 仍是主要安全边界：
 
 ```bash

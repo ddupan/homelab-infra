@@ -29,6 +29,8 @@ would be wiped by the next `add system image`.
 All three nodes now fence through their hardware watchdog: on 2026-11-29 each was
 checked to have `iTCO_wdt` / `sp5100_tco` loaded (per the table below), `softdog`
 blacklisted, and to have been rebooted since the config was written.
+A rebuilt node is back on `softdog` — which cannot fence a frozen kernel — until it is
+rebooted after `ha.yml` or hand-swapped.
 
 Background — why softdog was not enough: `softdog` is a **software** watchdog, a kernel
 timer, so **it cannot fire when the kernel itself is frozen**. That was the failure that
