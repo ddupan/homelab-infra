@@ -49,7 +49,7 @@ resource "oci_core_instance" "k0s" {
 
   source_details {
     source_type             = "image"
-    source_id               = "ocid1.image.oc1.ap-osaka-1.aaaaaaaak3n67s4iohm2uypglklk2kdy372zheoxdnirhm3tvmlegb5zn55a" # Canonical-Ubuntu-24.04-aarch64-2026.11.05-0
+    source_id               = "ocid1.image.oc1.ap-osaka-1.aaaaaaaaalrlfvsyljnb3qdc4ri3gh4u7e34ykwemocpzpr7dzjexuqlvrka" # Canonical-Ubuntu-26.04-aarch64-2026.11.05-0
     boot_volume_size_in_gbs = 50
     boot_volume_vpus_per_gb = 10
   }

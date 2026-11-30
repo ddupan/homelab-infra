@@ -34,6 +34,9 @@ runcmd:
     # apiserver 6443 从 LAN 报 no route to host，Pod 转发也被拒。入站由 security list + NSG 管，删掉这两条。
     # 169.254（实例元数据）的 REJECT 是 Oracle 有意保留的，不动。
     set -eu
-    sed -i '/-j REJECT --reject-with icmp-host-prohibited/d' /etc/iptables/rules.v4
+    # 镜像换代时规则文件可能不在了（nftables 等），没有就跳过，不让 runcmd 失败。
+    if [ -f /etc/iptables/rules.v4 ]; then
+      sed -i '/-j REJECT --reject-with icmp-host-prohibited/d' /etc/iptables/rules.v4
+    fi
     while iptables -D INPUT -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
     while iptables -D FORWARD -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
