@@ -127,8 +127,10 @@ vyos_owned_paths:
   - protocols bgp
   - policy
   - nat
-  - service ssh (?:port|trusted-user-ca)
-  - pki openssh bao-ssh-user-ca   # unused since the ed25519 CA; owned so the old entry is deleted
+  # Not trusted-user-ca: enforce refuses to delete under `service ssh`, so owning it fails the run
+  # once it leaves the template. The old pki openssh + trusted-user-ca pair was removed by hand
+  # (openbao README "Rotating the SSH CA").
+  - service ssh port
   - system login user vyos authentication public-keys bao-ca-\S+
   - service monitoring prometheus
   - service dhcp-server
