@@ -18,6 +18,8 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
 - VCN `10.0.0.0/16`，公共子网 `10.0.0.0/24`，默认路由经 Internet Gateway；
   入站保留 TCP 22、UDP 41641、ICMP type 3/code 4，出站全部允许。
 - 配额语句为 A1 4 核 / 24 GB（PAYG 账户仍按旧额度免费，2026-11 实测，见 `quota.tf` 注释）、10 个卷、200 GB 总存储限制；这些语句不是费用保证。
+- k0s 节点（`k0s.tf`，目前只有 `k0s-1` 10.0.0.11）和 MySQL.Free（`mysql.tf`）按 `docs/oci-migration-design.md` 建；
+  MySQL 管理员密码在 Bao `kv/infra/terraform/oci` 的 `mysql_admin_password`。
 - Bucket 自身不在 state 内，不由此根模块管理。
 - 费用告警不用 OCI Budget：`platform/observability/metrics/exporters/cloud-cost.yaml` 经 `finops.tf` 的
   只读用户读 Usage API，告警走 Alertmanager。账户已升级 PAYG，Always Free 之外的用量直接计费。

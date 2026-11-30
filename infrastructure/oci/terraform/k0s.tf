@@ -1,0 +1,78 @@
+# k0s 集群节点（docs/oci-migration-design.md）。两台都是 controller+worker，控制面状态在 MySQL.Free
+# 的 kine 里，节点本身可重建，所以不设 prevent_destroy。
+# 现在只有 k0s-1：k0s-2 要等 homelab-vm（Gitea 等）迁进集群、释放它的 A1 2/12 和 100 GB 启动盘后再加，
+# 在下面的 map 里加一行即可。
+locals {
+  k0s_nodes = {
+    "k0s-1" = { private_ip = "10.0.0.11" }
+  }
+}
+
+resource "oci_core_instance" "k0s" {
+  for_each = local.k0s_nodes
+
+  availability_domain = oci_core_instance.vm.availability_domain
+  compartment_id      = var.compartment_ocid
+  display_name        = each.key
+  shape               = "VM.Standard.A1.Flex"
+
+  shape_config {
+    ocpus         = 2
+    memory_in_gbs = 12
+  }
+
+  # 公网 IP 只用于出站（镜像、GitHub）；入站由 security list + NSG 限制，公网入口以后走 NLB。
+  create_vnic_details {
+    subnet_id        = oci_core_subnet.public.id
+    assign_public_ip = true
+    hostname_label   = each.key
+    display_name     = each.key
+    private_ip       = each.value.private_ip
+    nsg_ids          = [oci_core_network_security_group.k0s.id]
+  }
+
+  metadata = {
+    ssh_authorized_keys = var.instance_metadata["ssh_authorized_keys"]
+  }
+
+  # 镜像写死，不用 data source：新镜像发布不能导致节点被替换。
+  # 50 GB 是 OCI 启动盘下限，也是 200 GB 免费块存储里分给每个节点的份额。
+  source_details {
+    source_type             = "image"
+    source_id               = "ocid1.image.oc1.ap-osaka-1.aaaaaaaak3n67s4iohm2uypglklk2kdy372zheoxdnirhm3tvmlegb5zn55a" # Canonical-Ubuntu-24.04-aarch64-2026.11.05-0
+    boot_volume_size_in_gbs = 50
+    boot_volume_vpus_per_gb = 10
+  }
+}
+
+resource "oci_core_network_security_group" "k0s" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.vcn.id
+  display_name   = "k0s"
+}
+
+# 节点之间：apiserver、konnectivity、kubelet、CNI overlay。subnet 的 security list 不放行 VCN 内部流量。
+resource "oci_core_network_security_group_security_rule" "k0s_intra" {
+  network_security_group_id = oci_core_network_security_group.k0s.id
+  direction                 = "INGRESS"
+  protocol                  = "all"
+  source                    = oci_core_network_security_group.k0s.id
+  source_type               = "NETWORK_SECURITY_GROUP"
+  stateless                 = false
+  description               = "k0s node to node"
+}
+
+# 节点去 LAN（laptop 的 SPIRE server、Bao、lab DNS）经 AMD 转发，要过 AMD 的 NSG。同 arm_routed_home。
+resource "oci_core_network_security_group_security_rule" "k0s_routed_home" {
+  network_security_group_id = oci_core_network_security_group.wireguard.id
+  direction                 = "INGRESS"
+  protocol                  = "all"
+  source                    = oci_core_network_security_group.k0s.id
+  source_type               = "NETWORK_SECURITY_GROUP"
+  stateless                 = false
+  description               = "k0s traffic routed home via AMD"
+}
+
+output "k0s_nodes" {
+  value = { for k, v in oci_core_instance.k0s : k => { id = v.id, private_ip = v.private_ip, public_ip = v.public_ip } }
+}

@@ -50,3 +50,9 @@ variable "cloudflare_zone_id" {
   type        = string
   description = "ddupan.top 的 Cloudflare zone ID"
 }
+
+variable "mysql_admin_password" {
+  type      = string
+  sensitive = true
+  # CI 由 tf.py 从 Bao kv/infra/terraform/oci 注入。OCI 要求 8–32 位，含大小写、数字和特殊字符。
+}
