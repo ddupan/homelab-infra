@@ -365,7 +365,10 @@ current default's id (`bao read ssh-client-signer/config/issuers`):
      Run it **on the laptop**: its inventory entry is `ansible_connection: local`.
    - Cinc: merge the cookbook PR and its release PR, bump `homelab_base` in
      `../chef/policies/*.rb` + locks; `chef.yml` why-runs on the PR and converges on merge.
-   - `cd ../proxmox/ansible && ansible-playbook vyos.yml --check --diff`, then apply.
+   - `cd ../proxmox/ansible && ansible-playbook vyos.yml --check --diff`, then apply. Once, on the
+     router, drop the old single-CA trust (`match: enforce` will not delete under `service ssh`):
+     `configure`, `delete service ssh trusted-user-ca`, `delete pki openssh bao-ssh-user-ca`,
+     `commit`, `save`.
    - router-nixos: rebuild the PoC (its README).
 
    Check on a host: `ssh-keygen -lf /etc/ssh/openbao_user_ca.pub` lists two keys (RSA and ED25519).
@@ -389,8 +392,6 @@ current default's id (`bao read ssh-client-signer/config/issuers`):
    bao delete ssh-client-signer/issuer/OLD
    ```
 
-   VyOS's `pki openssh bao-ssh-user-ca` entry was removed in step 2; its owned path in
-   `vyos_router` can go with OLD.
 
 ## Operational notes
 
