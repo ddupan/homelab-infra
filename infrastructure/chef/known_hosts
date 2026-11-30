@@ -14,3 +14,5 @@ dc1.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmwby83wEwYK8mt05ZCtZCxC
 compute-dev-1.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC5OuKh7sVZl5r2ZMMyvO5xszrKM6SoB+Y05yRdiGZVN
 compute-dev-2.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAkIXexQ5222qBQUEWJRs1KzLibSoZPHKbPwenRFJ820
 compute-dev-3.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOvzT+kbsL+ZDioq3zHS3ac6CB/KyMggEXu2I7lctSJ0
+az-amd.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM7c/TQfSszE3ypjaTHA0DDs2hfPTFBv9PLbKSusIh6C
+az-arm.lab.ddupan.top ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKr5Ot0p/zIrR+7zsfKw5K4i0O0jvWF2KMH804O6oDv

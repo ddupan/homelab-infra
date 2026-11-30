@@ -124,6 +124,22 @@ def run_gcp(root, args, env):
         return subprocess.run(['terraform', f'-chdir={root}', *args], env=env).returncode
 
 
+def run_azure(root, args, env):
+    """用 SPIRE JWT-SVID（aud azure）经 Entra federated credential 以托管身份 terraform 运行
+    （infrastructure/azure-identity/terraform）。关掉 Azure CLI，不会退回到人的 az login。"""
+    shm = '/dev/shm' if os.path.isdir('/dev/shm') else None
+    with tempfile.TemporaryDirectory(dir=shm) as directory:
+        Path(f'{directory}/jwt').write_text(spire_jwt(env, 'azure'))
+        env.update({
+            'ARM_USE_OIDC': 'true',
+            'ARM_OIDC_TOKEN_FILE_PATH': f'{directory}/jwt',
+            'ARM_CLIENT_ID': '5da0723d-2e73-4911-a6ec-b65a89ac5a70',
+            'ARM_TENANT_ID': '699e884a-f6eb-4b7a-b70f-714caa2e82f7',
+            'ARM_USE_CLI': 'false',
+        })
+        return subprocess.run(['terraform', f'-chdir={root}', *args], env=env).returncode
+
+
 def run_oci(root, args, env):
     """用 SPIRE JWT-SVID 换 OCI UPST 后执行 terraform（infrastructure/oci/terraform/spire-federation.tf）。
 
@@ -209,8 +225,8 @@ def run(root, args):
 
     # PowerDNS API key 只有一份，在 kv/k8s/powerdns（ESO 只能读 k8s/，Poweradmin 与
     # external-dns 也用它），所以不按上面的约定复制到 kv/infra/terraform/<root>。
-    # dns 管 zone，incus 注册自己实例的记录。
-    if name in ('dns', 'incus'):
+    # dns 管 zone，incus、azure 注册自己实例的记录。
+    if name in ('dns', 'incus', 'azure'):
         env['PDNS_API_KEY'] = bao_kv('k8s/powerdns')['api_key']
 
     # Cloudflare token 只有一份，在 cloudflared root 的路径下：每多一个 root 多一把 token 就多一份轮换。
@@ -233,6 +249,8 @@ def run(root, args):
         return run_oci(root, args, env)
     if name == 'gcp-ci':
         return run_gcp(root, args, env)
+    if name == 'azure':
+        return run_azure(root, args, env)
 
     # terraform-provider-homelab 平时每次请求从 Workload API 取 SVID；没有 socket 时（GitHub）给它一个现取的
     # （有效期 5 分钟，覆盖一个 root 的 plan/apply）。

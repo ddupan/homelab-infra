@@ -1,0 +1,22 @@
+---
+# Transport /30 and AS numbers are registered in infrastructure/network/ipam.yml.
+azure_tunnel_interface: wg-vyos
+azure_tunnel_address: 10.63.255.2/30
+azure_tunnel_peer: 10.63.255.1
+azure_tunnel_port: 51820
+# Same as vyos-rtr's wg42: the home WAN sits behind double NAT.
+azure_tunnel_mtu: 1380
+azure_asn: 65004
+# vyos-rtr's local-as towards internal peers (vyos_router: vyos_bgp_internal_local_as).
+azure_vyos_asn: 65002
+azure_vnet: 10.63.0.0/24
+# Azure's gateway for the subnet (always .1).
+azure_vnet_gateway: 10.63.0.1
+# What vyos-rtr exports to us (its AZURE-OUT); accepted here and nothing else.
+azure_home_prefixes: [192.168.10.0/24, 10.60.0.0/14]
+# vyos-rtr's wg43 public key. Rotating it on the router means updating it here
+# (`show interfaces wireguard wg43 public-key` on vyos-rtr). Empty until the
+# router side exists: the role then only generates our key and stops (first build).
+azure_vyos_public_key: "NBNvEjxDMnOfWgftda71k2LB57S0RyXwuVien2UPqBo="
+# Blocky on the laptop: answers lab.ddupan.top (PowerDNS behind it). Reached via wg43.
+azure_lab_dns: 192.168.10.127

@@ -1,0 +1,81 @@
+---
+# WireGuard to vyos-rtr's wg43 plus eBGP over it, so the VNet is one more prefix
+# inside 10.60.0.0/14 and the LAN reaches it via vyos-rtr (the IX only ever sees the
+# /14). The router end lives in infrastructure/proxmox (vyos_router).
+- name: Install WireGuard and FRR
+  ansible.builtin.apt:
+    name: [wireguard-tools, frr]
+    update_cache: true
+    cache_valid_time: 3600
+  # The WAN drops at random; Azure's mirror is fine, but keep the retry habit.
+  register: _apt
+  until: _apt is succeeded
+  retries: 3
+  delay: 10
+
+# Forward between the VNet (eth0) and the tunnel. Azure's NIC-level forwarding is
+# the Terraform root's job (ip_forwarding_enabled); this is the kernel half.
+- name: Enable IPv4 forwarding
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    sysctl_file: /etc/sysctl.d/60-vyos-tunnel.conf
+
+# The private key is generated here and never leaves the VM; only the public key is
+# copied into vyos_router's defaults.
+- name: Generate the WireGuard private key (first run only)
+  ansible.builtin.shell: umask 077 && wg genkey > /etc/wireguard/{{ azure_tunnel_interface }}.key
+  args:
+    creates: /etc/wireguard/{{ azure_tunnel_interface }}.key
+
+- name: Read our WireGuard public key
+  ansible.builtin.shell: wg pubkey < /etc/wireguard/{{ azure_tunnel_interface }}.key
+  register: _wg_pub
+  changed_when: false
+  # In check mode on a first run there is no key yet.
+  failed_when: false
+  check_mode: false
+
+- name: Show the public key for vyos_router (vyos_azure_public_key)
+  ansible.builtin.debug:
+    msg: "{{ _wg_pub.stdout | default('(not generated yet)') }}"
+
+- name: Stop here until vyos-rtr's wg43 public key is known
+  ansible.builtin.meta: end_host
+  when: azure_vyos_public_key | length == 0
+
+- name: Render the WireGuard interface
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: /etc/wireguard/{{ azure_tunnel_interface }}.conf
+    mode: "0600"
+  notify: Restart WireGuard
+
+- name: Start WireGuard
+  ansible.builtin.systemd_service:
+    name: wg-quick@{{ azure_tunnel_interface }}
+    enabled: true
+    state: started
+
+- name: Enable bgpd
+  ansible.builtin.lineinfile:
+    path: /etc/frr/daemons
+    regexp: '^bgpd='
+    line: bgpd=yes
+  notify: Restart FRR
+
+# Whole-file ownership: FRR on this VM exists only for this tunnel.
+- name: Render the FRR configuration
+  ansible.builtin.template:
+    src: frr.conf.j2
+    dest: /etc/frr/frr.conf
+    owner: frr
+    group: frr
+    mode: "0640"
+  notify: Restart FRR
+
+- name: Start FRR
+  ansible.builtin.systemd_service:
+    name: frr
+    enabled: true
+    state: started

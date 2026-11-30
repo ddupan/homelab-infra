@@ -172,6 +172,32 @@ set policy route-map OCI-MP-IN rule 10 set ipv6-next-hop prefer-global
 set protocols bgp neighbor fe80::1811:2 address-family ipv4-unicast route-map import 'OCI-MP-IN'
 set protocols bgp neighbor fe80::1811:2 address-family ipv6-unicast route-map import 'OCI-MP-IN'
 
+{# --- wg43 to Azure az-arm, eBGP over it (local-as 65002 like every internal peer). Same key
+     handling as wg42: generated on the box, never rendered. --- #}
+set interfaces wireguard wg43 description 'Azure az-arm (infrastructure/azure)'
+set interfaces wireguard wg43 address '{{ vyos_azure_address }}'
+set interfaces wireguard wg43 mtu '1380'
+set interfaces wireguard wg43 port '{{ vyos_azure_port }}'
+set interfaces wireguard wg43 peer az-arm address '{{ vyos_azure_endpoint }}'
+set interfaces wireguard wg43 peer az-arm port '51820'
+set interfaces wireguard wg43 peer az-arm public-key '{{ vyos_azure_public_key }}'
+set interfaces wireguard wg43 peer az-arm persistent-keepalive '25'
+set interfaces wireguard wg43 peer az-arm allowed-ips '{{ vyos_azure_neighbor }}/32'
+set interfaces wireguard wg43 peer az-arm allowed-ips '{{ vyos_azure_vnet }}'
+set policy prefix-list AZURE-IN rule 10 action 'permit'
+set policy prefix-list AZURE-IN rule 10 prefix '{{ vyos_azure_vnet }}'
+{% for p in vyos_azure_export %}
+set policy prefix-list AZURE-OUT rule {{ loop.index * 10 }} action 'permit'
+set policy prefix-list AZURE-OUT rule {{ loop.index * 10 }} prefix '{{ p }}'
+{% endfor %}
+set protocols bgp neighbor {{ vyos_azure_neighbor }} description 'Azure az-arm'
+set protocols bgp neighbor {{ vyos_azure_neighbor }} remote-as '{{ vyos_azure_remote_as }}'
+set protocols bgp neighbor {{ vyos_azure_neighbor }} local-as {{ vyos_bgp_internal_local_as }} no-prepend replace-as
+set protocols bgp neighbor {{ vyos_azure_neighbor }} timers keepalive '10'
+set protocols bgp neighbor {{ vyos_azure_neighbor }} timers holdtime '30'
+set protocols bgp neighbor {{ vyos_azure_neighbor }} address-family ipv4-unicast prefix-list import 'AZURE-IN'
+set protocols bgp neighbor {{ vyos_azure_neighbor }} address-family ipv4-unicast prefix-list export 'AZURE-OUT'
+
 {# --- DN42 ULA on the LANs: SLAAC + an fd00::/8 RIO, deliberately no default route or DNS --- #}
 {% for lan in vyos_dn42_ra_lans %}
 set interfaces ethernet {{ lan.interface }} address '{{ lan.address }}'
