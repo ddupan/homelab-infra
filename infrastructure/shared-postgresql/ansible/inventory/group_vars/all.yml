@@ -7,7 +7,7 @@ pg_patroni_version: 4.1.5
 # laptop 的一次 apt upgrade 单独升到 2.59.3，主库回切 laptop 后归档立即失败。升级改这里并在
 # pg_hosts + pg_repository 上一起跑；包被 hold，平时的 apt upgrade 不会再动它。
 # renovate: datasource=deb depName=pgbackrest
-pg_pgbackrest_version: 2.59.3-1.pgdg24.04+1
+pg_pgbackrest_version: 2.60.1-1.pgdg24.04+1
 pg_bao_url: https://bao.lab.ddupan.top:8200
 pg_bao_token: "{{ lookup('env', 'BAO_TOKEN') }}"
 pg_config_root: /etc/homelab-postgresql
@@ -64,7 +64,7 @@ pg_offsite_metrics_dir: /var/lib/prometheus/node-exporter
 pg_monitor_user: homelab_monitor
 # 升级只改版本；安装包与同版本官方 sha256sums.txt 一起下载校验，不写死摘要。
 # renovate: datasource=github-releases depName=prometheus-community/postgres_exporter
-pg_exporter_version: 0.20.1
+pg_exporter_version: 0.21.1
 # 连接池：每个 prod 成员一个 PgBouncer，经本机 socket 连本机实例。
 # 起因：CNPG 迁入后各应用自带连接池会把 max_connections 吃光，
 # 而 MemoryMax 不允许简单调大。账号经 auth_query 从 pg_authid 查（SCRAM 透传），Ayatori 新建的
@@ -73,7 +73,7 @@ pg_exporter_version: 0.20.1
 # 直连 5432 并收紧自身池；迁移、pg_dump、Ayatori 管理同样直连。
 # 版本固定理由同 pgBackRest：成员行为必须一致，平时 apt upgrade 不动它。
 # renovate: datasource=deb depName=pgbouncer
-pg_pgbouncer_version: 1.26.0-4.pgdg24.04+1
+pg_pgbouncer_version: 1.26.1-1.pgdg24.04+1
 pg_pooler_user: homelab_pooler
 pg_pooler:
   port: 6432
