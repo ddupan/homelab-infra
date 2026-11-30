@@ -1,0 +1,9 @@
+---
+# Azure VMs: the tunnel endpoint's WireGuard + BGP to vyos-rtr.
+#   ansible-playbook site.yml --check --diff
+#   ansible-playbook site.yml
+#   ansible-playbook site.yml   # second run must be changed=0
+- name: Tunnel to vyos-rtr
+  hosts: tunnel_endpoints
+  roles:
+    - vyos_tunnel

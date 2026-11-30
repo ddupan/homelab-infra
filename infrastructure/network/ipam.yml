@@ -34,6 +34,7 @@ homelab_ipam:
     - { prefix: 10.62.1.0/24, allocator: ayatori-loadbalancer-dev, description: "LoadBalancer 专用 VIP（Dev）" }
     # 放在 /14 里，IX 仍只收那一条汇总；经 vyos-rtr wg43 eBGP 学到。
     - { prefix: 10.63.0.0/24, allocator: azure-terraform, description: "Azure VNet homelab（australiaeast），地址由 infrastructure/azure/terraform 固定" }
+    - { prefix: 10.63.255.0/30, description: "vyos-rtr wg43 ↔ az-arm 传输网段：.1 VyOS，.2 az-arm" }
   ranges:
     - { start: 192.168.10.128, end: 192.168.10.250, description: "NEC IX DHCP 地址池（2026-09-14 起）" }
     - { start: 192.168.10.251, end: 192.168.10.254, description: "用户确认预留；扫描无响应不代表空闲" }

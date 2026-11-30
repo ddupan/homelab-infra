@@ -1,0 +1,12 @@
+---
+- name: Restart WireGuard
+  ansible.builtin.systemd_service:
+    name: wg-quick@{{ azure_tunnel_interface }}
+    state: restarted
+
+# A restart drops the one BGP session for a few seconds; acceptable for a single
+# peer, and simpler than frr-reload's diffing.
+- name: Restart FRR
+  ansible.builtin.systemd_service:
+    name: frr
+    state: restarted

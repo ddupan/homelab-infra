@@ -117,21 +117,55 @@ resource "azurerm_network_interface" "vm" {
   }
 }
 
+# Unauthenticated endpoint; bao by hostname (its cert has DNS SANs only). Read on the
+# operator's machine at plan time, since the VM cannot reach the LAN at first boot.
+data "http" "ssh_ca" {
+  url = "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/public_key"
+
+  lifecycle {
+    postcondition {
+      condition     = self.status_code == 200 && can(regex("^ssh-(rsa|ed25519|ecdsa)", self.response_body))
+      error_message = "Bao did not return an SSH CA public key."
+    }
+  }
+}
+
 resource "azurerm_linux_virtual_machine" "vm" {
-  for_each              = local.vms
-  name                  = each.key
-  location              = azurerm_resource_group.this.location
-  resource_group_name   = azurerm_resource_group.this.name
-  size                  = each.value.size
-  admin_username        = "ubuntu"
+  for_each            = local.vms
+  name                = each.key
+  location            = azurerm_resource_group.this.location
+  resource_group_name = azurerm_resource_group.this.name
+  size                = each.value.size
+  # panxiao81 (NOPASSWD sudo), as on the Incus instances: it is a principal both
+  # ci-converge and ci-host-deploy may already sign for, so CI needs no Bao change.
+  admin_username        = "panxiao81"
   network_interface_ids = [azurerm_network_interface.vm[each.key].id]
   # No zone: this subscription is restricted from B2ats_v2 in every zone, but the
   # size is still available regionally.
 
+  # Break-glass: the operator's key. Day-to-day access is Bao SSH CA certs (below).
   admin_ssh_key {
-    username   = "ubuntu"
+    username   = "panxiao81"
     public_key = var.ssh_public_key
   }
+
+  # First access for agents and CI: trust Bao's SSH user CA from the first boot,
+  # so nothing has to log in with the operator's key to set it up. Same path and
+  # content as homelab_base's ssh_ca_trust, so Cinc takes it over without drift.
+  # cloud-init applies this only at creation. No reload: on Ubuntu 24.04 sshd is
+  # socket-activated and not running yet, so `systemctl reload ssh` fails (and marks
+  # cloud-init as errored); the first sshd reads the files anyway.
+  custom_data = base64encode(<<-EOT
+    #cloud-config
+    write_files:
+      - path: /etc/ssh/openbao_user_ca.pub
+        permissions: "0644"
+        content: ${jsonencode(data.http.ssh_ca.response_body)}
+      - path: /etc/ssh/sshd_config.d/50-openbao-ca.conf
+        permissions: "0644"
+        content: "# Managed by Cinc (homelab_base)\nTrustedUserCAKeys /etc/ssh/openbao_user_ca.pub\n"
+    EOT
+  )
 
   os_disk {
     caching              = "ReadWrite"
@@ -151,8 +185,10 @@ resource "azurerm_linux_virtual_machine" "vm" {
   # Boot diagnostics uses a storage account and is not free.
 
   lifecycle {
-    # "latest" resolves at creation; a newer image must not force a rebuild.
-    ignore_changes = [source_image_reference]
+    # "latest" resolves at creation; a newer image must not force a rebuild. The CA
+    # key is first-boot only (Cinc keeps it current), so a CA rotation must not
+    # replace the VM either.
+    ignore_changes = [source_image_reference, custom_data]
   }
 }
 

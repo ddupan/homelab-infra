@@ -1,0 +1,33 @@
+! Managed by Ansible (infrastructure/azure/ansible, vyos_tunnel).
+frr defaults traditional
+hostname {{ inventory_hostname }}
+!
+! The VNet as one route so BGP has something to announce; everything in it is
+! reached through Azure's gateway anyway.
+ip route {{ azure_vnet }} {{ azure_vnet_gateway }}
+!
+{% for p in azure_home_prefixes %}
+ip prefix-list HOME-IN seq {{ loop.index * 10 }} permit {{ p }}
+{% endfor %}
+ip prefix-list VNET-OUT seq 10 permit {{ azure_vnet }}
+!
+route-map HOME-IN permit 10
+ match ip address prefix-list HOME-IN
+exit
+route-map VNET-OUT permit 10
+ match ip address prefix-list VNET-OUT
+exit
+!
+router bgp {{ azure_asn }}
+ bgp router-id {{ azure_tunnel_address.split('/')[0] }}
+ neighbor {{ azure_tunnel_peer }} remote-as {{ azure_vyos_asn }}
+ neighbor {{ azure_tunnel_peer }} description vyos-rtr wg43
+ neighbor {{ azure_tunnel_peer }} timers 10 30
+ !
+ address-family ipv4 unicast
+  network {{ azure_vnet }}
+  neighbor {{ azure_tunnel_peer }} route-map HOME-IN in
+  neighbor {{ azure_tunnel_peer }} route-map VNET-OUT out
+ exit-address-family
+exit
+!

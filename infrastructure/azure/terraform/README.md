@@ -6,7 +6,7 @@
 | 资源 | 免费额度 | 说明 |
 |---|---|---|
 | `az-arm` B2pts v2（ARM，Ubuntu 24.04） | 750 h/月 | 唯一有公网 IP（`terraform output arm_public_ip`），SSH 入口 |
-| `az-amd` B2ats v2（x86，Ubuntu 24.04） | 750 h/月 | 无公网 IP，出网走 default outbound；`ssh -J ubuntu@<arm ip> ubuntu@10.63.0.11` |
+| `az-amd` B2ats v2（x86，Ubuntu 24.04） | 750 h/月 | 无公网 IP，出网走 default outbound；`ssh -J panxiao81@<arm ip> panxiao81@10.63.0.11` |
 | 2 × P6 64 GB | 2 块 | 两台的系统盘 |
 | `ddupanhomelab` blob `backup` / share `files` | 各 5 GB | share 配额硬限 5 GB |
 | 公网 IPv4（Standard） | **不免费** | 约 $3.65/月 |

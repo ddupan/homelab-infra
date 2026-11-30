@@ -1,0 +1,15 @@
+# Managed by Ansible (infrastructure/azure/ansible, vyos_tunnel).
+[Interface]
+Address = {{ azure_tunnel_address }}
+ListenPort = {{ azure_tunnel_port }}
+MTU = {{ azure_tunnel_mtu }}
+# Routes come from BGP (FRR), not from AllowedIPs.
+Table = off
+# The key stays in its own 0600 file, never in a rendered template.
+PostUp = wg set %i private-key /etc/wireguard/%i.key
+
+[Peer]
+# vyos-rtr wg43. No Endpoint: it dials in from behind double NAT with a dynamic
+# address and keeps the mapping alive (persistent-keepalive 25).
+PublicKey = {{ azure_vyos_public_key }}
+AllowedIPs = {{ ([azure_tunnel_peer ~ '/32'] + azure_home_prefixes) | join(', ') }}

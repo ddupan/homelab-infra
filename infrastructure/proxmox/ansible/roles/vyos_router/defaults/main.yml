@@ -102,6 +102,29 @@ vyos_dn42_lan_prefixes: "{{ [vyos_lan_network] + vyos_sdn_interfaces | map(attri
 # public. Rotating AMD's key means updating it here (`sudo wg show wg-oci public-key` on AMD).
 vyos_oci_amd_endpoint: "129.225.176.134"
 vyos_oci_amd_public_key: "YN3J1JePC5JvleVRH/VamHYLBv7QglpoYmyaVo6oKAI="
+
+# ── Azure ─────────────────────────────────────────────────────────────────
+# wg43 to az-arm (infrastructure/azure), eBGP over it: the Azure VNet is one more prefix
+# inside 10.60.0.0/14, so IX-OUT needs nothing and the IX never sees it. We dial out
+# (double NAT here, a public IP there). The az-arm end is infrastructure/azure/ansible.
+# az-arm's public key: `sudo wg show wg-vyos public-key` there; update on rotation.
+vyos_azure_endpoint: "20.70.184.235"
+vyos_azure_public_key: "F2MPoNzlpaWWUHP6dJrsQxQ6McMcIJwQskosBYeFF1w="
+vyos_azure_remote_as: 65004
+# Transport /30 (ipam.yml). wg42 already holds UDP 51820 here, hence 51821.
+vyos_azure_address: "10.63.255.1/30"
+vyos_azure_neighbor: "10.63.255.2"
+vyos_azure_port: 51821
+vyos_azure_vnet: "10.63.0.0/24"
+# All Azure needs: the LAN and the SDN aggregate. Both are already in BGP here (network
+# statements and aggregate-address).
+vyos_azure_export: ["192.168.10.0/24", "10.60.0.0/14"]
+
+# Interfaces whose private key the role generates on the box (tasks: key bootstrap).
+_vyos_wg_interfaces:
+  - { iface: wg42, address: "172.21.111.161/32" }
+  - { iface: wg43, address: "{{ vyos_azure_address }}" }
+
 vyos_dn42_ra_lans:
   - { interface: eth0, prefix: "fdd0:98df:15b0:10::/64", address: "fdd0:98df:15b0:10::1/64" }
   - { interface: eth1, prefix: "fdd0:98df:15b0:60::/64", address: "fdd0:98df:15b0:60::1/64" }
@@ -114,14 +137,14 @@ vyos_dn42_dns_servers: [172.20.0.53, 172.23.0.53, "fd42:d42:d42:54::1", "fd42:d4
 # them that the template does not render is DELETED (tasks: match=enforce); anything outside them
 # is never touched. This role is the box's only CLI-config writer, so whole subtrees are owned.
 # What stays out is what the box makes for itself or nobody templates: system login, console,
-# syslog, interface hw-id, and wg42's private-key (generated on the box; the template never renders
-# it, so owning it would delete it and drop the tunnel). vyos-monitoring.yml writes files on the
-# box, not CLI config.
+# syslog, interface hw-id, and the wg42/wg43 private-keys (generated on the box; the template never
+# renders them, so owning them would delete them and drop the tunnels). vyos-monitoring.yml writes
+# files on the box, not CLI config.
 vyos_owned_paths:
   - system host-name
   - system name-server
   - "interfaces ethernet (?:{{ ([vyos_lan_interface] + vyos_sdn_interfaces | map(attribute='iface')) | join('|') }}) (?:address|description)"
-  - interfaces wireguard wg42 (?!private-key\s)\S+
+  - interfaces wireguard wg4[23] (?!private-key\s)\S+
   - interfaces loopback lo address
   - protocols static
   - protocols bgp

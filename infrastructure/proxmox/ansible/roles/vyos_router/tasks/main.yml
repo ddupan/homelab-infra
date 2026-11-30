@@ -1,23 +1,26 @@
 ---
-# wg42's private key is generated on the router and never leaves it. Runs over the box's
-# ssh+python face (vyos-rtr-shell) because it needs `wg genkey` inside a configure session,
-# which vyos_config lines cannot express. Skipped in check mode (command has no check support).
-- name: Check whether wg42 has a private key
-  ansible.builtin.command: /bin/cli-shell-api existsActive interfaces wireguard wg42 private-key
+# WireGuard private keys (wg42 to OCI, wg43 to Azure) are generated on the router and never
+# leave it. Runs over the box's ssh+python face (vyos-rtr-shell) because it needs `wg genkey`
+# inside a configure session, which vyos_config lines cannot express. Skipped in check mode
+# (command has no check support), so a check run on a first build shows the interface without
+# its key. The address set alongside is one the main template also renders, so enforce keeps it.
+- name: Check whether each WireGuard interface has a private key
+  ansible.builtin.command: /bin/cli-shell-api existsActive interfaces wireguard {{ item.iface }} private-key
   delegate_to: vyos-rtr-shell
+  loop: "{{ _vyos_wg_interfaces }}"
   register: _vyos_wg_key
   changed_when: false
   failed_when: _vyos_wg_key.rc not in [0, 1]
   check_mode: false
 
-- name: Generate the wg42 private key on the router (first build only)
+- name: Generate missing WireGuard private keys on the router (first build only)
   ansible.builtin.command:
     cmd: /bin/vbash -s
-    stdin: "{{ lookup('template', 'wg42-key-bootstrap.vbash.j2') }}"
+    stdin: "{{ lookup('template', 'wg-key-bootstrap.vbash.j2') }}"
   delegate_to: vyos-rtr-shell
   no_log: true
   changed_when: true
-  when: _vyos_wg_key.rc == 1
+  loop: "{{ _vyos_wg_key.results | selectattr('rc', 'equalto', 1) | map(attribute='item') | list }}"
 
 # `| no-more` is load-bearing: without a pipe the CLI session runs at terminal width 512 and a longer
 # line comes back with the character at that column replaced by a space. The SSH CA key line is
