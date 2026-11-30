@@ -79,16 +79,6 @@ resource "powerdns_record" "bao_a" {
   records = ["192.168.10.8"]
 }
 
-# bao's lab hostname, the CN its SPIRE node certificate is issued for
-# (homelab_base: <hostname>.lab.ddupan.top); bao.lab.ddupan.top stays the service name.
-resource "powerdns_record" "bao1_a" {
-  zone    = powerdns_zone.lab.name
-  name    = "bao1.lab.ddupan.top."
-  type    = "A"
-  ttl     = 300
-  records = ["192.168.10.8"]
-}
-
 # dc1's AD name is dc1.ad.ddupan.top (Samba's own DNS); this one is its lab name, the
 # CN its SPIRE node certificate is issued for (homelab_base: <hostname>.lab.ddupan.top).
 resource "powerdns_record" "dc1_a" {
