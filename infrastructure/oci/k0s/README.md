@@ -1,0 +1,32 @@
+# OCI k0s 集群
+
+设计见 `docs/oci-migration-design.md`。节点、NSG、MySQL.Free 由 `../terraform`（CI）管；集群本身由
+`k0sctl.yaml` 声明，**在 laptop 上用 `run.py` 执行**（目前不在 CI 里）：
+
+```bash
+infrastructure/oci/k0s/run.py apply --dry-run   # 先看
+infrastructure/oci/k0s/run.py apply
+```
+
+`run.py` 用 SPIRE 登 Bao，临时取凭据：kine 的 MySQL 密码（`kv/infra/oci-k0s`，缺失或不满足 MySQL
+密码策略时生成）、MySQL 管理员密码（`kv/infra/terraform/oci`）、15 分钟的 `ai-agent` SSH 证书
+（写在 `/run/user/<uid>` 的临时 ssh 配置里，给 k0sctl 的 `openSSH`）。apply 成功后 admin kubeconfig
+写入 `kv/infra/oci-k0s` 的 `kubeconfig`。`known_hosts` 是节点主机密钥（首次连接 accept-new 写入，提交）。
+
+## 现状
+
+- `k0s-1`（10.0.0.11）：controller+worker，k0s v1.37.2，kine → MySQL.Free（10.0.0.136，库 `kine`，
+  用户 `kine`，连接池上限 20；MySQL `max_connections` 是 200），CNI kube-router。
+- 从 LAN 访问 apiserver：`https://10.0.0.11:6443`（经 VyOS → WireGuard → AMD）。Pod 出站到 LAN 被
+  kube-router MASQUERADE 成节点地址，已验证能访问 Bao。
+
+## 坑
+
+- **Oracle 镜像的 iptables** 在 INPUT/FORWARD 末尾 `REJECT --reject-with icmp-host-prohibited`，只放 22：
+  apiserver 从 LAN 表现为 `no route to host`。cloud-init 已删掉这两条（`../terraform/templates/k0s-cloud-init.yaml`）；
+  169.254 元数据的 REJECT 是 Oracle 有意保留的，不动。
+- **MySQL.Free 开着 validate_password**：用户密码要有大小写、数字和特殊字符，否则 `1819`。
+  特殊字符只用 `_`（DSN 不用转义，envsubst 不会当变量）。
+- **quota 满时替换节点**：先删后建，新启动盘创建会因旧盘尚未回收报 `400-QuotaExceeded bootVolumeQuota`，
+  等旧盘从列表消失后重跑失败的 job。
+- busybox 的 `wget` 连 Bao 的 TLS 会失败，测网络用 `curlimages/curl`。

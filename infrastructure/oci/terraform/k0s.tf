@@ -41,6 +41,12 @@ resource "oci_core_instance" "k0s" {
 
   # 镜像写死，不用 data source：新镜像发布不能导致节点被替换。
   # 50 GB 是 OCI 启动盘下限，也是 200 GB 免费块存储里分给每个节点的份额。
+  lifecycle {
+    # user_data 只在创建时执行。改模板不该替换已有节点（quota 满时替换还会先删后建失败，见 README），
+    # 新节点自然用新模板；要让已有节点生效就手动重建它。
+    ignore_changes = [metadata["user_data"]]
+  }
+
   source_details {
     source_type             = "image"
     source_id               = "ocid1.image.oc1.ap-osaka-1.aaaaaaaak3n67s4iohm2uypglklk2kdy372zheoxdnirhm3tvmlegb5zn55a" # Canonical-Ubuntu-24.04-aarch64-2026.11.05-0
