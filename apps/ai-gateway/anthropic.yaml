@@ -21,6 +21,17 @@ spec:
         - name: cliproxyapi
       timeouts:
         request: 600s
+    # Self-hosted embeddings (embeddings.yaml). Must stay above the bare rule, or the request
+    # would reach Anthropic, which has no embeddings API.
+    - matches:
+        - headers:
+            - type: RegularExpression
+              name: x-ai-eg-model
+              value: "qwen3-embedding.*"
+      backendRefs:
+        - name: embeddings
+      timeouts:
+        request: 60s
     - backendRefs:
         - name: anthropic
       # Envoy's default route timeout is 15s; a long generation takes minutes.

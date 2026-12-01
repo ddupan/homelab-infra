@@ -30,3 +30,5 @@ resources:
   - apps/tailscale.yaml
   - apps/cloudflared.yaml
   - apps/ai-gateway.yaml
+  - apps/nvidia-device-plugin.yaml
+  - apps/ai-embeddings.yaml

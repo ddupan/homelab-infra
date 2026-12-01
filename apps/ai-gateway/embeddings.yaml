@@ -1,0 +1,27 @@
+# Gateway side of the self-hosted embedding model; the workload lives in ../ai-embeddings.
+# No BackendSecurityPolicy: the llama.cpp server is cluster-internal and has no key of its own;
+# clients still authenticate to the gateway with their gateway key.
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: embeddings
+  namespace: ai-gateway
+spec:
+  schema:
+    name: OpenAI
+  # Must be an EG Backend; AIServiceBackend does not take a Service yet (ai-gateway#902).
+  backendRef:
+    name: embeddings
+    kind: Backend
+    group: gateway.envoyproxy.io
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: embeddings
+  namespace: ai-gateway
+spec:
+  endpoints:
+    - fqdn:
+        hostname: embeddings.ai-gateway.svc.cluster.local
+        port: 8080

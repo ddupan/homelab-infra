@@ -1,0 +1,6 @@
+# No pod-security label: the plugin mounts the kubelet's hostPath device-plugins socket dir,
+# which `restricted`/`baseline` reject.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nvidia-device-plugin

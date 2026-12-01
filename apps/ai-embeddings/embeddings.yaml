@@ -1,0 +1,127 @@
+# Embeddings for the personal-agent memory service, served by llama.cpp on the laptop's GPU and
+# exposed through the AI gateway as model `qwen3-embedding-0.6b` (route rule in
+# ../ai-gateway/anthropic.yaml). Its own Flux Kustomization, so a Pending GPU pod cannot hold the
+# whole ai-gateway Kustomization unhealthy.
+#
+# llama.cpp, not TEI/vLLM: the GTX 1050 Ti is Pascal (sm_61); llama.cpp's CUDA image runs on it
+# (verified on the laptop with docker, 2026-12-01).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: embeddings-models
+  namespace: ai-gateway
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embeddings
+  namespace: ai-gateway
+spec:
+  replicas: 1
+  # RWO model cache.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: embeddings
+  template:
+    metadata:
+      labels:
+        app: embeddings
+    spec:
+      runtimeClassName: nvidia
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: llama-server
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda12-v1.1.0@sha256:207146b5b2f008987416fe51ea6e16a1cefb3d5385742ed03223f0f25fec09a2
+          args:
+            # First start downloads the GGUF (~0.6 GiB) into the PVC; on the flaky WAN a failed
+            # fetch just crash-loops until it succeeds, later starts read the cache.
+            - -hf
+            - Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0
+            - --alias
+            - qwen3-embedding-0.6b
+            - --embedding
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - -ngl
+            - "99"
+            # VRAM is shared via time-slicing and not partitioned. The default context reserved
+            # ~3 GiB of the 4 GiB card; 2048 tokens with one slot measured 1.2 GiB and still covers
+            # the memory service's 2000-character entries.
+            - -c
+            - "2048"
+            - -b
+            - "2048"
+            - -ub
+            - "2048"
+            - -np
+            - "1"
+            # Pascal has no flash-attention kernels; llama.cpp would fall back to CPU per layer.
+            - -fa
+            - "off"
+          env:
+            - name: LLAMA_CACHE
+              value: /models
+            - name: HOME
+              value: /models
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            # Allows a slow first model download.
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+              nvidia.com/gpu: "1"
+            limits:
+              memory: 2Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: embeddings-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embeddings
+  namespace: ai-gateway
+spec:
+  selector:
+    app: embeddings
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

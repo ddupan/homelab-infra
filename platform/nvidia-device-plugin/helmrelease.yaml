@@ -1,0 +1,50 @@
+# The laptop's nvidia-container-toolkit already gives k3s the `nvidia` RuntimeClass, but without
+# this plugin the node advertises no `nvidia.com/gpu`, so any pod requesting one stays Pending.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nvidia-device-plugin
+  namespace: nvidia-device-plugin
+spec:
+  chart:
+    spec:
+      chart: nvidia-device-plugin
+      interval: 1h
+      sourceRef:
+        kind: HelmRepository
+        name: nvidia
+      version: 0.20.2
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
+  interval: 30m
+  releaseName: nvidia-device-plugin
+  targetNamespace: nvidia-device-plugin
+  timeout: 10m
+  upgrade:
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 5m
+  values:
+    # Without it the plugin runs under runc, cannot load NVML and registers zero devices.
+    runtimeClassName: nvidia
+    # The chart's default affinity wants Node Feature Discovery labels, which this cluster does
+    # not run; the single GPU host is pinned by name instead.
+    affinity: null
+    nodeSelector:
+      kubernetes.io/hostname: laptop
+    # One 4 GiB GTX 1050 Ti for every GPU workload. Time-slicing shares compute only: VRAM is
+    # not partitioned, so each consumer must cap its own memory (see apps/ai-embeddings).
+    config:
+      default: shared
+      map:
+        shared: |-
+          version: v1
+          sharing:
+            timeSlicing:
+              resources:
+                - name: nvidia.com/gpu
+                  replicas: 4
