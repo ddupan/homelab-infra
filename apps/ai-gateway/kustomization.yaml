@@ -8,6 +8,7 @@ resources:
   - anthropic.yaml
   - anthropic-wif.yaml
   - cliproxyapi.yaml
+  - embeddings.yaml
   - mcp.yaml
   - httproute.yaml
   - keys-ui.yaml

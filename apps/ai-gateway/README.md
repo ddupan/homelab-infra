@@ -8,6 +8,7 @@ Providers, picked by model name (`anthropic.yaml`):
 | model | backend | paid by |
 |---|---|---|
 | `gpt-*`, `o<n>*`, `codex-*` | CLIProxyAPI (`cliproxyapi.yaml`) | ChatGPT Plus subscription |
+| `qwen3-embedding*` | llama.cpp on the laptop's GPU (`../ai-embeddings/`, `embeddings.yaml`) | nothing; embeddings only |
 | anything else | Anthropic API | Console credit grant (US$100, refreshed monthly) |
 
 Cap Anthropic spend in the Console, not here — there is no rate limiting. The ChatGPT side is
@@ -24,6 +25,12 @@ OpenAI-compatible clients: base URL `https://ai.lab.ddupan.top/v1`, key as the u
 (`Authorization: Bearer`; `x-api-key` works too). **GPT models only** — Claude is reachable only
 through `/anthropic`, since Agent Router cannot translate OpenAI-style requests to Anthropic's
 native API. `/anthropic` serves GPT models as well.
+
+Embeddings: `POST https://ai.lab.ddupan.top/v1/embeddings` with `"model": "qwen3-embedding-0.6b"`
+(1024 dimensions). The GPU is one 4 GiB card shared by time-slicing
+(`../../platform/nvidia-device-plugin/`), which does not partition VRAM: the server's context and
+batch are capped in `../ai-embeddings/embeddings.yaml` (1.2 GiB measured on 2026-12-01, against ~3 GiB at llama.cpp's defaults) — keep that in mind
+before raising them or adding another GPU workload.
 
 ## MCP
 

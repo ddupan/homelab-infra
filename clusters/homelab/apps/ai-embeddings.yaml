@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ai-embeddings
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: ai-gateway
+    - name: nvidia-device-plugin
+  interval: 10m
+  path: ./apps/ai-embeddings
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  timeout: 15m
+  wait: true
