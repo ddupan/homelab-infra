@@ -5,7 +5,7 @@ name 'ayatori-dev'
 run_list 'homelab_ayatori::adopt', 'homelab_base::default', 'homelab_ayatori::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
 cookbook 'homelab_base', '= 0.6.0'
-cookbook 'homelab_ayatori', '= 0.6.0'
+cookbook 'homelab_ayatori', '= 0.6.1'
 
 default['homelab_ayatori']['environment'] = 'dev'
 default['homelab_ayatori']['release'] = 'v0.6.1'
