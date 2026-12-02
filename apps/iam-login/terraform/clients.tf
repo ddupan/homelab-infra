@@ -241,13 +241,15 @@ resource "homelab_oidc_client" "mcp" {
 
 # Miniflux web sign-in (PKCE, client_secret_basic via Go's oauth2 auto-detect). It takes the user from
 # preferred_username and makes platform-admins its admins (OAUTH2_GROUP_CLAIM / OAUTH2_ADMIN_GROUP).
+# It always asks for openid profile email (internal/oauth2/oidc.go) and adds groups only through
+# OAUTH2_ADDITIONAL_SCOPES; a scope missing here fails the whole sign-in with invalid_scope.
 # Its API is not this client's: Miniflux accepts only its own API keys, so the gateway checks an iam-login
 # token for audience https://rss.lab.ddupan.top and injects the key; callers never hold it.
 resource "homelab_oidc_client" "miniflux" {
   id            = "miniflux"
   name          = "Miniflux"
   redirect_uris = ["https://rss.lab.ddupan.top/oauth2/oidc/callback"]
-  scopes        = ["openid", "profile", "groups"]
+  scopes        = ["openid", "profile", "email", "groups"]
 }
 
 resource "vault_kv_secret_v2" "miniflux" {
