@@ -5,7 +5,7 @@ name 'loadbalancer-dev'
 run_list 'homelab_base::default', 'homelab_loadbalancer::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
 cookbook 'homelab_base', '= 0.6.0'
-cookbook 'homelab_loadbalancer', '= 0.6.0'
+cookbook 'homelab_loadbalancer', '= 0.6.1'
 
 default['homelab_loadbalancer']['agent']['version'] = '0.5.0'
 # Ayatori ADR-0025：agent 被杀或崩溃时路由器保留本机路径至多 30s；Cinc 以 SIGKILL 重启 agent。
