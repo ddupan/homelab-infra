@@ -222,7 +222,8 @@ resource "homelab_machine_client" "dev_panxiao81" {
   id        = "dev-panxiao81"
   name      = "本机开发身份"
   spiffe_id = "spiffe://ddupan.top/dev/panxiao81"
-  audiences = ["artifact-keeper"]
+  # rss.lab: the Miniflux API at the gateway (apps/miniflux), for scripts and agents run on the laptop.
+  audiences = ["artifact-keeper", "https://rss.lab.ddupan.top"]
 }
 
 # The MCP gateway (apps/ai-gateway/mcp.yaml) for MCP clients such as Claude Code. iam-login has no dynamic
@@ -238,21 +239,22 @@ resource "homelab_oidc_client" "mcp" {
   audiences     = ["https://ai.lab.ddupan.top/mcp"]
 }
 
-# mod_auth_openidc in FreshRSS's official image uses the fixed redirect URI /i/oidc/ and client_secret_basic.
-# FreshRSS takes the user from preferred_username and creates the account on first sign-in
-# (http_auth_auto_register), so no password is ever set in FreshRSS.
-resource "homelab_oidc_client" "freshrss" {
-  id            = "freshrss"
-  name          = "FreshRSS"
-  redirect_uris = ["https://rss.lab.ddupan.top/i/oidc/"]
-  scopes        = ["openid", "profile"]
+# Miniflux web sign-in (PKCE, client_secret_basic via Go's oauth2 auto-detect). It takes the user from
+# preferred_username and makes platform-admins its admins (OAUTH2_GROUP_CLAIM / OAUTH2_ADMIN_GROUP).
+# Its API is not this client's: Miniflux accepts only its own API keys, so the gateway checks an iam-login
+# token for audience https://rss.lab.ddupan.top and injects the key; callers never hold it.
+resource "homelab_oidc_client" "miniflux" {
+  id            = "miniflux"
+  name          = "Miniflux"
+  redirect_uris = ["https://rss.lab.ddupan.top/oauth2/oidc/callback"]
+  scopes        = ["openid", "profile", "groups"]
 }
 
-resource "vault_kv_secret_v2" "freshrss" {
+resource "vault_kv_secret_v2" "miniflux" {
   mount = "kv"
-  name  = "k8s/freshrss-sso"
+  name  = "k8s/miniflux-sso"
   data_json = jsonencode({
-    client_id     = homelab_oidc_client.freshrss.id
-    client_secret = homelab_oidc_client.freshrss.secret
+    client_id     = homelab_oidc_client.miniflux.id
+    client_secret = homelab_oidc_client.miniflux.secret
   })
 }
