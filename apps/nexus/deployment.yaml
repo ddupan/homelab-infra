@@ -29,7 +29,7 @@ spec:
       terminationGracePeriodSeconds: 120
       containers:
         - name: nexus
-          image: docker.io/sonatype/nexus3:3.98.3@sha256:53ca1dc9580a3b616814694a28801bbf59c5e5423ad2d9b41e88cf93962c26b0
+          image: docker.io/sonatype/nexus3:3.99.0@sha256:88b503a63083c9b24c56de9f24b4fd991d7de4afe4c7bf6572835157e574e62b
           imagePullPolicy: IfNotPresent
           env:
             - name: INSTALL4J_ADD_VM_PARAMS
