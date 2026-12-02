@@ -4,7 +4,7 @@
 name 'loadbalancer-dev'
 run_list 'homelab_base::default', 'homelab_loadbalancer::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
-cookbook 'homelab_base', '= 0.4.6'
+cookbook 'homelab_base', '= 0.6.0'
 cookbook 'homelab_loadbalancer', '= 0.6.0'
 
 default['homelab_loadbalancer']['agent']['version'] = '0.5.0'

@@ -4,7 +4,7 @@ name 'ayatori-dev'
 # adopt 接管原 Ansible 部署（停用它的 node_exporter），必须在 homelab_base 之前。
 run_list 'homelab_ayatori::adopt', 'homelab_base::default', 'homelab_ayatori::default'
 default_source :supermarket, 'https://s3.lab.ddupan.top/chef-supermarket'
-cookbook 'homelab_base', '= 0.4.6'
+cookbook 'homelab_base', '= 0.6.0'
 cookbook 'homelab_ayatori', '= 0.6.0'
 
 default['homelab_ayatori']['environment'] = 'dev'
