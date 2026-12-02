@@ -10,6 +10,10 @@ spec:
     # 控制面节点必须能跑普通负载。
     - role: controller+worker
       noTaints: true
+      # kubelet --cloud-provider=external：节点由 OCI CCM（platform/oci-ccm）初始化 providerID 和地址。
+      # 改 installFlags 时 k0sctl 会 reinstall 并重启 k0s。
+      installFlags:
+        - --enable-cloud-provider
       privateAddress: 10.0.0.11
       openSSH:
         address: 10.0.0.11

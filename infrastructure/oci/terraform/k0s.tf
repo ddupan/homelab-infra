@@ -83,6 +83,28 @@ resource "oci_core_network_security_group_security_rule" "k0s_routed_home" {
   description               = "k0s traffic routed home via AMD"
 }
 
+# OCI CCM（platform/oci-ccm）用 instance principal，集群里不放 API key。节点替换后 instance.id 变，
+# 规则随 for_each 自动更新。Pod 到元数据服务的访问在 cloud-init 里挡掉了，只有 hostNetwork 的进程能用这些权限。
+resource "oci_identity_dynamic_group" "k0s_nodes" {
+  compartment_id = var.compartment_ocid
+  name           = "k0s-nodes"
+  description    = "OCI k0s cluster nodes (cloud controller manager)"
+  matching_rule  = "ANY {${join(", ", [for i in oci_core_instance.k0s : "instance.id = '${i.id}'"])}}"
+}
+
+# CCM 文档要求的最小集合：读实例（节点 providerID、地址）、用 VCN（子网、VNIC），
+# 管 NLB（LoadBalancer Service，NLB 免费，不用 flexible LB）。NSG 规则由 Terraform 管，不交给 CCM。
+resource "oci_identity_policy" "k0s_ccm" {
+  compartment_id = var.compartment_ocid
+  name           = "k0s-ccm"
+  description    = "OCI cloud controller manager on the k0s nodes"
+  statements = [
+    "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to read instance-family in tenancy",
+    "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to use virtual-network-family in tenancy",
+    "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage network-load-balancers in tenancy",
+  ]
+}
+
 output "k0s_nodes" {
   value = { for k, v in oci_core_instance.k0s : k => { id = v.id, private_ip = v.private_ip, public_ip = v.public_ip } }
 }
