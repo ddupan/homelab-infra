@@ -84,6 +84,13 @@ tests:
         summary: gcp 账单采集超过 12 小时没有成功
         description: 费用告警此时不可信。检查 monitoring 命名空间 cloud-cost Job 的日志和 ExternalSecret；GCP 还要确认 BigQuery 导出仍在运行。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/observability/metrics/exporters/cloud-cost.yaml
+    - exp_labels:
+        severity: warning
+        provider: azure
+      exp_annotations:
+        summary: azure 账单采集超过 12 小时没有成功
+        description: 费用告警此时不可信。检查 monitoring 命名空间 cloud-cost Job 的日志和 ExternalSecret；GCP 还要确认 BigQuery 导出仍在运行。
+        runbook_url: https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/observability/metrics/exporters/cloud-cost.yaml
   - eval_time: 15h
     alertname: CloudCostCollectorStale
     exp_alerts:
@@ -99,5 +106,12 @@ tests:
         provider: gcp
       exp_annotations:
         summary: gcp 账单采集超过 12 小时没有成功
+        description: 费用告警此时不可信。检查 monitoring 命名空间 cloud-cost Job 的日志和 ExternalSecret；GCP 还要确认 BigQuery 导出仍在运行。
+        runbook_url: https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/observability/metrics/exporters/cloud-cost.yaml
+    - exp_labels:
+        severity: warning
+        provider: azure
+      exp_annotations:
+        summary: azure 账单采集超过 12 小时没有成功
         description: 费用告警此时不可信。检查 monitoring 命名空间 cloud-cost Job 的日志和 ExternalSecret；GCP 还要确认 BigQuery 导出仍在运行。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/platform/observability/metrics/exporters/cloud-cost.yaml
