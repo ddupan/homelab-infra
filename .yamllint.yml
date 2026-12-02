@@ -14,6 +14,9 @@ ignore: |
   # Verified: a whitespace strip changes the parsed document, so it is not safe.
   apps/victoriametrics/rules/
   apps/victoriametrics/provisioning/
+  # OCI CCM release manifests, kept verbatim so the next version bump is a clean
+  # file swap; local changes go in platform/oci-ccm/kustomization.yaml patches.
+  platform/oci-ccm/oci-cloud-controller-manager*.yaml
 
 rules:
   # Ansible and Helm values here carry long inline comments explaining WHY a
