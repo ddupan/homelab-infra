@@ -33,6 +33,15 @@
   changed_when: false
   check_mode: false
   register: pg_extwlist_state
+# reload 后每个新连接都要加载插件；在本会话里先试，加载不了就不发 HUP（原因见 pg_instance）。
+- name: reload 前在运行中的实例上试加载白名单插件
+  ansible.builtin.command:
+    argv: "{{ pg_extwlist_state.cmd[:-1] + [\"LOAD '$libdir/plugins/pgextwlist'\"] }}"
+  become: true
+  become_user: "{{ pg_profile.user }}"
+  when: pg_extwlist_state.stdout != pg_extwlist_expected
+  changed_when: false
+  check_mode: false
 # 主进程：prod 是 Patroni（HUP 后重读 patroni.yml 并让 PostgreSQL reload），dev 是 postmaster
 # （HUP 即 reload）。只 reload、不重启；只有配置未生效时才发，重复执行 changed=0。
 - name: 让实例重读配置（reload，不重启）

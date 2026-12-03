@@ -2,13 +2,66 @@
 # 不需要 Bao：扩展包由 packages.yml 安装、配置由 site.yml 写入；本 play 只 reload 并验证。
 # 顺序：packages.yml → site.yml → 本 play。每个成员（含 standby）都要生效，否则 failover 后
 # 新主库上 Ayatori 建不了扩展。重复执行应为 changed=0。
-- name: 激活扩展白名单
+#
+# 先 standby、后 primary：standby 平时只有 Patroni 与复制连接（都是已建立的连接），激活出问题
+# 不影响应用；standby 全部成功后才动 primary。2026-12-03 按 inventory 顺序先 reload 了 primary，
+# 插件加载失败导致主库约 1 分钟拒绝所有新连接。
+- name: 按当前角色给成员分组
   hosts: pg_hosts
+  become: true
+  gather_facts: false
+  tasks:
+    - name: 读取 prod 实例是否为 standby
+      ansible.builtin.command:
+        argv:
+          - "{{ pg_bin_dir }}/psql"
+          - -X
+          - -At
+          - -h
+          - /run/homelab-postgresql-prod
+          - -p
+          - "{{ pg_profiles.prod.port | string }}"
+          - -d
+          - postgres
+          - -c
+          - SELECT pg_is_in_recovery()
+      become_user: "{{ pg_profiles.prod.user }}"
+      register: pg_prod_recovery
+      changed_when: false
+      check_mode: false
+    - name: 按角色分组
+      ansible.builtin.group_by:
+        key: "pg_extwlist_{{ 'standby' if pg_prod_recovery.stdout == 't' else 'primary' }}"
+      changed_when: false
+
+- name: 先激活 standby
+  hosts: pg_extwlist_standby
   become: true
   gather_facts: false
   serial: 1
   any_errors_fatal: true
   tasks:
+    - name: 逐实例激活
+      ansible.builtin.include_tasks: tasks/extensions-activate.yml
+      loop: "{{ pg_instances }}"
+      loop_control:
+        loop_var: pg_instance
+    - name: 标记本 standby 已激活
+      ansible.builtin.set_fact:
+        pg_extwlist_done: true
+
+- name: standby 全部激活后再激活 primary
+  hosts: pg_extwlist_primary
+  become: true
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    # 前一个 play 失败只会让失败的 standby 退出，不会阻止本 play；这里显式确认。
+    - name: 确认每个 standby 都已激活
+      ansible.builtin.assert:
+        that: (groups['pg_extwlist_standby'] | default([])) | map('extract', hostvars) | rejectattr('pg_extwlist_done', 'defined') | list | length == 0
+        fail_msg: 有 standby 未激活成功，不动 primary。先处理 standby 上的失败。
     - name: 逐实例激活
       ansible.builtin.include_tasks: tasks/extensions-activate.yml
       loop: "{{ pg_instances }}"

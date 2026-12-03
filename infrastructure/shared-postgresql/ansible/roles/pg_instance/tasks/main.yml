@@ -65,7 +65,9 @@
     pg_cert_eku: [clientAuth]
   when: pg_instance == 'prod'
 # 配置里的 local_preload_libraries 一旦被 reload（包括证书续签每天的 HUP），每个新连接都要
-# 加载 pgextwlist；库文件不在就整个实例拒绝连接。先跑 packages.yml。
+# 加载 pgextwlist。只确认文件存在不够：2026-12-03 实例还跑着 18.6、包已升到 18.7，按 18.7 编译的
+# 插件缺符号（heap_datum_check），reload 后主库约 1 分钟拒绝所有新连接。所以在运行中的实例上先
+# LOAD 试一次（只影响这一个会话），能加载才写进配置；实例未运行时，下次启动就是已安装的二进制。
 - name: 确认白名单插件已安装
   ansible.builtin.stat:
     path: "/usr/lib/postgresql/{{ pg_major }}/lib/plugins/pgextwlist.so"
@@ -74,6 +76,43 @@
   ansible.builtin.assert:
     that: pg_extwlist_library.stat.exists
     fail_msg: 未找到 pgextwlist（plugins/pgextwlist.so）；先对该主机执行 packages.yml，再执行 site.yml。
+- name: 读取实例服务状态
+  ansible.builtin.command:
+    argv: [systemctl, is-active, "homelab-postgresql-{{ pg_instance }}.service"]
+  register: pg_instance_active
+  changed_when: false
+  failed_when: false
+  check_mode: false
+- name: 在运行中的实例上试加载白名单插件
+  ansible.builtin.command:
+    argv:
+      - "{{ pg_bin_dir }}/psql"
+      - -X
+      - -At
+      - -h
+      - "{{ pg_socket_dir }}"
+      - -p
+      - "{{ pg_profile.port | string }}"
+      - -d
+      - postgres
+      - -c
+      - "LOAD '$libdir/plugins/pgextwlist'"
+  become: true
+  become_user: "{{ pg_profile.user }}"
+  register: pg_extwlist_probe
+  when: pg_instance_active.rc == 0
+  changed_when: false
+  failed_when: false
+  check_mode: false
+- name: 决定是否在配置中预加载白名单插件
+  ansible.builtin.set_fact:
+    pg_extwlist_preload: "{{ pg_instance_active.rc != 0 or pg_extwlist_probe.rc == 0 }}"
+- name: 插件在运行中的实例上加载失败时提醒
+  ansible.builtin.debug:
+    msg: >-
+      {{ pg_instance }} 实例加载不了 pgextwlist（{{ pg_extwlist_probe.stderr | default('') }}）。本次不写
+      local_preload_libraries；多半是实例仍跑旧小版本、包已升级，先重启到已安装版本，再执行 site.yml 与 extensions.yml。
+  when: not pg_extwlist_preload
 - name: 写入实例配置
   ansible.builtin.template:
     src: "{{ item }}.j2"
