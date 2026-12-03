@@ -1,0 +1,55 @@
+---
+# 扩展包与白名单插件。必须先于 site.yml 写入 local_preload_libraries 的配置：库文件缺失时，
+# 该实例的每个新连接都会失败（site.yml 在写配置前也会检查，见 pg_instance）。
+- name: 安装 Groonga 官方公钥
+  ansible.builtin.get_url:
+    url: https://packages.groonga.org/ubuntu/groonga-archive-keyring.asc
+    dest: /usr/share/keyrings/homelab-groonga.asc
+    mode: '0644'
+  register: pg_groonga_key
+  retries: 3
+  delay: 5
+  until: pg_groonga_key is succeeded
+# 不装 Groonga 的 groonga-apt-source 包：它会另写一份 sources 文件，签名与刷新范围就不归本项目管。
+- name: 声明 Groonga 官方软件源（PGroonga 的 PGDG 构建）
+  ansible.builtin.deb822_repository:
+    name: homelab-groonga
+    uris: https://packages.groonga.org/ubuntu/
+    suites: noble
+    components: universe
+    architectures: amd64
+    signed_by: /usr/share/keyrings/homelab-groonga.asc
+- name: 仅刷新本项目 Groonga 软件源 # noqa: command-instead-of-module
+  ansible.builtin.command:
+    argv:
+      - apt-get
+      - -o
+      - Dir::Etc::sourcelist=/etc/apt/sources.list.d/homelab-groonga.sources
+      - -o
+      - Dir::Etc::sourceparts=-
+      - -o
+      - APT::Get::List-Cleanup=0
+      - -o
+      - APT::Update::Error-Mode=any
+      - update
+  changed_when: false
+- name: 安装固定版本的扩展包
+  ansible.builtin.apt:
+    name:
+      - "postgresql-{{ pg_major }}-pgextwlist={{ pg_pgextwlist_version }}"
+      - "postgresql-{{ pg_major }}-pgvector={{ pg_pgvector_version }}"
+      - "postgresql-{{ pg_major }}-pgdg-pgroonga={{ pg_pgroonga_version }}"
+    state: present
+    install_recommends: false
+    allow_change_held_packages: true
+  register: pg_extension_packages
+- name: 阻止 apt upgrade 单独升级扩展包
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - "postgresql-{{ pg_major }}-pgextwlist"
+    - "postgresql-{{ pg_major }}-pgvector"
+    - "postgresql-{{ pg_major }}-pgdg-pgroonga"
+  # check 模式不安装，dpkg 里还没有这些包。
+  when: not (ansible_check_mode and pg_extension_packages is changed)

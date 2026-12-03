@@ -161,8 +161,14 @@
     {
       "description": "PGDG packages (infrastructure/shared-postgresql). pgBackRest refuses mixed versions across members, so every member moves together.",
       "matchDatasources": ["deb"],
-      "matchPackageNames": ["pgbackrest", "pgbouncer"],
+      "matchPackageNames": ["pgbackrest", "pgbouncer", "postgresql-18-pgextwlist", "postgresql-18-pgvector"],
       "registryUrls": ["https://apt.postgresql.org/pub/repos/apt?suite=noble-pgdg&components=main&binaryArch=amd64"]
+    },
+    {
+      "description": "PGroonga's PGDG build comes from Groonga's own apt repository (infrastructure/shared-postgresql); every member moves together.",
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["postgresql-18-pgdg-pgroonga"],
+      "registryUrls": ["https://packages.groonga.org/ubuntu?suite=noble&components=universe&binaryArch=amd64"]
     }
   ]
 }

@@ -80,6 +80,26 @@ Ayatori 单独使用 `kv/infra/postgresql/ayatori/{prod,dev}`，仅有 username/
    写入短暂中断）或重启 dev；随后在可写实例创建监控角色与扩展并安装 exporter。不需要 Bao。
 10. Ayatori 已接入（Instance、管理凭据同步由 Ayatori 部署（Chef `ayatori-<env>` policy，homelab_ayatori）管理，
     数据库经 `clusters/ayatori-<env>/` 申请）；原 CNPG 上的应用已全部迁入（见上）。
+11. `extensions.yml` 激活扩展白名单（顺序：`packages.yml` → `site.yml` → 本 play）。只 reload、不重启，
+    每个成员都要执行。不需要 Bao。
+
+### 扩展（pgextwlist 白名单）
+
+Ayatori 以库 owner（非 superuser）执行 `CREATE EXTENSION`，PostgreSQL 只允许它装 trusted 扩展；
+`vector`、`pgroonga` 等不是 trusted（2026-12-03 实测）。所以成员上装 pgextwlist，用
+`local_preload_libraries` 加载，名单内的扩展由 owner 以 superuser 身份安装（扩展对象归 superuser），
+并开 `extwlist.restrict_to_database_owner`，别的租户角色不能在他人库里装。名单与包版本见
+`ansible/inventory/group_vars/all.yml`（`pg_extension_whitelist` 及各 `pg_*_version`）。
+
+- **先装包再写配置**：配置一旦被 reload（包括证书续签每天的 HUP），每个新连接都要加载 pgextwlist，
+  库文件缺失就整个实例拒绝连接。`site.yml` 写配置前会检查库文件，缺失即失败。
+- **主备都要装且版本一致**：备库升为主库后，库里已建扩展要找到同版本的共享库；包被 hold，升级时所有
+  成员一起改版本再执行 `packages.yml`。
+- **名单只增不减**：扩展移出名单后，已建库里的 `DROP` / `ALTER EXTENSION UPDATE` 也会被拒。
+- 新增一个扩展：确认它确实不是 trusted（trusted 的不需要进名单），加包与版本、加入名单，按上面的顺序
+  执行，再在租户的 `PostgreSQLTenant.spec.extensions` 里申请。
+- PGroonga 的 PGDG 构建只在 Groonga 自己的 apt 源（`packages.groonga.org/ubuntu`），Ubuntu PPA
+  只给发行版自带的 PostgreSQL 打包。
 
 普通 `site.yml` 不代表所有配置已在线激活；尚未实现通用参数变更的 rolling restart。
 专用 `renew-certificates.yml` 只处理证书，60 天有效期、剩余不足 14 天续签；逐主机检查服务，

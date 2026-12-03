@@ -36,6 +36,8 @@
         state: absent
 - name: 固定 pgBackRest 版本
   ansible.builtin.import_tasks: pgbackrest.yml
+- name: 安装扩展包与白名单插件
+  ansible.builtin.import_tasks: extensions.yml
 - name: 在独立 venv 安装固定 Patroni 版本
   ansible.builtin.pip:
     name: 'patroni[etcd3,psycopg3]=={{ pg_patroni_version }}'

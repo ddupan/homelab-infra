@@ -80,3 +80,16 @@ pg_pooler:
   # 每个（库, 角色）对的服务端连接上限；每个租户一库一角色，总占用 ≈ 租户数 × 该值。
   default_pool_size: 5
   max_client_conn: 500
+# 扩展：vector、pgroonga 都不是 trusted 扩展，而 Ayatori 以库 owner（非 superuser）执行
+# CREATE EXTENSION，所以用 pgextwlist 白名单让 owner 安装名单内的扩展（扩展对象归 superuser）。
+# 名单只增不减：移出名单后，库里已建扩展的 DROP / ALTER UPDATE 也会被拒。
+pg_extension_whitelist: [vector, pgroonga]
+# 版本固定理由同 pgBackRest：备库升为主库后，库里已建的扩展必须找到同版本的共享库，
+# 所以每个成员一起升级；包被 hold，平时 apt upgrade 不动它们。
+# renovate: datasource=deb depName=postgresql-18-pgextwlist
+pg_pgextwlist_version: 1.20-2.pgdg24.04+1
+# renovate: datasource=deb depName=postgresql-18-pgvector
+pg_pgvector_version: 0.8.7-2.pgdg24.04+1
+# PGroonga 的 PGDG 构建只在 Groonga 自己的 apt 源（Ubuntu PPA 只给发行版自带的 PG 打包）。
+# renovate: datasource=deb depName=postgresql-18-pgdg-pgroonga
+pg_pgroonga_version: 4.1.0-1

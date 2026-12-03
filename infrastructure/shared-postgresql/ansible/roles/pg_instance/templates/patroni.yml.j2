@@ -68,6 +68,12 @@ postgresql:
     password_encryption: scram-sha-256
     # postmaster 级参数：变更后需由 monitoring.yml 执行 Patroni pending restart。
     shared_preload_libraries: pg_stat_statements
+    # 会话级参数，reload 后对新连接生效、无需重启（由 extensions.yml 激活）。库文件缺失时该实例
+    # 每个新连接都会失败，所以 pg_instance 写这份配置前先确认 pgextwlist 已安装。
+    local_preload_libraries: pgextwlist
+    extwlist.extensions: '{{ pg_extension_whitelist | join(",") }}'
+    # 只有库 owner 能经白名单装扩展：Ayatori 以 owner 建扩展，其他租户角色不能在别人的库里装。
+    extwlist.restrict_to_database_owner: 'on'
     shared_buffers: {{ pg_profile.shared_buffers }}
     work_mem: 4MB
     maintenance_work_mem: 64MB
