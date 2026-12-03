@@ -64,6 +64,16 @@
     pg_cert_role: homelab-etcd-client
     pg_cert_eku: [clientAuth]
   when: pg_instance == 'prod'
+# 配置里的 local_preload_libraries 一旦被 reload（包括证书续签每天的 HUP），每个新连接都要
+# 加载 pgextwlist；库文件不在就整个实例拒绝连接。先跑 packages.yml。
+- name: 确认白名单插件已安装
+  ansible.builtin.stat:
+    path: "/usr/lib/postgresql/{{ pg_major }}/lib/plugins/pgextwlist.so"
+  register: pg_extwlist_library
+- name: 缺少 pgextwlist 时拒绝写入配置
+  ansible.builtin.assert:
+    that: pg_extwlist_library.stat.exists
+    fail_msg: 未找到 pgextwlist（plugins/pgextwlist.so）；先对该主机执行 packages.yml，再执行 site.yml。
 - name: 写入实例配置
   ansible.builtin.template:
     src: "{{ item }}.j2"

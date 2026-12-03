@@ -1,0 +1,53 @@
+---
+- name: 设置现有实例路径
+  ansible.builtin.set_fact:
+    pg_profile: "{{ pg_profiles[pg_instance] }}"
+    pg_socket_dir: "/run/homelab-postgresql-{{ pg_instance }}"
+    pg_extwlist_expected: "pgextwlist|{{ pg_extension_whitelist | join(',') }}|on"
+- name: 激活前必须存在运行中的受管服务
+  ansible.builtin.command:
+    argv: [systemctl, is-active, "homelab-postgresql-{{ pg_instance }}.service"]
+  changed_when: false
+  check_mode: false
+# 新连接看到的就是生效值：local_preload_libraries 只在连接建立时加载，extwlist.* 由该库定义，
+# 未加载时 current_setting(..., true) 为空。
+- name: 读取新连接上的白名单配置
+  ansible.builtin.command:
+    argv:
+      - "{{ pg_bin_dir }}/psql"
+      - -X
+      - -At
+      - -h
+      - "{{ pg_socket_dir }}"
+      - -p
+      - "{{ pg_profile.port | string }}"
+      - -d
+      - postgres
+      - -c
+      - >-
+        SELECT concat_ws('|', current_setting('local_preload_libraries'),
+        current_setting('extwlist.extensions', true),
+        current_setting('extwlist.restrict_to_database_owner', true))
+  become: true
+  become_user: "{{ pg_profile.user }}"
+  changed_when: false
+  check_mode: false
+  register: pg_extwlist_state
+# 主进程：prod 是 Patroni（HUP 后重读 patroni.yml 并让 PostgreSQL reload），dev 是 postmaster
+# （HUP 即 reload）。只 reload、不重启；只有配置未生效时才发，重复执行 changed=0。
+- name: 让实例重读配置（reload，不重启）
+  ansible.builtin.command:
+    argv: [systemctl, kill, --kill-whom=main, --signal=HUP, "homelab-postgresql-{{ pg_instance }}.service"]
+  when: pg_extwlist_state.stdout != pg_extwlist_expected
+  changed_when: true
+- name: 等待新连接加载白名单
+  ansible.builtin.command:
+    argv: "{{ pg_extwlist_state.cmd }}"
+  become: true
+  become_user: "{{ pg_profile.user }}"
+  when: pg_extwlist_state.stdout != pg_extwlist_expected and not ansible_check_mode
+  changed_when: false
+  register: pg_extwlist_reloaded
+  retries: 10
+  delay: 3
+  until: pg_extwlist_reloaded.stdout == pg_extwlist_expected

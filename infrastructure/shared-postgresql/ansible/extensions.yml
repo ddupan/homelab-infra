@@ -1,0 +1,16 @@
+---
+# 不需要 Bao：扩展包由 packages.yml 安装、配置由 site.yml 写入；本 play 只 reload 并验证。
+# 顺序：packages.yml → site.yml → 本 play。每个成员（含 standby）都要生效，否则 failover 后
+# 新主库上 Ayatori 建不了扩展。重复执行应为 changed=0。
+- name: 激活扩展白名单
+  hosts: pg_hosts
+  become: true
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    - name: 逐实例激活
+      ansible.builtin.include_tasks: tasks/extensions-activate.yml
+      loop: "{{ pg_instances }}"
+      loop_control:
+        loop_var: pg_instance
