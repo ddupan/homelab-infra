@@ -17,6 +17,12 @@ on:
 permissions:
   contents: read
 
+# main 上的 apply 串行：没有它时，排队较久的旧提交会在新提交之后 apply，把节点退回旧 lock（2026-12-02，#140
+# 晚于 #128/#89 执行）。GitHub 会取消被更新提交顶替的排队 run，所以范围从上一次成功 apply 算起，不用 event.before。
+concurrency:
+  group: ${{ github.event_name == 'push' && 'chef-apply' || format('chef-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   unit:
     runs-on: ubuntu-26.04
@@ -43,6 +49,7 @@ jobs:
       contents: read
       id-token: write # GitHub OIDC token, one half of the exchange's proof
       pull-requests: write # why-run comment
+      actions: read # 上一次成功 apply 的提交
     steps:
       - uses: actions/checkout@v7
         with:
@@ -78,12 +85,17 @@ jobs:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           args=(-i "$RUNNER_TEMP/ci_key" --summary-md "$RUNNER_TEMP/summary.md")
           case "$EVENT" in
             pull_request) args+=(--why-run --since "$PR_BASE") ;;
-            push) args+=(--since "$PUSH_BEFORE") ;;
+            push)
+              rc=0; since="$(infrastructure/chef/last-apply.sh)" || rc=$?
+              [ "$rc" -ne 3 ] || exit 0
+              [ "$rc" -eq 0 ] || exit "$rc"
+              args+=(--since "${since:-$PUSH_BEFORE}") ;;
           esac
           infrastructure/chef/converge.py "${args[@]}"
 
