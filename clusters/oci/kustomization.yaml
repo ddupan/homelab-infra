@@ -5,3 +5,4 @@ resources:
   - apps/oci-ccm.yaml
   - apps/external-secrets-operator.yaml
   - apps/external-secrets.yaml
+  - apps/cert-manager.yaml

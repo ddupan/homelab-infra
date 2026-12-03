@@ -116,3 +116,9 @@ resource "vault_policy" "renovate" {
   name   = "renovate"
   policy = file("${path.module}/policies/renovate.hcl")
 }
+
+# OCI k0s 集群的 ESO，与 sandbox 一样只给按路径列出的读权限。
+resource "vault_policy" "oci_external_secrets" {
+  name   = "oci-external-secrets"
+  policy = file("${path.module}/policies/oci-external-secrets.hcl")
+}
