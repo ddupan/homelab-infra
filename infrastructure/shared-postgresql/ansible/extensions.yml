@@ -25,6 +25,7 @@
           - postgres
           - -c
           - SELECT pg_is_in_recovery()
+      become: true
       become_user: "{{ pg_profiles.prod.user }}"
       register: pg_prod_recovery
       changed_when: false
@@ -60,7 +61,9 @@
     # 前一个 play 失败只会让失败的 standby 退出，不会阻止本 play；这里显式确认。
     - name: 确认每个 standby 都已激活
       ansible.builtin.assert:
-        that: (groups['pg_extwlist_standby'] | default([])) | map('extract', hostvars) | rejectattr('pg_extwlist_done', 'defined') | list | length == 0
+        that: >-
+          groups['pg_extwlist_standby'] | default([]) | map('extract', hostvars)
+          | rejectattr('pg_extwlist_done', 'defined') | list | length == 0
         fail_msg: 有 standby 未激活成功，不动 primary。先处理 standby 上的失败。
     - name: 逐实例激活
       ansible.builtin.include_tasks: tasks/extensions-activate.yml
