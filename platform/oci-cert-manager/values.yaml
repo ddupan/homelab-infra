@@ -1,0 +1,34 @@
+# 同 ../cert-manager/values.yaml，去掉两项 LAN 才需要的：
+# - gatewayAPI：这里证书全部显式写 Certificate，不用 Gateway 注解自动签。开着它时 Gateway API
+#   CRD（随 Envoy Gateway 装）不在，controller 起不来。
+# - dns01RecursiveNameservers：LAN 的集群解析器对 ad.ddupan.top 返回内部区；这里的 CoreDNS 只对
+#   lab.ddupan.top 分流，ddupan.top 走 OCI 解析器，看到的就是公网 Cloudflare 区。
+crds:
+  enabled: true
+  keep: true   # don't let an accidental uninstall garbage-collect live Certificates
+
+replicaCount: 1
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+webhook:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+cainjector:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 96Mi
+    limits:
+      memory: 256Mi

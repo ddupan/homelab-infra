@@ -193,8 +193,6 @@ resource "vault_kubernetes_auth_backend_config" "oci" {
   disable_local_ca_jwt = true
 }
 
-# 还没有 policy：集群里暂时没有要读的 secret，token 只带 default。第一个消费者进来时，
-# 照 sandbox-external-secrets.hcl 按路径逐条加。
 resource "vault_kubernetes_auth_backend_role" "oci_external_secrets" {
   backend   = vault_auth_backend.oci_kubernetes.path
   role_name = "external-secrets"
@@ -202,5 +200,6 @@ resource "vault_kubernetes_auth_backend_role" "oci_external_secrets" {
   bound_service_account_names      = ["external-secrets"]
   bound_service_account_namespaces = ["external-secrets"]
 
-  token_ttl = 3600
+  token_policies = [vault_policy.oci_external_secrets.name]
+  token_ttl      = 3600
 }
