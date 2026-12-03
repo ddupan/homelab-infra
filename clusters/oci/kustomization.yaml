@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
   - flux-system
   - apps/oci-ccm.yaml
+  - apps/external-secrets-operator.yaml
+  - apps/external-secrets.yaml
