@@ -1,5 +1,5 @@
 {
-  "revision_id": "cac6770a3358b1dd0e84eee5eaee46ae8d5eeb06e2bfdbe249bc2779bad33e7b",
+  "revision_id": "14254b1942f8839fc0f2f934f36d15c292ade6dcd15581cb796cc396a648fdde",
   "name": "ayatori-dev",
   "run_list": [
     "recipe[homelab_ayatori::adopt]",
@@ -11,14 +11,14 @@
   ],
   "cookbook_locks": {
     "homelab_ayatori": {
-      "version": "0.6.0",
-      "identifier": "3d141b3ab9581c283785f8909041603858fa8be0",
-      "dotted_decimal_identifier": "17192080761247772.11320047608827969.105795127249888",
-      "cache_key": "homelab_ayatori-0.6.0-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.0.tar.gz",
+      "version": "0.6.1",
+      "identifier": "0956d437c62ad0a433bda266c4a8b3e1a8858f54",
+      "dotted_decimal_identifier": "2628744259185360.46218785747027112.197781776338772",
+      "cache_key": "homelab_ayatori-0.6.1-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.1.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.0.tar.gz",
-        "version": "0.6.0"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.1.tar.gz",
+        "version": "0.6.1"
       }
     },
     "homelab_base": {
@@ -36,8 +36,8 @@
   "default_attributes": {
     "homelab_ayatori": {
       "environment": "dev",
-      "release": "v0.6.1",
-      "image": "zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:28e72388f36c5d14d6a5f8574b07336c40040a4989f4e49b0c09ae11f1ade655",
+      "release": "v0.6.2",
+      "image": "zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:077d254c5b88d24f1e06a793481bb2489373316bd629fe7215c6083f04e7bd74",
       "postgresql_instance": {
         "name": "homelab-dev",
         "host": "pg-dev.lab.ddupan.top",
@@ -76,7 +76,7 @@
     "Policyfile": [
       [
         "homelab_ayatori",
-        "= 0.6.0"
+        "= 0.6.1"
       ],
       [
         "homelab_base",
@@ -84,7 +84,7 @@
       ]
     ],
     "dependencies": {
-      "homelab_ayatori (0.6.0)": [
+      "homelab_ayatori (0.6.1)": [
         [
           "homelab_base",
           ">= 0.0.0"
