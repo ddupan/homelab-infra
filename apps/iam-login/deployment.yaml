@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: iam-login
-          image: zot.lab.ddupan.top/iam/iam-login:7453afcf743b4ee5fb781cef7de44b7684ae9b06
+          image: zot.lab.ddupan.top/iam/iam-login:d5dc8d76e4ebfa8d01d465186d3b4b73437a50a8
           args:
             - -Djavax.net.ssl.trustStore=/run/secrets/iam/truststore.p12
             - -Djavax.net.ssl.trustStorePassword=changeit
