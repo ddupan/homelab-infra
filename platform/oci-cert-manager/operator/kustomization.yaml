@@ -1,3 +1,5 @@
+# operator 与 ClusterIssuer 分两层 Flux Kustomization：同一层里 CRD 还没装时，ClusterIssuer 的 dry-run
+# 失败会挡住整层（2026-12-03 首次部署就卡在这）。同 ../../oci-external-secrets。
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 generatorOptions:
@@ -13,5 +15,3 @@ resources:
   - namespace.yaml
   - helmrepository.yaml
   - helmrelease.yaml
-  - external-secret.yaml
-  - clusterissuer-letsencrypt.yaml

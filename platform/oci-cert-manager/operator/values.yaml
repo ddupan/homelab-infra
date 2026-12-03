@@ -1,4 +1,4 @@
-# 同 ../cert-manager/values.yaml，去掉两项 LAN 才需要的：
+# 同 ../../cert-manager/values.yaml，去掉两项 LAN 才需要的：
 # - gatewayAPI：这里证书全部显式写 Certificate，不用 Gateway 注解自动签。开着它时 Gateway API
 #   CRD（随 Envoy Gateway 装）不在，controller 起不来。
 # - dns01RecursiveNameservers：LAN 的集群解析器对 ad.ddupan.top 返回内部区；这里的 CoreDNS 只对
