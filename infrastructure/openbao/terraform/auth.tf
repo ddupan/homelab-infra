@@ -177,3 +177,30 @@ resource "vault_kubernetes_auth_backend_role" "ai_gateway_keys" {
   token_policies = [vault_policy.ai_gateway_keys.name]
   token_ttl      = 3600
 }
+
+# OCI k0s 集群（infrastructure/oci/k0s）的 ESO，做法同 sandbox：不持有 reviewer JWT，external-secrets SA
+# 绑 system:auth-delegator，用登录 JWT 自己调 TokenReview。apiserver 经 VyOS → WireGuard → AMD 到达。
+# CA 随 k0s PKI 重建（换 kine 库）时更新。
+resource "vault_auth_backend" "oci_kubernetes" {
+  type = "kubernetes"
+  path = "kubernetes-oci"
+}
+
+resource "vault_kubernetes_auth_backend_config" "oci" {
+  backend              = vault_auth_backend.oci_kubernetes.path
+  kubernetes_host      = "https://10.0.0.11:6443"
+  kubernetes_ca_cert   = file("${path.module}/certs/oci-kubernetes-ca.crt")
+  disable_local_ca_jwt = true
+}
+
+# 还没有 policy：集群里暂时没有要读的 secret，token 只带 default。第一个消费者进来时，
+# 照 sandbox-external-secrets.hcl 按路径逐条加。
+resource "vault_kubernetes_auth_backend_role" "oci_external_secrets" {
+  backend   = vault_auth_backend.oci_kubernetes.path
+  role_name = "external-secrets"
+
+  bound_service_account_names      = ["external-secrets"]
+  bound_service_account_namespaces = ["external-secrets"]
+
+  token_ttl = 3600
+}
