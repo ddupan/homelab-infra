@@ -1,0 +1,13 @@
+# Gitea 迁入前就签好，切换 DNS 时不用等签发。
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: git-ddupan-top
+  namespace: envoy-gateway-system
+spec:
+  secretName: git-ddupan-top-tls
+  dnsNames:
+    - git.ddupan.top
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
