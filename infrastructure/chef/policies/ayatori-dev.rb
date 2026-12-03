@@ -8,8 +8,8 @@ cookbook 'homelab_base', '= 0.6.0'
 cookbook 'homelab_ayatori', '= 0.6.1'
 
 default['homelab_ayatori']['environment'] = 'dev'
-default['homelab_ayatori']['release'] = 'v0.6.1'
-default['homelab_ayatori']['image'] = 'zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:28e72388f36c5d14d6a5f8574b07336c40040a4989f4e49b0c09ae11f1ade655'
+default['homelab_ayatori']['release'] = 'v0.6.2'
+default['homelab_ayatori']['image'] = 'zot.lab.ddupan.top/panxiao81/ayatori-manager@sha256:077d254c5b88d24f1e06a793481bb2489373316bd629fe7215c6083f04e7bd74'
 default['homelab_ayatori']['postgresql_instance'] = {
   'name' => 'homelab-dev',
   'host' => 'pg-dev.lab.ddupan.top',
