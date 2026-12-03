@@ -58,6 +58,6 @@ uv run .github/scripts/tf.py run infrastructure/azure/terraform plan
 `resource_provider_registrations = "none"`：默认会尝试注册约 20 个 RP 并在这个订阅上失败。
 新增其他类型的资源前先 `az provider register -n <namespace>`。
 
-## 未做
+## 费用告警
 
-- 成本告警：按惯例接入 `platform/observability/metrics/exporters/cloud-cost.yaml`，不用 Azure 预算邮件。
+`platform/observability/metrics/exporters/cloud-cost.yaml` 采集（身份 `cost-reader`，见 azure-identity），预算与赠金到期日在它的 ConfigMap。
