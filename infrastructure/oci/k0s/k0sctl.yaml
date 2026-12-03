@@ -56,5 +56,42 @@ spec:
         network:
           # k0s 默认的 kube-router：overlay，自带 NetworkPolicy。Pod/Service 网段不进 VCN 路由。
           provider: kuberouter
+          coreDNS:
+            # lab.ddupan.top 只在 LAN 里有（ESO 连 Bao、以后的 artifacts/SPIRE 都要），OCI 的解析器答不了。
+            # k0s 的 Corefile 写死 forward 到 /etc/resolv.conf、没有 import，节点上的 resolved 分流也传不进
+            # CoreDNS，只能整份替换 Corefile（k0s 的 patches，实验性功能）。除 lab 段外与 k0s v1.37 默认一致，
+            # 升级 k0s 时对照 pkg/component/controller/coredns.go。上游同 homelab/Azure：laptop 的 Blocky，
+            # 经 AMD → WireGuard → VyOS。
+            patches:
+              - target:
+                  kind: ConfigMap
+                  name: coredns
+                  namespace: kube-system
+                patch:
+                  type: MergePatch
+                  content: |
+                    data:
+                      Corefile: |
+                        .:53 {
+                            errors
+                            health
+                            ready
+                            kubernetes cluster.local in-addr.arpa ip6.arpa {
+                              pods insecure
+                              ttl 30
+                              fallthrough in-addr.arpa ip6.arpa
+                            }
+                            prometheus :9153
+                            forward . /etc/resolv.conf
+                            cache 30
+                            loop
+                            reload
+                            loadbalance
+                        }
+                        lab.ddupan.top:53 {
+                            errors
+                            cache 30
+                            forward . 192.168.10.127
+                        }
           podCIDR: 10.244.0.0/16
           serviceCIDR: 10.96.0.0/12
