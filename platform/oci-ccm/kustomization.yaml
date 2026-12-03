@@ -1,0 +1,25 @@
+# OCI cloud controller manager：节点 providerID/地址、LoadBalancer Service → OCI NLB。
+# 两个 yaml 原样取自上游 release v1.36.0（oracle/oci-cloud-controller-manager），只用 patch 改。
+# 镜像 tag 由 Renovate 升级；升级时同步替换 rbac 文件。
+# CSI 没装：块存储 200 GB 免费额度已被启动盘占满，PVC 最小 50 GB，有容量再加。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - oci-cloud-controller-manager-rbac.yaml
+  - oci-cloud-controller-manager.yaml
+secretGenerator:
+  # 名字带内容 hash，配置改了 DaemonSet 会滚动。
+  - name: oci-cloud-controller-manager
+    namespace: kube-system
+    files:
+      - cloud-provider.yaml
+patches:
+  # 上游选 node-role.kubernetes.io/control-plane: ""（kubeadm）；k0s 给 controller 打的值是 "true"。
+  - target:
+      kind: DaemonSet
+      name: oci-cloud-controller-manager
+    patch: |
+      - op: replace
+        path: /spec/template/spec/nodeSelector
+        value:
+          node-role.kubernetes.io/control-plane: "true"

@@ -12,5 +12,6 @@ OCI 上 k0s 集群（`infrastructure/oci/k0s/`）的 Flux 入口。Flux 版本�
 kubectl apply --server-side -k clusters/oci/flux-system
 ```
 
-之后 Flux 自己管理自己（root Kustomization 包含 `flux-system`）。GitRepository 匿名读取公开仓库，
+第一次会报 GitRepository/Kustomization 的 "resource mapping not found"（CRD 刚建，还没注册好），
+再执行一次即可。之后 Flux 自己管理自己（root Kustomization 包含 `flux-system`）。GitRepository 匿名读取公开仓库，
 不需要 Git 凭据。root Kustomization 保持 `prune: false`，各组件在 `apps/<name>.yaml` 里自己决定。

@@ -4,7 +4,7 @@
 # issuer 列表与 infrastructure/openbao/ansible/roles/openbao_ssh_ca_trust/defaults/main.yml 保持一致；
 # 公钥在启动时从 Bao 的免认证端点取，不写死，CA 轮换时不必替换节点。
 # lab.ddupan.top 在 OCI 的默认解析器里查不到，所以 --resolve 到 Bao 的 LAN 地址（经 AMD 路由）。
-# 只在实例创建时执行：改这个文件会让 Terraform 替换节点。
+# 只在实例创建时执行（k0s.tf 里 ignore_changes），改了只影响新节点，已有节点要手动补。
 write_files:
   - path: /etc/ssh/sshd_config.d/50-openbao-ca.conf
     permissions: "0644"
@@ -40,3 +40,14 @@ runcmd:
     fi
     while iptables -D INPUT -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
     while iptables -D FORWARD -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
+  - |
+    # 节点有 instance principal（OCI CCM 用，k0s.tf 的 k0s_nodes 动态组），凭据从元数据服务 169.254.x:80 取。
+    # Oracle 的 InstanceServices 链只管 OUTPUT，Pod 流量走 FORWARD，任何 Pod 都能拿到节点的 OCI 权限。
+    # 在 raw 表挡掉 Pod 网段到 169.254.0.0/16:80；DNS（169.254.169.254:53）CoreDNS 要用，不挡。
+    # hostNetwork 的 CCM 走 OUTPUT，不受影响。raw 表 kube-router/kube-proxy 不动。
+    set -eu
+    rule="-s 10.244.0.0/16 -d 169.254.0.0/16 -p tcp --dport 80 -j DROP"
+    iptables -t raw -C PREROUTING $rule 2>/dev/null || iptables -t raw -I PREROUTING $rule
+    if [ -f /etc/iptables/rules.v4 ] && ! grep -q '^\*raw' /etc/iptables/rules.v4; then
+      printf '*raw\n-A PREROUTING %s\nCOMMIT\n' "$rule" >> /etc/iptables/rules.v4
+    fi
