@@ -156,7 +156,7 @@
   retries: 2
   delay: 30
   until: _apt_upgrade is succeeded
-  when: pve_dist_upgrade
+  when: pve_dist_upgrade | bool
 
 - name: Report whether a reboot is required
   ansible.builtin.stat:
