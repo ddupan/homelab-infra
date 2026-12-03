@@ -93,7 +93,10 @@ resource "oci_identity_dynamic_group" "k0s_nodes" {
 }
 
 # CCM 文档要求的最小集合：读实例（节点 providerID、地址）、用 VCN（子网、VNIC），
-# 管 NLB（LoadBalancer Service，NLB 免费，不用 flexible LB）。NSG 规则由 Terraform 管，不交给 CCM。
+# 管 NLB（LoadBalancer Service，NLB 免费，不用 flexible LB）。
+# 管 NSG：Service 用 security-rule-management-mode: NSG，CCM 按 loadBalancerSourceRanges 给每个 NLB 建前端
+# NSG，并在后端 NSG（k0s）里加这个 Service 的 NodePort 规则，删 Service 时一起清掉——规则跟着创建 NLB 的
+# Service 走。代价：这些节点上的 hostNetwork 进程能增删 tenancy 里任何 NSG（Pod 碰不到 IMDS）。
 resource "oci_identity_policy" "k0s_ccm" {
   compartment_id = var.compartment_ocid
   name           = "k0s-ccm"
@@ -102,7 +105,13 @@ resource "oci_identity_policy" "k0s_ccm" {
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to read instance-family in tenancy",
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to use virtual-network-family in tenancy",
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage network-load-balancers in tenancy",
+    "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage network-security-groups in tenancy",
   ]
+}
+
+# LoadBalancer Service 的 oci.oraclecloud.com/oci-backend-network-security-group 注解要用它。
+output "k0s_nsg_id" {
+  value = oci_core_network_security_group.k0s.id
 }
 
 output "k0s_nodes" {
