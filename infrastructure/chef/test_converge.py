@@ -1,4 +1,5 @@
 """python3 -m pytest infrastructure/chef/test_converge.py (or run directly)."""
+import json
 import re
 from pathlib import Path
 
@@ -91,3 +92,15 @@ def test_ayatori_agent_within_skew(env):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+POLICIES = Path(__file__).parent / "policies"
+
+
+@pytest.mark.parametrize("rb", sorted(POLICIES.glob("*.rb")), ids=lambda p: p.stem)
+def test_lock_matches_policy_pins(rb):
+    # The executor converges the committed lock, not the .rb: a pin bumped without `cinc update`
+    # (Renovate rebased away regenerate.yml's lock commit, #89) is silently not deployed.
+    pins = dict(re.findall(r"^cookbook '([a-z0-9_]+)', '= ([0-9.]+)'", rb.read_text(), re.M))
+    locks = json.loads(rb.with_suffix(".lock.json").read_text())["cookbook_locks"]
+    assert {name: locks[name]["version"] for name in pins} == pins, f"run `cinc update {rb.name}`"
