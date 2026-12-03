@@ -1,6 +1,10 @@
 """python3 -m pytest infrastructure/chef/test_converge.py (or run directly)."""
 import json
+import os
 import re
+import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -104,3 +108,79 @@ def test_lock_matches_policy_pins(rb):
     pins = dict(re.findall(r"^cookbook '([a-z0-9_]+)', '= ([0-9.]+)'", rb.read_text(), re.M))
     locks = json.loads(rb.with_suffix(".lock.json").read_text())["cookbook_locks"]
     assert {name: locks[name]["version"] for name in pins} == pins, f"run `cinc update {rb.name}`"
+
+
+LAST_APPLY = Path(__file__).parent / "last-apply.sh"
+
+
+@pytest.fixture
+def actions_api():
+    """A stand-in for the GitHub REST API: serves `state["status"]`/`state["body"]`, records paths."""
+    state = {"status": 200, "body": {"workflow_runs": []}, "paths": []}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            state["paths"].append(self.path)
+            self.send_response(state["status"])
+            self.end_headers()
+            self.wfile.write(json.dumps(state["body"]).encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    state["url"] = f"http://127.0.0.1:{server.server_port}"
+    yield state
+    server.shutdown()
+
+
+@pytest.fixture
+def history(tmp_path):
+    """A repo with commits a <- b <- c; returns their SHAs by name."""
+    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    shas = {}
+    for name in "abc":
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", name)
+        shas[name] = git("rev-parse", "HEAD")
+    return tmp_path, shas
+
+
+def last_apply(api, repo, sha):
+    env = {**os.environ, "GITHUB_API_URL": api["url"], "GITHUB_REPOSITORY": "o/r", "GH_TOKEN": "t", "GITHUB_SHA": sha}
+    return subprocess.run([str(LAST_APPLY)], cwd=repo, env=env, capture_output=True, text=True, timeout=60)
+
+
+def test_last_apply_since_previous_success(actions_api, history):
+    repo, c = history
+    actions_api["body"] = {"workflow_runs": [{"head_sha": c["a"]}]}
+    r = last_apply(actions_api, repo, c["c"])
+    assert (r.returncode, r.stdout.strip()) == (0, c["a"])
+    path = actions_api["paths"][0]
+    assert path.startswith("/repos/o/r/actions/workflows/chef.yml/runs?")
+    assert {"branch=main", "event=push", "status=success"} <= set(path.split("?")[1].split("&"))
+
+
+def test_last_apply_skips_already_applied(actions_api, history):
+    repo, c = history
+    actions_api["body"] = {"workflow_runs": [{"head_sha": c["c"]}]}
+    assert last_apply(actions_api, repo, c["b"]).returncode == 3
+    assert last_apply(actions_api, repo, c["c"]).returncode == 3
+
+
+@pytest.mark.parametrize("runs", [[], [{"head_sha": "0" * 40}]], ids=["none", "unknown-sha"])
+def test_last_apply_without_usable_previous(actions_api, history, runs):
+    repo, c = history
+    actions_api["body"] = {"workflow_runs": runs}
+    r = last_apply(actions_api, repo, c["c"])
+    assert (r.returncode, r.stdout) == (0, "")
+
+
+def test_last_apply_api_failure_is_not_no_previous(actions_api, history):
+    # Read as "no previous apply", the caller would fall back to event.before and could
+    # re-apply an older lock over a newer one.
+    repo, c = history
+    actions_api["status"] = 500
+    r = last_apply(actions_api, repo, c["c"])
+    assert r.returncode not in (0, 3)
