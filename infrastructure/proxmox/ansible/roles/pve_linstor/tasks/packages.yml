@@ -36,12 +36,17 @@
   until: _apt is succeeded
 
 - name: Install DRBD + LINSTOR packages
-  # drbd-dkms COMPILES a kernel module against the running kernel, so the
-  # headers must match. This is the step most likely to fail on a flaky uplink,
-  # hence the retries.
+  # drbd-dkms COMPILES a kernel module per installed kernel, and dkms skips
+  # any kernel whose headers are missing. The running kernel's headers build
+  # the module for now; proxmox-default-headers follows the default kernel, so
+  # a dist-upgrade that brings a new kernel brings its headers too. Without it
+  # the new kernel boots with only the in-tree DRBD 8.4 and LINSTOR breaks on
+  # that node. This is the step most likely to fail on a flaky uplink, hence
+  # the retries.
   ansible.builtin.apt:
     name:
       - "pve-headers-{{ ansible_facts['kernel'] }}"
+      - proxmox-default-headers
       - drbd-dkms
       - drbd-utils
       - linstor-controller
