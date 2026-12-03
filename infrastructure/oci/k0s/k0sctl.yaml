@@ -10,10 +10,23 @@ spec:
     # 控制面节点必须能跑普通负载。
     - role: controller+worker
       noTaints: true
-      # kubelet --cloud-provider=external：节点由 OCI CCM（platform/oci-ccm）初始化 providerID 和地址。
+      # kubelet --cloud-provider=external，节点地址和标签由 OCI CCM（platform/oci-ccm）维护。
       # 改 installFlags 时 k0sctl 会 reinstall 并重启 k0s。
       installFlags:
         - --enable-cloud-provider
+        - --kubelet-extra-args=--config-dir=/etc/k0s/kubelet.d
+      hooks:
+        apply:
+          before:
+            # OCI CCM 不会替节点补 providerID：只要集群里有一个节点 providerID 为空，它取地址时就报错
+            # （getNodeIpFamily 遍历所有节点），所以 kubelet 必须注册时就带上。实例 OCID 从 IMDS 取。
+            # `$$` 是 k0sctl envsubst 的转义。
+            - >-
+              sudo sh -ec 'id=$$(curl -fsS -m 10 -H "Authorization: Bearer Oracle"
+              http://169.254.169.254/opc/v2/instance/id); case "$$id" in ocid1.instance.*) ;; *) exit 1;; esac;
+              mkdir -p /etc/k0s/kubelet.d;
+              printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nproviderID: oci://%s\n" "$$id"
+              > /etc/k0s/kubelet.d/10-oci-provider-id.conf'
       privateAddress: 10.0.0.11
       openSSH:
         address: 10.0.0.11

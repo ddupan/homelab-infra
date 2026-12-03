@@ -35,7 +35,8 @@ infrastructure/oci/k0s/run.py apply
 - **Pod 不能访问元数据服务（169.254.0.0/16:80）**：节点有 instance principal（CCM 用），Oracle 的
   InstanceServices 链只管 OUTPUT，Pod 走 FORWARD 不受限。cloud-init 在 raw 表 PREROUTING 挡掉 Pod 网段，
   DNS（:53）不挡。k0s-1 早于这条规则创建，是手动补的（同样写进了 `/etc/iptables/rules.v4`）。
-- **已加入集群的节点开 cloud provider 后不会自动初始化**：kubelet 只在注册时打
-  `node.cloudprovider.kubernetes.io/uninitialized` taint，CCM 只处理带这个 taint 的节点。k0s-1 是手动打的
-  taint；新节点注册时自带。
+- **providerID 由 kubelet 注册时带上，不靠 CCM**：OCI CCM 遍历所有节点取 IP family / compartment，
+  任何一个节点 providerID 为空它就报错，连带正在初始化的节点也起不来。k0sctl 的 `apply.before` hook 从 IMDS
+  取实例 OCID 写 `/etc/k0s/kubelet.d/10-oci-provider-id.conf`。kubelet 不会改已注册节点的 providerID：
+  k0s-1 是开 cloud provider 前注册的，手动 `kubectl patch node` 补的（空值只能设一次）。
 - busybox 的 `wget` 连 Bao 的 TLS 会失败，测网络用 `curlimages/curl`。
