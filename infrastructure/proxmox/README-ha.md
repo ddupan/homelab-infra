@@ -46,6 +46,16 @@ Hardware watchdogs per node (verified 2026-07-26):
 | pve1 (Intel i3-6100U) | `iTCO_wdt` | 30s |
 | pve2 / pve3 (Ryzen 2400GE) | `sp5100_tco` | 60s |
 
+⚠ **pve1's watchdog did not reset it during one hang (2026-12-03).** A `systemctl reboot` for the
+PVE 9.3 upgrade stopped after `systemd-shutdown` had armed `iTCO_wdt` with a 10-minute timeout
+(last journal line 12:50:24); the NUC was still dead 27 minutes later and needed a power
+cycle. Either the hang was in firmware, after the kernel had already reset the box, or this
+NUC's iTCO does not reset it. If the second, HA cannot fence pve1. Not tested yet. The test
+must starve the watchdog, not panic the kernel (a panic reboots through `kernel.panic`
+without the watchdog): park HA as in step 1 below, then on pve1
+`systemctl stop watchdog-mux; exec 3>/dev/watchdog; echo 1 >&3` and wait past the timeout
+without closing fd 3. A reset proves it; still up after a few minutes disproves it.
+
 `ansible/ha.yml` writes the config (`WATCHDOG_MODULE` + a `blacklist softdog`
 in `/etc/modprobe.d/pve-ha-watchdog.conf`). **Both are needed**: `watchdog-mux` opens
 `/dev/watchdog`, which belongs to whichever watchdog registered *first*, and PVE loads
