@@ -1,0 +1,35 @@
+# OCI 集群的公网记录：Gateway 上 HTTPRoute 的主机名 → NLB 公网 IP，写进 Cloudflare。NLB 由 CCM 创建，
+# IP 不归 Terraform，所以记录跟着它走（docs/oci-migration-design.md）。
+provider:
+  name: cloudflare
+env:
+  - name: CF_API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: cloudflare-api-token
+        key: api-token
+extraArgs:
+  # 开 Cloudflare 代理：NLB 只放 CF IP 段，不代理的记录根本连不上。
+  - --cloudflare-proxied
+
+sources:
+  - gateway-httproute
+domainFilters:
+  - ddupan.top
+# 这两个子区不在 Cloudflare 里写：lab 是 PowerDNS（homelab external-dns），ad 是 Samba。
+excludeDomains:
+  - lab.ddupan.top
+  - ad.ddupan.top
+
+# sync = 删掉 HTTPRoute 已不存在的记录。只删带本 owner TXT 标记的记录，Terraform 建的
+# （cloudflared、oci/dns.tf 的 git.ddupan.top 等）不会被碰；同名记录已存在时跳过，不接管。
+policy: sync
+registry: txt
+txtOwnerId: k0s-oci
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

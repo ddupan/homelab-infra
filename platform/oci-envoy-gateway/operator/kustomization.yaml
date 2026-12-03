@@ -1,0 +1,7 @@
+# operator（含 Gateway API 与 EG 的 CRD）和 Gateway/证书分两层，见 ../../oci-cert-manager。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - helmrepository.yaml
+  - helmrelease.yaml

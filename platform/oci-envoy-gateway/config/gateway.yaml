@@ -1,0 +1,38 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: eg
+    namespace: envoy-gateway-system
+---
+# 只有 443：Cloudflare 以 Full (strict) 回源，没有明文入口。每个公网主机名一个 listener 和一张证书
+# （证书 Secret 必须在本 namespace）。
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: https-git
+      protocol: HTTPS
+      port: 443
+      hostname: git.ddupan.top
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: git-ddupan-top-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
