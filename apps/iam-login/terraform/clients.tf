@@ -260,3 +260,16 @@ resource "vault_kv_secret_v2" "miniflux" {
     client_secret = homelab_oidc_client.miniflux.secret
   })
 }
+
+# Hermes 的 self-hosted provider 只走 PKCE、不持 secret，故为 public client；回环两条留给经 SSH 隧道访问的形态。
+resource "homelab_oidc_client" "hermes_dashboard" {
+  id   = "hermes-dashboard"
+  name = "Hermes Dashboard"
+  redirect_uris = [
+    "https://hermes.lab.ddupan.top/auth/callback",
+    "http://127.0.0.1:9119/auth/callback",
+    "http://localhost:9119/auth/callback",
+  ]
+  scopes        = ["openid", "profile", "email", "groups"]
+  public_client = true
+}
