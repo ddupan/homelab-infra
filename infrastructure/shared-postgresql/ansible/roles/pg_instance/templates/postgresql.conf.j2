@@ -20,6 +20,8 @@ log_min_error_statement = panic
 # postmaster 级参数：变更后需由 monitoring.yml 重启 dev 实例。
 shared_preload_libraries = 'pg_stat_statements'
 # 扩展白名单，原因见 patroni.yml.j2；会话级参数，reload 即生效（extensions.yml）。
+{% if pg_extwlist_preload %}
 local_preload_libraries = 'pgextwlist'
+{% endif %}
 extwlist.extensions = '{{ pg_extension_whitelist | join(",") }}'
 extwlist.restrict_to_database_owner = on

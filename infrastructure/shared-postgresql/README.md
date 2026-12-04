@@ -93,6 +93,12 @@ Ayatori 以库 owner（非 superuser）执行 `CREATE EXTENSION`，PostgreSQL �
 
 - **先装包再写配置**：配置一旦被 reload（包括证书续签每天的 HUP），每个新连接都要加载 pgextwlist，
   库文件缺失就整个实例拒绝连接。`site.yml` 写配置前会检查库文件，缺失即失败。
+- **运行中的小版本必须与已装包一致**：2026-12-03 实例还跑着 18.6、`postgresql-18` 包已被 apt 升到
+  18.7，按 18.7 编译的 pgextwlist 缺符号，`extensions.yml` reload 主库后约 1 分钟所有新连接失败
+  （先手动删掉 `local_preload_libraries` 回滚，再把三个实例重启到 18.7）。现在 `site.yml` 与
+  `extensions.yml` 都先在运行中的实例上 `LOAD` 试加载：失败时 `site.yml` 不写这一行并提示，
+  `extensions.yml` 不发 HUP。处理办法是先重启到已装小版本（`patronictl restart`，先 standby）。
+- **先 standby 后 primary**：`extensions.yml` 按当前角色分组，standby 全部成功才动 primary。
 - **主备都要装且版本一致**：备库升为主库后，库里已建扩展要找到同版本的共享库；包被 hold，升级时所有
   成员一起改版本再执行 `packages.yml`。
 - **名单只增不减**：扩展移出名单后，已建库里的 `DROP` / `ALTER EXTENSION UPDATE` 也会被拒。
