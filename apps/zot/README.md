@@ -226,7 +226,7 @@ SeaweedFS 内的数据副本当作独立灾备。重装 zot 不得删除 `zot` b
 | backstage `.github/workflows/ci.yml` | `PUSH_IMAGE`、`PULL_IMAGE`、`docker login` |
 | 本仓库 `platform/flux-image-automation/backstage.yaml` | ImageRepository `image`；`apps/backstage/deployment.yaml` 由 image automation 随后改写 |
 | gitea-dynamic-runner `.github/workflows/publish-images.yml`、`publish-runner-image.yml` | `PUSH_REGISTRY`、`PULL_REGISTRY` |
-| 本仓库 `platform/{dynamic-runner,sandbox-dynamic-runner,sandbox-ci-runners}/` | runner 发版 PR 中的镜像引用 |
+| 本仓库 `platform/{dynamic-runner,sandbox-dynamic-runner}/` | runner 发版 PR 中的镜像引用 |
 | iam-login `scripts/publish-image` | `repo=`、`docker login` |
 | 本仓库 `apps/iam-login/deployment.yaml` | 发版 PR 中的镜像引用 |
 

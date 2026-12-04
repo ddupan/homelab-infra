@@ -44,7 +44,7 @@ spec:
           args: [controller]
           env:
             - name: COMPONENTS
-              value: kubernetes-worker,opensandbox-worker,cloud-scheduler
+              value: kubernetes-worker,cloud-scheduler
             - name: TASK_SOURCE
               value: gitea
             - name: GITEA_INSTANCE_URL
@@ -53,10 +53,6 @@ spec:
               value: /run/dynamic-runner-secrets/pod-runner-uuid
             - name: POD_GITEA_RUNNER_TOKEN_FILE
               value: /run/dynamic-runner-secrets/pod-runner-token
-            - name: VM_GITEA_RUNNER_UUID_FILE
-              value: /run/dynamic-runner-secrets/vm-runner-uuid
-            - name: VM_GITEA_RUNNER_TOKEN_FILE
-              value: /run/dynamic-runner-secrets/vm-runner-token
             - name: RUNNER_FACADE_CAPABILITY_KEY_FILE
               value: /run/dynamic-runner-secrets/facade-capability-key
             - name: RUNNER_FACADE_LISTEN
@@ -90,18 +86,6 @@ spec:
               value: gitea-runner-config
             - name: POD_RUNNER_CACHE_SECRET
               value: gitea-runner-cache-s3
-            - name: OPENSANDBOX_API
-              value: http://sandbox-k8s.lab.ddupan.top:8080
-            - name: OPENSANDBOX_API_KEY_FILE
-              value: /run/dynamic-runner-secrets/opensandbox-api-key
-            - name: OPENSANDBOX_POOL
-              value: ci-vm
-            - name: VM_CAPACITY
-              value: "1"
-            - name: VM_RUNNER_LABELS
-              value: self-hosted-vm
-            - name: VM_TIMEOUT_SECONDS
-              value: "14400"
             # Instance-wide: runners are platform infrastructure, usage is a
             # cost-attribution question.
             - name: CLOUD_GITEA_SCOPE

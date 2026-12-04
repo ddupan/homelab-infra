@@ -12,10 +12,15 @@ egress 镜像，`renovate.json` 用同一个 depName 让它们与 tag 在同一�
 Renovate 把 commit pin 升过了这次重构，HelmRelease 连续 11 天无法收敛（当时 sandbox 没有 Flux 告警），由此
 迁移到 1.x 并改为跟 release tag。
 
-server 只提供集群内 `opensandbox-server.opensandbox-system.svc:80` ClusterIP，不部署
-Gateway、Ingress 或 LoadBalancer。sandbox workload 位于 `opensandbox` namespace，
-默认使用 `kata-clh-runtime-rs`；CI Pool、runner 镜像、动态 SPIFFE registration 由
-`platform/sandbox-ci-runners/` 等 runner 项目声明，本目录不预制。
+server 除集群内 ClusterIP 外，经 `service-lan.yaml` 的 NodePort 由 Ayatori LB 暴露为
+`sandbox-k8s.lab.ddupan.top:8080`；不部署 ingress gateway。sandbox workload 位于 `opensandbox`
+namespace，默认使用 `kata-clh-runtime-rs`。使用方各自经 Lifecycle API 创建 sandbox，本目录不预制
+Pool。
+
+⚠ 单租户模式下 server 的端口代理（`/v1/sandboxes/<id>/proxy/<port>`）**不校验 API key**（上游
+`middleware/auth.py` 有意豁免），只有以 `secureAccess: true` 创建的 sandbox 才要求
+`OpenSandbox-Secure-Access` 令牌（令牌只能用 API key 经 `/endpoints/<port>` 取得）。LAN 上知道 sandbox
+ID 的任何人都能经代理访问不带 secureAccess 的 sandbox 的任意端口，包括 execd。
 
 ## API 认证
 
@@ -47,5 +52,4 @@ kubectl -n opensandbox-system get deploy,pod,svc
 kubectl get runtimeclass kata-clh-runtime-rs
 ```
 
-控制面本身不创建 CI Pool，也不产生 sandbox workload；Pool 与 Lifecycle API smoke test
-随 runner 项目（`platform/sandbox-ci-runners/`）提交。
+控制面本身不产生 sandbox workload；Lifecycle API 的端到端验证由使用方各自负责。

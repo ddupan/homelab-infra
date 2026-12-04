@@ -1,0 +1,21 @@
+# LAN entry for the Lifecycle API: the Ayatori LB `sandbox/k8s` forwards
+# sandbox-k8s.lab.ddupan.top:8080 to this NodePort on both nodes (clusters/ayatori-prod/sandbox-k8s.yaml).
+# The LB has no source filtering. The server checks the API key on every route except the per-sandbox
+# port proxy (/v1/sandboxes/<id>/proxy/<port>), which single-tenant mode exempts by design
+# (server/opensandbox_server/middleware/auth.py upstream); there only a sandbox created with
+# secureAccess demands a token, so create every sandbox with it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: opensandbox-server-internal
+  namespace: opensandbox-system
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/instance: opensandbox
+    app.kubernetes.io/name: opensandbox-server
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080
