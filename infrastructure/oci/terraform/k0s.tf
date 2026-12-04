@@ -106,6 +106,10 @@ resource "oci_identity_policy" "k0s_ccm" {
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to use virtual-network-family in tenancy",
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage network-load-balancers in tenancy",
     "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage network-security-groups in tenancy",
+    # Create/DeleteNetworkSecurityGroup 还要 VCN_ATTACH / VCN_DETACH，只在 manage vcns 里有（没有时 CCM 建 NSG
+    # 报 404 NotAuthorizedOrNotFound）。只给这两项，不给删 VCN、改 CIDR。
+    # https://docs.oracle.com/en-us/iaas/Content/Identity/Reference/corepolicyreference.htm
+    "Allow dynamic-group ${oci_identity_dynamic_group.k0s_nodes.name} to manage vcns in tenancy where any {request.permission = 'VCN_ATTACH', request.permission = 'VCN_DETACH'}",
   ]
 }
 
