@@ -58,7 +58,7 @@ Kata 阶段使用官方 `kata-deploy` chart（版本与 digest 见
 内块设备文件系统。详细限制与上线验收见 `platform/sandbox-kata/README.md`。
 
 Sandbox 的 ESO 通过独立 `auth/kubernetes-sandbox` 向 OpenBao 证明 ServiceAccount
-身份，只能读取共享的 `kv/k8s/opensandbox-api`。它不保存 reviewer JWT 或长期 Bao token；相关
+身份，只能读取 OpenSandbox 的租户 key（见 `platform/sandbox-opensandbox/README.md`）。它不保存 reviewer JWT 或长期 Bao token；相关
 Terraform 与 Flux 边界见 `platform/sandbox-external-secrets/README.md`。
 
 OpenSandbox 阶段从官方源码仓库的 release tag 取 umbrella chart（tag 见

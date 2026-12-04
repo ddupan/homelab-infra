@@ -12,3 +12,15 @@ metadata:
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
+---
+# Tenant `hermes` (external-secret.yaml): the personal agent's browser/desktop sandboxes. A namespace of
+# its own so its key never resolves upgrade-review's sandboxes. The server refuses to start if a
+# tenant's namespace does not exist.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opensandbox-agent
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

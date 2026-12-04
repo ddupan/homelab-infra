@@ -17,28 +17,26 @@ server 除集群内 ClusterIP 外，经 `service-lan.yaml` 的 NodePort 由 Ayat
 namespace，默认使用 `kata-clh-runtime-rs`。使用方各自经 Lifecycle API 创建 sandbox，本目录不预制
 Pool。
 
-⚠ 单租户模式下 server 的端口代理（`/v1/sandboxes/<id>/proxy/<port>`）**不校验 API key**（上游
-`middleware/auth.py` 有意豁免），只有以 `secureAccess: true` 创建的 sandbox 才要求
-`OpenSandbox-Secure-Access` 令牌（令牌只能用 API key 经 `/endpoints/<port>` 取得）。LAN 上知道 sandbox
-ID 的任何人都能经代理访问不带 secureAccess 的 sandbox 的任意端口，包括 execd。
+## API 认证：多租户
 
-## API 认证
+server 以多租户模式运行（`values.yaml` 的 `[tenants]`）。`ExternalSecret/opensandbox-tenants` 把 Bao 里
+每个租户的 key 渲染成 `tenants.toml`，挂进 server；文件 provider 轮询该文件，Bao 里换 key 后最迟
+`refreshInterval` 加 kubelet 同步周期生效，不需要重启。每个租户的 key 只解析自己 namespace 的 sandbox：
 
-`ExternalSecret/opensandbox-api-key` 从 OpenBao
-`kv/k8s/opensandbox-api:api_key` 投影同名 Secret。这个路径不归属于某个 Kubernetes
-集群：sandbox server 与 homelab runner 调度器分别通过自己的 Bao 身份读取。server 只通过
-`secretKeyRef` 读取：
+| 租户 | namespace | Bao | 使用方 |
+|---|---|---|---|
+| `upgrade-review` | `opensandbox` | `kv/k8s/opensandbox-api` | ci-actions `upgrade-review`（沿用旧共享 key 的路径，因此无需改动） |
+| `hermes` | `opensandbox-agent` | `kv/k8s/opensandbox-hermes` | 个人 agent 的浏览器/桌面 sandbox |
 
-```yaml
-- name: OPENSANDBOX_SERVER_API_KEY
-  valueFrom:
-    secretKeyRef:
-      name: opensandbox-api-key
-      key: api-key
-```
+为什么必须是多租户：单租户模式下 server 的端口代理（`/v1/sandboxes/<id>/proxy/<port>`）**不校验 API
+key**（上游 `middleware/auth.py` 有意豁免），LAN 上知道 sandbox ID 的任何人都能访问其任意端口，包括
+execd；而 `secureAccess` 只在 ingress gateway 模式下可用（单租户、非 gateway 时 server 拒绝创建，
+2026-12-05 实测），gateway 对不带 secureAccess 的 sandbox 同样不鉴权。多租户模式下代理（含 WebSocket）
+也要求租户 key。新增租户：写 Bao、在 `external-secret.yaml` 加一段、在 `namespace.yaml` 建 namespace
+（server 启动时要求租户 namespace 已存在），并给 `infrastructure/openbao/terraform/policies/sandbox-external-secrets.hcl`
+加读取权限。
 
-仓库与 Helm values 均不保存 API key。OpenSandbox 不支持更丰富的原生 workload
-authentication；runner 后续读取同一 Bao 路径并在请求头中使用 API key。
+仓库与 Helm values 均不保存 key。
 `opensandbox-values` 带 Flux watch label，values 变化会立即触发 Helm reconcile，不依赖
 30 分钟的 HelmRelease interval。
 
