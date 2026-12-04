@@ -1,0 +1,20 @@
+---
+# Envoy is the first proxy on the LAN path, so an X-Forwarded-For arriving here was written by the
+# client. iam-login takes the client address from that header (sign-in throttling, audit logs);
+# removed before Envoy appends the connection's address, the header holds only what Envoy saw.
+# The tunnel path needs nothing: Cloudflare appends the client's public address last.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: iam-login-client-address
+  namespace: envoy-gateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: eg
+      sectionName: https-sso
+  headers:
+    earlyRequestHeaders:
+      remove:
+        - X-Forwarded-For

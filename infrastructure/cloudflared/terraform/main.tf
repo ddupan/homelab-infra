@@ -1,11 +1,18 @@
 # Manages the REMOTE (dashboard) config of the token-managed cloudflared tunnel.
 # This is what's actually authoritative when the pod runs with TUNNEL_TOKEN.
 
-# One entry per public hostname. The tunnel route and its DNS record are both
-# derived from this list, so a hostname cannot be routed without resolving, or
-# resolve to the tunnel without a route.
+# The tunnel routes and their DNS records are both derived from this list, so a
+# hostname cannot be routed without resolving, or resolve to the tunnel without a
+# route. A hostname may appear more than once (narrower paths first): first match wins.
 locals {
   tunnel_ingress = [
+    {
+      # iam-login serves Prometheus metrics without authentication, for in-cluster
+      # scraping; the internet has no business reading them.
+      hostname = "sso.ddupan.top"
+      path     = "^/actuator/prometheus"
+      service  = "http_status:404"
+    },
     {
       # Straight to the Service; Cloudflare's X-Forwarded-Proto is what tells the app
       # the request was HTTPS.
