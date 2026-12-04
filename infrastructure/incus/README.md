@@ -106,8 +106,8 @@ ANSIBLE_CONFIG=ansible.cfg ANSIBLE_COLLECTIONS_PATH=collections ANSIBLE_LOCAL_TE
 
 ## Ayatori 基础容器
 
-`terraform/` 只管理 `ayatori-dev`、`ayatori-prod` 两个 Ubuntu 24.04 非特权 LXC，
-以及专属 ZFS 存储池 `ayatori`（`data/incus-ayatori`）。每个容器上限 2 CPU、
+`terraform/` 管理 `ayatori-dev`、`ayatori-prod` 两个 Ubuntu 24.04 非特权 LXC（本节）与
+Hermes Agent VM（见下节）。Ayatori 容器使用专属 ZFS 存储池 `ayatori`（`data/incus-ayatori`）。每个容器上限 2 CPU、
 2 GiB 内存、20 GiB rootfs，禁用容器 swap，自动启动。没有安装 Ayatori、k0s、
 kube-apiserver、controller 或数据库；准备 Prod 空容器不代表生产服务已上线。
 
@@ -156,3 +156,23 @@ Ayatori 控制面状态（k0s etcd 与 PKI）由部署 role 每日 `k0s backup` 
 首次从同一远端并行创建实例时，Incus 7.5.1 曾出现 simplestreams 缓存目录
 `mkdir ... file exists` 竞争；按上面的串行 apply 执行。失败后先重新 plan，
 保留已成功创建的实例，不清理或销毁其资源。
+
+## Hermes Agent VM
+
+`hermes`（`hermes.lab.ddupan.top`）是 Hermes Agent 的专用 Ubuntu 24.04 **VM**，与 ayatori 同一 root、
+同一套 cloud-init（SSH、用户），规格、地址、MAC 只在 `terraform/main.tf` 声明。本 root 只交付
+空机与 DNS 记录；Hermes 本身在实例内由操作者安装，不归 Terraform/CI 管。
+
+- **为什么是 VM 而不是 LXC**：agent 会按模型的决定执行任意 shell 命令。容器与 laptop 共享内核，
+  而 laptop 同时是 k3s、NFS、libvirt 的宿主；VM 把越界的代价限制在它自己的内核里。
+- **为什么在 laptop 而不是 PVE**：PVE 上建 VM 目前只有本机手动跑的 Ansible（`compute/ansible/vm.yml`、
+  `proxmox/ansible/vms.yml`），不经 CI；本 root 是仓库里唯一由 PR + CI 落地实例的路径。
+  代价是继承 laptop 的单点：laptop 停机 Hermes 也停。
+- **内存从严**：laptop 内存是全 lab 最紧的资源，VM 内存被 QEMU 占用后不会自动归还宿主。
+  需要更多内存时改 `limits.memory` 后重启实例（不必重建）；动手前先查 laptop 的
+  `node_memory_MemAvailable_bytes` 历史。
+- ⚠ **VM 内网卡名不等于 Incus 设备名**（默认按 PCI 位置命名）。network-config 按 MAC 匹配并固定为
+  `eth0`，`wait_for` 依赖这个名字；改 MAC 时两处要一起改，且同 ayatori 一样只能重建生效。
+- 每日快照只防 agent 把系统改坏，与实例同在 `hermes` 池，不是离机备份。Hermes 的状态在实例内
+  `~/.hermes/`，迁移/备份用 Hermes 自己的 `hermes backup`。
+- 控制台：`sudo incus console local:hermes`；`incus exec` 依赖 VM 内的 incus-agent。
