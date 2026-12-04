@@ -1,6 +1,9 @@
 ---
 # 显式升级版本，避免例行重跑意外升级虚拟化服务。
-incus_package_version: '1:7.5.1-ubuntu24.04-202609250207'
+# ⚠ 不得低于 7.6：更早版本里 agent 为 cloud-init 套用模板后重启 guest，宿主却只在 AGENT-STARTED 时清除
+# volatile.apply_template，下次启动又套用、又重启，新建的 cloud-init VM 永远停在重启循环里
+# （hermes，2026-12-04；上游 lxc/incus a1fb42b459、4e799f7287 改为重启前回报 TEMPLATED）。
+incus_package_version: '1:7.7-ubuntu24.04-202612010031'
 incus_packages:
   - incus
   - incus-base
