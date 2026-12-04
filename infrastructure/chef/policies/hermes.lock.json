@@ -1,0 +1,42 @@
+{
+  "revision_id": "8b0b5b6b457dafc18983cbe14e8788868e5f027d2f3b48c2c8a909a453643350",
+  "name": "hermes",
+  "run_list": [
+    "recipe[homelab_base::default]"
+  ],
+  "included_policy_locks": [
+
+  ],
+  "cookbook_locks": {
+    "homelab_base": {
+      "version": "0.6.0",
+      "identifier": "b420be2b6ea0158144f18801624391d41d67ab8e",
+      "dotted_decimal_identifier": "50701496952463381.36386076155273795.160340212427662",
+      "cache_key": "homelab_base-0.6.0-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.0.tar.gz",
+      "source_options": {
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.0.tar.gz",
+        "version": "0.6.0"
+      }
+    }
+  },
+  "default_attributes": {
+
+  },
+  "override_attributes": {
+
+  },
+  "solution_dependencies": {
+    "Policyfile": [
+      [
+        "homelab_base",
+        "= 0.6.0"
+      ]
+    ],
+    "dependencies": {
+      "homelab_base (0.6.0)": [
+
+      ]
+    }
+  }
+}
