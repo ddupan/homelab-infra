@@ -7,6 +7,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - httproute.yaml
+  - clienttrafficpolicy.yaml
   - networkpolicy.yaml
 configMapGenerator:
   - name: iam-login-config
