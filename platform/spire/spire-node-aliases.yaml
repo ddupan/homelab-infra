@@ -209,3 +209,16 @@ spec:
   spiffeID: spiffe://ddupan.top/node/az-arm
   selectors:
     - x509pop:subject:cn:az-arm.lab.ddupan.top
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: node-hermes
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/spire/server
+  spiffeID: spiffe://ddupan.top/node/hermes
+  selectors:
+    - x509pop:subject:cn:hermes.lab.ddupan.top
