@@ -317,8 +317,7 @@ resource "incus_instance" "hermes" {
     nic  = "eth0"
   }
   lifecycle {
-    ignore_changes  = [image]
-    prevent_destroy = true
+    ignore_changes = [image]
   }
 }
 
