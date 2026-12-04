@@ -45,6 +45,7 @@ homelab_ipam:
     - { address: 192.168.10.2, name: vyos-rtr, description: "VyOS LAN 侧（pg-prod 也解析到这里）" }
     - { address: 192.168.10.5, name: dc1, description: "Samba AD DC，自行注册 DNS" }
     - { address: 192.168.10.6, name: winadmin, description: "Windows 管理机，域成员" }
+    - { address: 192.168.10.8, name: bao, description: "OpenBao：密钥库与内部 CA；bao 是服务名，bao1 是主机名（SPIRE 节点证书 CN）" }
     - { address: 192.168.10.10, name: ap-buffalo, description: "无线 AP" }
     - { address: 192.168.10.127, name: laptop, description: "k3s/NFS/libvirt；Envoy ingress 也在这里" }
     - { address: 10.60.0.1, name: vyos-rtr-labnet, description: "labnet 网关" }
