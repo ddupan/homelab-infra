@@ -8,4 +8,5 @@ resources:
   - template.yaml
   - values.yaml
   - helmrelease.yaml
+  - service-lan.yaml
   - monitor-scrape.yaml

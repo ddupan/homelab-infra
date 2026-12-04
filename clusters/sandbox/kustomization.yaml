@@ -10,7 +10,6 @@ resources:
   - apps/external-secrets-operator.yaml
   - apps/external-secrets.yaml
   - apps/opensandbox.yaml
-  - apps/ci-runners.yaml
   - apps/dynamic-runner.yaml
   - apps/arc.yaml
   - apps/identity-exchange.yaml

@@ -17,7 +17,7 @@ Root bootstrap 之后，workload 按依赖顺序分别引入（实际接入的�
 2. SPIRE Agent、SPIFFE CSI Driver 与 workload registration；
 3. Kata Containers 与 `kata-clh-runtime-rs` RuntimeClass（`emptyDir` 使用 `block-plain`）；
 4. 独立 External Secrets Operator 与 sandbox 专用 OpenBao auth backend；
-5. OpenSandbox controller/server；CI Pool、runner 调度器等其余 workload 各自独立接入。
+5. OpenSandbox controller/server；runner 等其余 workload 各自独立接入。
 
 每一阶段单独合并并等待对应 Flux Kustomization Ready，不在 bootstrap 时一次性部署。
 第一阶段监控拆为 `monitoring-operator` 与依赖它的 `monitoring`，防止 VM CR 在

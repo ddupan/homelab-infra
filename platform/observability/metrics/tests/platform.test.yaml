@@ -213,7 +213,7 @@ tests:
         severity: warning
       exp_annotations:
         summary: OpenSandbox controller batchsandbox 持续 reconcile 出错
-        description: 连续 30 分钟有 reconcile 错误：查 opensandbox-system 的 controller 日志与对应 BatchSandbox/Pool 状态；沙箱创建（CI vm 池、升级评审）可能失败。
+        description: 连续 30 分钟有 reconcile 错误：查 opensandbox-system 的 controller 日志与对应 BatchSandbox/Pool 状态；沙箱创建（升级评审等）可能失败。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-controllers.md
 - name: OpenSandbox reconcile panic 立即报警
   interval: 1m
