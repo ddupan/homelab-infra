@@ -31,11 +31,8 @@ data:
       server:
         replicaCount: 1
         env:
-          - name: OPENSANDBOX_SERVER_API_KEY
-            valueFrom:
-              secretKeyRef:
-                name: opensandbox-api-key
-                key: api-key
+          - name: SANDBOX_TENANTS_CONFIG_PATH
+            value: /etc/opensandbox/tenants/tenants.toml
         resources:
           limits:
             cpu: "1"
@@ -48,17 +45,28 @@ data:
             mountPath: /etc/opensandbox/batchsandbox-template.yaml
             subPath: batchsandbox-template.yaml
             readOnly: true
+          # A directory mount, not subPath: the file tenant provider polls the file and hot-reloads
+          # key changes, and a subPath mount never sees Secret updates.
+          - name: tenants
+            mountPath: /etc/opensandbox/tenants
+            readOnly: true
         volumes:
           - name: batchsandbox-template
             configMap:
               name: opensandbox-batchsandbox-template
+          - name: tenants
+            secret:
+              secretName: opensandbox-tenants
 
       configToml: |
         [server]
         host = "0.0.0.0"
         port = 80
-        api_key = ""
         max_sandbox_timeout_seconds = 86400
+
+        # Keys and namespaces come from tenants.toml (external-secret.yaml); server.api_key must stay unset.
+        [tenants]
+        provider = "file"
 
         [log]
         level = "INFO"
