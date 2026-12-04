@@ -272,7 +272,7 @@ resource "incus_instance" "hermes" {
     # laptop 内存是全 lab 最紧的资源；VM 内存被 QEMU 占用后不会自动归还宿主，所以不预留富余，
     # 不够时调大此值并重启实例即可，无需重建。
     "limits.cpu"    = "2"
-    "limits.memory" = "2GiB"
+    "limits.memory" = "4GiB"
     # 快照只防误操作（agent 自己改坏系统）并支持回滚，与实例同池，不是离机备份。
     "snapshots.schedule" = "@daily"
     "snapshots.expiry"   = "7d"
