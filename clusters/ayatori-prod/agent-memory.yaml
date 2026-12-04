@@ -1,0 +1,15 @@
+# 个人代理与编码代理共用的记忆服务（代码在 panxiao81/agent-memory，部署将在 apps/agent-memory/）。
+# 第一个申请扩展的租户：vector、pgroonga 不是 trusted，靠 pg 成员上的 pgextwlist 白名单由库 owner
+# 安装（infrastructure/shared-postgresql/README.md "扩展"一节）；btree_gist 是 trusted。
+# 应用凭据的读取角色随应用部署一起加（infrastructure/openbao/terraform/ayatori-database-consumers.tf）。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-memory
+---
+apiVersion: database.ayatori.ddupan.top/v1alpha1
+kind: PostgreSQLTenant
+metadata: {name: agent-memory, namespace: agent-memory}
+spec:
+  provision: {instanceRef: {name: homelab-prod}, database: agent_memory, loginRole: agent_memory}
+  extensions: [vector, pgroonga, btree_gist]
