@@ -1,10 +1,20 @@
-# Read only the shared OpenSandbox control-plane API key. The same Bao object is
-# consumed by the server in sandbox and, later, by the scheduler in homelab.
+# OpenSandbox tenant keys, rendered into the server's tenants.toml
+# (platform/sandbox-opensandbox/external-secret.yaml). opensandbox-api is the
+# upgrade-review tenant (ci-actions reads the same object); opensandbox-hermes is
+# the personal agent's.
 path "kv/data/k8s/opensandbox-api" {
   capabilities = ["read"]
 }
 
 path "kv/metadata/k8s/opensandbox-api" {
+  capabilities = ["read"]
+}
+
+path "kv/data/k8s/opensandbox-hermes" {
+  capabilities = ["read"]
+}
+
+path "kv/metadata/k8s/opensandbox-hermes" {
   capabilities = ["read"]
 }
 
