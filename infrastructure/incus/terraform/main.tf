@@ -89,7 +89,7 @@ resource "powerdns_record" "ayatori" {
 # 使包自带的默认配置（UsePAM yes、Include sshd_config.d）无法落地，锁定密码的账号随即被拒。
 # 改为装包后（defer）再写 drop-in，只覆盖需要收紧的项。
 locals {
-  ayatori_cloud_config = {
+  base_cloud_config = {
     manage_etc_hosts = true
     disable_root     = true
     users = [{
@@ -147,7 +147,7 @@ resource "incus_instance" "ayatori" {
         }
       }
     })
-    "cloud-init.user-data" = "#cloud-config\n${yamlencode(merge(local.ayatori_cloud_config, {
+    "cloud-init.user-data" = "#cloud-config\n${yamlencode(merge(local.base_cloud_config, {
       hostname = "ayatori-${each.key}"
     }))}"
   }
@@ -188,6 +188,145 @@ resource "incus_instance" "ayatori" {
     # 镜像只在创建时使用；provider 按字符串比较，改写它不应触发重建现有实例。
     ignore_changes  = [image]
     prevent_destroy = true
+  }
+}
+
+# Hermes Agent：个人 agent 的 gateway 与工具执行宿主。用 VM 而不是容器：agent 会按模型的决定执行
+# 任意 shell 命令，容器与 laptop 共享内核，越界即触及 k3s/NFS/libvirt 所在的宿主；VM 把爆炸半径
+# 限制在自己的内核里。独立存储池同 ayatori：不占用对方的专用 dataset，也可单独加配额。
+resource "incus_storage_pool" "hermes" {
+  name   = "hermes"
+  driver = "zfs"
+  config = {
+    source = "data/incus-hermes"
+  }
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+locals {
+  hermes_ipv4 = "192.168.10.14"
+  hermes_mac  = "02:16:3e:aa:00:03"
+
+  # 首次启动即信任 Bao 的 SSH user CA，agent 才能用短期证书登录。ayatori 的同一信任由 homelab_base
+  # 在 converge 时落地；hermes 尚未纳入 Chef，等它补就只能靠静态公钥登录。机制照抄
+  # infrastructure/oci/terraform/templates/k0s-cloud-init.yaml：公钥启动时从 Bao 的免认证端点取、
+  # 不写死，CA 轮换不必重建实例。只在实例创建时生效（seed 只渲染一次），改了要手动补或重建。
+  # issuer 列表与 infrastructure/openbao/ansible/roles/openbao_ssh_ca_trust/defaults/main.yml 保持一致。
+  # 只追加到 hermes：base_cloud_config 两台共用，改它会让 ayatori 的 user-data 跟着变。
+  hermes_ssh_ca_issuers = ["2a23763d-fa0a-7d7f-d74e-f98d6d932066", "ed25519-2026"]
+  hermes_cloud_config = merge(local.base_cloud_config, {
+    hostname = "hermes"
+    # merge 整体替换列表，所以带上 base 的条目再追加。defer 同 60-homelab.conf：装包后再写。
+    write_files = concat(local.base_cloud_config.write_files, [{
+      path        = "/etc/ssh/sshd_config.d/50-openbao-ca.conf"
+      permissions = "0644"
+      defer       = true
+      content     = <<-EOT
+        # OpenBao SSH CA (https://bao.lab.ddupan.top:8200) — accept short-lived user certs it signs.
+        TrustedUserCAKeys /etc/ssh/openbao_user_ca.pub
+      EOT
+    }])
+    # hermes 在 LAN 内、DNS 指向 .127，能解析 lab.ddupan.top，不需要 k0s 模板的 --resolve。
+    runcmd = [<<-EOT
+      set -eu
+      tmp=$(mktemp)
+      for issuer in ${join(" ", local.hermes_ssh_ca_issuers)}; do
+        # Bao 或网络可能尚未就绪：一直重试，直到拿到为止，sshd 在此之前仍可用 ssh_authorized_keys 登录。
+        until curl -fsS --max-time 20 \
+            "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer/$issuer/public_key" >> "$tmp"; do
+          sleep 15
+        done
+        echo >> "$tmp"
+      done
+      grep -E '^(ssh-(rsa|ed25519)|ecdsa-sha2-)' "$tmp" > /etc/ssh/openbao_user_ca.pub
+      chmod 0644 /etc/ssh/openbao_user_ca.pub
+      rm -f "$tmp"
+      # 24.04 的 sshd 由 ssh.socket 按需拉起，首次启动时 ssh.service 不在运行，reload 会失败；
+      # 新连接本来就会读到新配置。
+      systemctl try-reload-or-restart ssh
+    EOT
+    ]
+  })
+}
+
+resource "powerdns_record" "hermes" {
+  zone    = "lab.ddupan.top."
+  name    = "hermes.lab.ddupan.top."
+  type    = "A"
+  ttl     = 300
+  records = [local.hermes_ipv4]
+}
+
+resource "incus_instance" "hermes" {
+  name        = "hermes"
+  description = "Hermes Agent 专用 VM；应用按安装计划在实例内安装，不由本 root 管理"
+  image       = "images:ubuntu/24.04/cloud"
+  type        = "virtual-machine"
+  profiles    = []
+  running     = true
+  config = {
+    "boot.autostart" = "true"
+    # 规格依据见 PR：推理在远端 API，本机只跑 gateway、agent loop 与工具（含本地 Chromium）。
+    # laptop 内存是全 lab 最紧的资源；VM 内存被 QEMU 占用后不会自动归还宿主，所以不预留富余，
+    # 不够时调大此值并重启实例即可，无需重建。
+    "limits.cpu"    = "2"
+    "limits.memory" = "2GiB"
+    # 快照只防误操作（agent 自己改坏系统）并支持回滚，与实例同池，不是离机备份。
+    "snapshots.schedule" = "@daily"
+    "snapshots.expiry"   = "7d"
+    # ⚠ 同 ayatori：cloud-init seed 只在 create/copy 时渲染，改地址须重建实例。
+    # VM 内网卡名不保证等于 Incus 设备名（默认按 PCI 位置命名，如 enp5s0）；按 MAC 匹配并
+    # 固定为 eth0，下面 wait_for 才能按 eth0 找到地址。
+    "cloud-init.network-config" = yamlencode({
+      version = 2
+      ethernets = {
+        eth0 = {
+          match       = { macaddress = local.hermes_mac }
+          set-name    = "eth0"
+          addresses   = ["${local.hermes_ipv4}/24"]
+          routes      = [{ to = "default", via = "192.168.10.1" }]
+          nameservers = { addresses = ["192.168.10.127", "192.168.10.1"] }
+        }
+      }
+    })
+    "cloud-init.user-data" = "#cloud-config\n${yamlencode(local.hermes_cloud_config)}"
+  }
+  device {
+    name = "root"
+    type = "disk"
+    properties = {
+      path = "/"
+      pool = incus_storage_pool.hermes.name
+      size = "20GiB"
+    }
+  }
+  device {
+    name = "eth0"
+    type = "nic"
+    properties = {
+      name    = "eth0"
+      nictype = "bridged"
+      parent  = "br0"
+      hwaddr  = local.hermes_mac
+    }
+  }
+  wait_for {
+    type = "ipv4"
+    nic  = "eth0"
+  }
+  lifecycle {
+    ignore_changes  = [image]
+    prevent_destroy = true
+  }
+}
+
+output "hermes" {
+  value = {
+    name = incus_instance.hermes.name
+    ipv4 = incus_instance.hermes.ipv4_address
+    mac  = incus_instance.hermes.mac_address
   }
 }
 
