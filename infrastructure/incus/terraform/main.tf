@@ -208,6 +208,47 @@ resource "incus_storage_pool" "hermes" {
 locals {
   hermes_ipv4 = "192.168.10.14"
   hermes_mac  = "02:16:3e:aa:00:03"
+
+  # 首次启动即信任 Bao 的 SSH user CA，agent 才能用短期证书登录。ayatori 的同一信任由 homelab_base
+  # 在 converge 时落地；hermes 尚未纳入 Chef，等它补就只能靠静态公钥登录。机制照抄
+  # infrastructure/oci/terraform/templates/k0s-cloud-init.yaml：公钥启动时从 Bao 的免认证端点取、
+  # 不写死，CA 轮换不必重建实例。只在实例创建时生效（seed 只渲染一次），改了要手动补或重建。
+  # issuer 列表与 infrastructure/openbao/ansible/roles/openbao_ssh_ca_trust/defaults/main.yml 保持一致。
+  # 只追加到 hermes：base_cloud_config 两台共用，改它会让 ayatori 的 user-data 跟着变。
+  hermes_ssh_ca_issuers = ["2a23763d-fa0a-7d7f-d74e-f98d6d932066", "ed25519-2026"]
+  hermes_cloud_config = merge(local.base_cloud_config, {
+    hostname = "hermes"
+    # merge 整体替换列表，所以带上 base 的条目再追加。defer 同 60-homelab.conf：装包后再写。
+    write_files = concat(local.base_cloud_config.write_files, [{
+      path        = "/etc/ssh/sshd_config.d/50-openbao-ca.conf"
+      permissions = "0644"
+      defer       = true
+      content     = <<-EOT
+        # OpenBao SSH CA (https://bao.lab.ddupan.top:8200) — accept short-lived user certs it signs.
+        TrustedUserCAKeys /etc/ssh/openbao_user_ca.pub
+      EOT
+    }])
+    # hermes 在 LAN 内、DNS 指向 .127，能解析 lab.ddupan.top，不需要 k0s 模板的 --resolve。
+    runcmd = [<<-EOT
+      set -eu
+      tmp=$(mktemp)
+      for issuer in ${join(" ", local.hermes_ssh_ca_issuers)}; do
+        # Bao 或网络可能尚未就绪：一直重试，直到拿到为止，sshd 在此之前仍可用 ssh_authorized_keys 登录。
+        until curl -fsS --max-time 20 \
+            "https://bao.lab.ddupan.top:8200/v1/ssh-client-signer/issuer/$issuer/public_key" >> "$tmp"; do
+          sleep 15
+        done
+        echo >> "$tmp"
+      done
+      grep -E '^(ssh-(rsa|ed25519)|ecdsa-sha2-)' "$tmp" > /etc/ssh/openbao_user_ca.pub
+      chmod 0644 /etc/ssh/openbao_user_ca.pub
+      rm -f "$tmp"
+      # 24.04 的 sshd 由 ssh.socket 按需拉起，首次启动时 ssh.service 不在运行，reload 会失败；
+      # 新连接本来就会读到新配置。
+      systemctl try-reload-or-restart ssh
+    EOT
+    ]
+  })
 }
 
 resource "powerdns_record" "hermes" {
@@ -250,9 +291,7 @@ resource "incus_instance" "hermes" {
         }
       }
     })
-    "cloud-init.user-data" = "#cloud-config\n${yamlencode(merge(local.base_cloud_config, {
-      hostname = "hermes"
-    }))}"
+    "cloud-init.user-data" = "#cloud-config\n${yamlencode(local.hermes_cloud_config)}"
   }
   device {
     name = "root"
