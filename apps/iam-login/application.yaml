@@ -16,6 +16,18 @@ iam:
     issuer: https://sso.ddupan.top
     signing-keys:
       - file:/run/secrets/iam/signing-key.pem
+    # RFC 8707 resources a client may request; the token's aud becomes that URL. Matched with an
+    # exact path, so no trailing slash. MCP servers check aud against these.
+    resources:
+      - https://ai.lab.ddupan.top/mcp
+      - https://memory.lab.ddupan.top/mcp
+    # Client ID Metadata Documents admitted as public clients (exact URLs).
+    client-id-metadata-documents:
+      - https://claude.ai/oauth/claude-code-client-metadata
+      # Codex uses this shared document only because iam-login advertises
+      # authorization_response_iss_parameter_supported; otherwise it asks for a per-server URL.
+      - https://chatgpt.com/oauth/codex/client.json
+      - https://antigravity.google/oauth/client-metadata.json
   clients:
     admin-groups:
       - platform-admins
