@@ -32,3 +32,4 @@ resources:
   - apps/ai-gateway.yaml
   - apps/nvidia-device-plugin.yaml
   - apps/ai-embeddings.yaml
+  - apps/agent-memory.yaml
