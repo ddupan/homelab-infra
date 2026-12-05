@@ -8,6 +8,8 @@
 # consumers: <app>/database.yaml.
 locals {
   ayatori_prod_database_consumers = {
+    # TODO(database-uid): fill in before merge; the precondition below fails plan until then.
+    agent-memory    = "TODO-database-uid"
     artifact-keeper = "d4a890b8-7a34-4108-aa24-e94eb4127939"
     backstage       = "16837b48-acc9-42f0-8fb9-acfff9582943"
     e5renew         = "f05cbf75-e4d1-47c7-a4af-9fa2e7f7e2f5"
@@ -18,6 +20,13 @@ locals {
 
 resource "vault_policy" "ayatori_prod_database" {
   for_each = local.ayatori_prod_database_consumers
+
+  lifecycle {
+    precondition {
+      condition     = can(regex("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", each.value))
+      error_message = "ayatori_prod_database_consumers[\"${each.key}\"] must be the Tenant's Database UID, got \"${each.value}\"."
+    }
+  }
 
   name   = "${each.key}-database"
   policy = <<-EOT
