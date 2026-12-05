@@ -26,9 +26,12 @@ ESO 使用 TokenRequest 生成短期 ServiceAccount JWT。OpenBao 未配置长�
 1. 在 OpenBao 为每个租户写入 key：
 
    ```bash
-   openssl rand -hex 32 | bao kv put kv/k8s/opensandbox-api api_key=-
-   openssl rand -hex 32 | bao kv put kv/k8s/opensandbox-hermes api_key=-
+   openssl rand -hex 32 | tr -d '\n' | bao kv put kv/k8s/opensandbox-api api_key=-
+   openssl rand -hex 32 | tr -d '\n' | bao kv put kv/k8s/opensandbox-hermes api_key=-
    ```
+
+   `tr -d '\n'` 不能省：`api_key=-` 把 stdin 原样存进 Bao，包括 `openssl` 的行尾换行。server 精确比较
+   租户 key，HTTP 头带不了换行，带换行的 key 永远返回 `INVALID_API_KEY`（2026-12-05 切多租户时踩到）。
 
 2. 在 `infrastructure/openbao/terraform` 执行 `terraform plan` 和 `terraform apply`，
    创建 `kubernetes-sandbox` auth mount、backend config、role 与只允许读取租户 key 的最小权限
