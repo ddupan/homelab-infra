@@ -24,6 +24,10 @@ iam:
     # Client ID Metadata Documents admitted as public clients (exact URLs).
     client-id-metadata-documents:
       - https://claude.ai/oauth/claude-code-client-metadata
+      # Codex uses this shared document only because iam-login advertises
+      # authorization_response_iss_parameter_supported; otherwise it asks for a per-server URL.
+      - https://chatgpt.com/oauth/codex/client.json
+      - https://antigravity.google/oauth/client-metadata.json
   clients:
     admin-groups:
       - platform-admins
