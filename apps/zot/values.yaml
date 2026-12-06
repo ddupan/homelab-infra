@@ -5,7 +5,7 @@ image:
   # Index digest, not a per-platform one. The image ships freebsd/amd64 next to linux/amd64,
   # and Renovate, updating a platform digest, matched on architecture only and pinned the
   # FreeBSD build: exit 139 on start, zot down (2026-11-02). With the index the node picks.
-  tag: v2.1.23@sha256:9d3de83ac2099e6f4843045b4c9b65b7e8baf40f92d28f54906dee9d4d390fd7
+  tag: v2.1.24@sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030
 persistence: false
 strategy:
   type: Recreate
