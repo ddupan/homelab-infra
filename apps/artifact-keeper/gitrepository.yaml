@@ -8,7 +8,7 @@ metadata:
 spec:
   interval: 1h
   ref:
-    commit: 2d39fcccbc0bf3628ab3529862143afe957574e7
+    commit: 315765953a0bbd3eb4f9793f8e2b2538273df255
   url: https://github.com/artifact-keeper/artifact-keeper-iac.git
   ignore: |
     /*
