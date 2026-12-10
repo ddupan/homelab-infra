@@ -9,7 +9,9 @@ compute_storage: pve-rg-hdd
 compute_cloudinit_storage: local-lvm
 compute_bridge: labnet
 compute_gateway: 10.60.0.1
-compute_nameserver: 192.168.10.5
+# Blocky（laptop）：lab 名查 PowerDNS，ad.ddupan.top 条件转发给 dc1。不用 dc1 本身：2026-12-09 dc1 的 Samba
+# 停了一天，经它解析的节点全部断了 DNS，连带 SPIRE agent 掉线。
+compute_nameserver: 192.168.10.127
 compute_searchdomain: lab.ddupan.top
 # 首次 Cinc converge 装上 Bao SSH CA 信任之前只有这把公钥能登录。
 compute_user: panxiao81

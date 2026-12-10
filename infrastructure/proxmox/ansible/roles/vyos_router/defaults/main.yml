@@ -23,8 +23,9 @@ vyos_lan_address: "192.168.10.2/24"
 vyos_lan_gateway: "192.168.10.1"
 vyos_lan_network: "192.168.10.0/24"
 
-vyos_nameserver: "192.168.10.5"
-vyos_dhcp_nameserver: "192.168.10.5"
+# Blocky, not dc1: when dc1's Samba stops (a day on 2026-12-09) every client resolving through it loses DNS.
+vyos_nameserver: "192.168.10.127"
+vyos_dhcp_nameserver: "192.168.10.127"
 
 # `dhcp.subnet_id` MUST be unique across the whole dhcp-server config (VyOS 1.4+
 # requires it explicitly). Ranges deliberately start at .100 so .2-.99 stay free

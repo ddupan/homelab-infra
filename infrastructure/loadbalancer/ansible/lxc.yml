@@ -121,6 +121,18 @@
           - "('rootfs: ' ~ lb_lxc_storage ~ ':') in lb_config.stdout"
       when: lb_config is not skipped
 
+    # 解析器不同于网络和资源：收敛而不报错。对运行中的容器 PVE 只记为 pending，下次启动才写入 resolv.conf。
+    - name: 解析器与声明一致
+      ansible.builtin.command:
+        argv: [pct, set, "{{ lb_vmid }}", --nameserver, "{{ lb_lxc_nameserver }}", --searchdomain, "{{ lb_lxc_searchdomain }}"]
+      delegate_to: "{{ lb_pve }}"
+      changed_when: true
+      when:
+        - lb_config is not skipped
+        - >-
+          ('nameserver: ' ~ lb_lxc_nameserver ~ '\n') not in lb_config.stdout or
+          ('searchdomain: ' ~ lb_lxc_searchdomain ~ '\n') not in lb_config.stdout
+
     - name: 读取容器运行状态
       ansible.builtin.command:
         argv: [pct, status, "{{ lb_vmid }}"]

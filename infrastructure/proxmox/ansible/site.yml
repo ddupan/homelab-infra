@@ -12,7 +12,8 @@
   serial: 1
   roles:
     - pve_network
-    - pve_dns
+    - role: pve_dns
+      tags: [dns]
     - pve_post_install
     - pve_ca_trust
     # Must follow pve_ca_trust: the node has to trust the internal CA before a
