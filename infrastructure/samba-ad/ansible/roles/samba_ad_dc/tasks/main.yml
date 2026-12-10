@@ -117,6 +117,36 @@
     state: restarted
   when: stub_dropin is changed
 
+# The packaged unit has no Restart=, and Samba exits outright when it fails to bind any
+# one interface address. On 2026-12-09 unattended-upgrades restarted samba-ad-dc and
+# systemd-networkd together; Samba came up while the SLAAC address was not yet bindable
+# (NT_STATUS_ADDRESS_NOT_ASSOCIATED) and the DC stayed down for ~25h until a manual
+# restart, taking DNS for every node that resolves through it. Takes effect on
+# daemon-reload alone, so a change here never restarts the running DC.
+- name: Ensure samba-ad-dc drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/samba-ad-dc.service.d
+    state: directory
+    mode: "0755"
+  tags: [unit]
+
+- name: Restart samba-ad-dc when it fails
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/samba-ad-dc.service.d/restart.conf
+    content: |
+      [Service]
+      Restart=on-failure
+      RestartSec=10s
+    mode: "0644"
+  register: samba_restart_dropin
+  tags: [unit]
+
+- name: Reload systemd for the samba-ad-dc drop-in
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: samba_restart_dropin is changed
+  tags: [unit]
+
 - name: Enable and start samba-ad-dc
   ansible.builtin.systemd:
     name: samba-ad-dc
