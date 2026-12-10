@@ -1,0 +1,80 @@
+---
+# Re-bootstrap SPIRE agents that can no longer reach the server's current CA.
+#
+# The server's CA lives 24h (ca_ttl) and is self-signed, so an agent offline for longer
+# than a rotation keeps a cached bundle (agent-data.json) without the CA that now signs
+# the server's TLS certificate: every start ends in "x509: certificate signed by unknown
+# authority", and re-attesting cannot help because it trusts the same stale bundle, then
+# falls back to the bootstrap bundle from enrollment, which is older still. Happened to
+# eleven nodes on 2026-12-09, when dc1's DNS was down for a day.
+#
+# Only unhealthy agents are touched: the bootstrap bundle is replaced with the server's
+# current one and the cached bundle, SVID and keys are dropped, after which x509pop
+# re-attests with the node certificate under the same agent ID. A healthy fleet reports
+# changed=0.
+#
+#   ansible-playbook spire-rebootstrap.yml [-l <host>]
+
+- name: Re-bootstrap unhealthy SPIRE agents
+  hosts: cinc
+  gather_facts: false
+  vars:
+    spire_agent_socket: /run/spire/agent-sockets/spire-agent.sock
+  tasks:
+    # Retried so an agent that is merely restarting is not mistaken for a stuck one.
+    - name: SPIRE agent healthy?
+      ansible.builtin.command:
+        argv: [/usr/local/bin/spire-agent, healthcheck, -socketPath, "{{ spire_agent_socket }}"]
+      register: spire_health
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      retries: 3
+      delay: 10
+      until: spire_health.rc == 0
+
+    - name: Current trust bundle (public)
+      ansible.builtin.command:
+        argv: [kubectl, --context, default, -n, spire-server, exec, spire-server-0, -c, spire-server, --,
+               /opt/spire/bin/spire-server, bundle, show]
+      register: spire_bundle
+      delegate_to: localhost
+      become: false
+      run_once: true
+      changed_when: false
+      check_mode: false
+
+    - name: Re-bootstrap the agent
+      when: spire_health.rc != 0
+      block:
+        - name: Install the current bundle as bootstrap bundle
+          ansible.builtin.copy:
+            content: "{{ spire_bundle.stdout }}\n"
+            dest: /etc/spire-agent/bootstrap-bundle.pem
+            mode: '0644'
+
+        - name: Stop the agent
+          ansible.builtin.systemd:
+            name: spire-agent
+            state: stopped
+
+        - name: Drop the stale cached bundle, SVID and keys
+          ansible.builtin.file:
+            path: "/var/lib/spire-agent/{{ item }}"
+            state: absent
+          loop: [agent-data.json, keys.json]
+
+        - name: Start the agent
+          ansible.builtin.systemd:
+            name: spire-agent
+            state: started
+
+        - name: Agent attested and healthy
+          ansible.builtin.command:
+            argv: [/usr/local/bin/spire-agent, healthcheck, -socketPath, "{{ spire_agent_socket }}"]
+          register: spire_health_after
+          changed_when: false
+          retries: 12
+          delay: 5
+          until: spire_health_after.rc == 0
+          when: not ansible_check_mode
