@@ -202,6 +202,18 @@
           - "('size=' ~ compute_disk_gb ~ 'G') in compute_config.stdout"
       when: compute_config is not skipped
 
+    # 解析器不同于网络和资源：只重写 cloud-init 盘，运行中的 VM 不受影响，下次启动由 cloud-init 应用。
+    - name: 解析器与声明一致
+      ansible.builtin.command:
+        argv: [qm, set, "{{ compute_vmid }}", --nameserver, "{{ compute_nameserver }}", --searchdomain, "{{ compute_searchdomain }}"]
+      delegate_to: "{{ compute_pve }}"
+      changed_when: true
+      when:
+        - compute_config is not skipped
+        - >-
+          ('nameserver: ' ~ compute_nameserver ~ '\n') not in compute_config.stdout or
+          ('searchdomain: ' ~ compute_searchdomain ~ '\n') not in compute_config.stdout
+
     - name: 读取 VM 运行状态
       ansible.builtin.command:
         argv: [qm, status, "{{ compute_vmid }}"]

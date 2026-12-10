@@ -59,9 +59,9 @@
               - --net0
               - "name=eth0,bridge={{ etcd_lxc_bridge }},ip={{ etcd_lxc_address }},gw={{ etcd_lxc_gateway }},type=veth"
               - --nameserver
-              - 192.168.10.5
+              - "{{ etcd_lxc_nameserver }}"
               - --searchdomain
-              - ad.ddupan.top
+              - "{{ etcd_lxc_searchdomain }}"
               - --ssh-public-keys
               - /run/shared-etcd-bootstrap.pub
               - --onboot
@@ -93,6 +93,17 @@
           - "('memory: ' ~ etcd_lxc_memory) in etcd_lxc_config.stdout"
           - "('rootfs: ' ~ etcd_lxc_storage ~ ':') in etcd_lxc_config.stdout"
       when: etcd_lxc_config is not skipped
+
+    # 解析器不同于网络和资源：收敛而不报错。对运行中的容器 PVE 只记为 pending，下次启动才写入 resolv.conf。
+    - name: 解析器与声明一致
+      ansible.builtin.command:
+        argv: [pct, set, "{{ etcd_lxc_vmid }}", --nameserver, "{{ etcd_lxc_nameserver }}", --searchdomain, "{{ etcd_lxc_searchdomain }}"]
+      changed_when: true
+      when:
+        - etcd_lxc_config is not skipped
+        - >-
+          ('nameserver: ' ~ etcd_lxc_nameserver ~ '\n') not in etcd_lxc_config.stdout or
+          ('searchdomain: ' ~ etcd_lxc_searchdomain ~ '\n') not in etcd_lxc_config.stdout
 
     - name: 读取容器运行状态
       ansible.builtin.command:

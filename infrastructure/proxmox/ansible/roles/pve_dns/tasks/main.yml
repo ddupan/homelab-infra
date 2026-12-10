@@ -1,10 +1,11 @@
 ---
-# ORDER MATTERS: the DC must come first. It is authoritative for ad.ddupan.top
-# and forwards everything else; the router resolves public names only, so
-# internal lookups via it return EMPTY. The installer left these nodes on the
-# router alone, which silently broke every internal name (the OpenBao CA fetch,
-# the AD realm). The router stays as a SECOND entry purely so public DNS survives
-# the DC being down; internal names correctly fail then.
+# ORDER MATTERS: Blocky comes first. It resolves ad.ddupan.top (forwarded to dc1),
+# lab.ddupan.top (PowerDNS) and public names; the router resolves public names
+# only, so internal lookups via it return EMPTY. The installer left these nodes on
+# the router alone, which silently broke every internal name (the OpenBao CA
+# fetch, the AD realm). The router stays as a SECOND entry purely so public DNS
+# survives the laptop being down; internal names correctly fail then. dc1 itself
+# is not a resolver here: its Samba was down for a day on 2026-12-09.
 
 - name: Configure resolv.conf
   ansible.builtin.copy:

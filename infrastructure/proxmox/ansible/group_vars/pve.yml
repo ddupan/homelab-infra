@@ -45,10 +45,10 @@ pve_mail_from: noreply@ddupan.top
 # without a token.
 pve_internal_ca_url: https://bao.lab.ddupan.top:8200/v1/pki/ca/pem
 
-# See roles/pve_dns for WHY the DC must come first.
+# See roles/pve_dns for WHY the order matters.
 pve_dns_search: ad.ddupan.top
 pve_nameservers:
-  - 192.168.10.5
+  - 192.168.10.127
   - 192.168.10.1
 pve_dns_probe_name: bao.ad.ddupan.top
 

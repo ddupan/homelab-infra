@@ -8,7 +8,9 @@ lb_lxc_cores: 1
 lb_lxc_memory: 512
 lb_lxc_bridge: labnet
 lb_lxc_gateway: 10.60.0.1
-lb_lxc_nameserver: 192.168.10.5
+# Blocky（laptop）：lab 名查 PowerDNS，ad.ddupan.top 条件转发给 dc1。不用 dc1 本身：2026-12-09 dc1 的 Samba
+# 停了一天，经它解析的节点全部断了 DNS，连带 SPIRE agent 掉线。
+lb_lxc_nameserver: 192.168.10.127
 lb_lxc_searchdomain: lab.ddupan.top
 lb_lxc_pubkey: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
 
