@@ -2,8 +2,8 @@
 
 # Exact git tag + the tarball's sha256, both kept current by Renovate (renovate.json, renovate-attachment).
 # renovate-attachment: depName=go-acme/lego
-openbao_acme_release: "v5.6.0"
-openbao_acme_checksum: "sha256:f02fc11b6f56b97e387fa7caa0268f86f5a336953b22458e6430e4651fea439a"
+openbao_acme_release: "v5.10.2"
+openbao_acme_checksum: "sha256:bab5a59a03228831202508fb714d528d2a5fd354ffc604e6f95bb70df88942ed"
 openbao_acme_version: "{{ openbao_acme_release | regex_replace('^v', '') }}"
 openbao_acme_url: "https://github.com/go-acme/lego/releases/download/v{{ openbao_acme_version }}/lego_v{{ openbao_acme_version }}_linux_amd64.tar.gz"
 openbao_acme_bin: "/usr/local/bin/lego"
