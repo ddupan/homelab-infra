@@ -76,7 +76,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: zot.lab.ddupan.top/panxiao81/ai-gateway-keys:latest@sha256:0a5ca3ce6bc77d1f5b93c5646f39eecba9aefcbca620e5c161c0dd036854a0b9 # {"$imagepolicy": "flux-system:ai-gateway-keys"}
+          image: zot.lab.ddupan.top/panxiao81/ai-gateway-keys:latest@sha256:09226440bd5f19be2c73eb2ad5db3be7933272c991502a7d37b7c4bdfed8b567 # {"$imagepolicy": "flux-system:ai-gateway-keys"}
           envFrom:
             - secretRef:
                 name: ai-gateway-keys
