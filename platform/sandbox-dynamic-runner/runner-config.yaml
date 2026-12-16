@@ -15,6 +15,9 @@ data:
       capacity: 1
       timeout: 3h
       shutdown_timeout: 1m
+      # Since runner 6.1 JavaScript actions download Node.js from nodejs.org per job; the executor
+      # image has node on PATH, and a per-job download fails on the flaky WAN.
+      node_download: false
       hooks:
         job_started: /usr/local/libexec/gitea-job-started
     cache:
