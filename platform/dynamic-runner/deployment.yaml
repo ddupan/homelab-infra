@@ -68,7 +68,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: POD_EXECUTOR_IMAGE
-              value: zot.lab.ddupan.top/panxiao81/gitea-dynamic-runner-runner@sha256:937f77d99de3e077542574a3d65a0b55a54cb37da5b9e0b9e4440c82afc6c0bc
+              value: zot.lab.ddupan.top/panxiao81/gitea-dynamic-runner-runner@sha256:23e4fd1c2d76ddffdcc54e46cb29ef4c7f2430f96ab02f48e42e5d5c55408b30
             - name: POD_SERVICE_ACCOUNT
               value: gitea-dynamic-runner
             - name: POD_EXECUTOR_UID
@@ -104,7 +104,7 @@ spec:
             - name: CLOUD_GCP_SERVICE_ACCOUNT
               value: dynamic-runner-controller@ddupan-ci.iam.gserviceaccount.com
             - name: CLOUD_EXECUTOR_IMAGE
-              value: us-central1-docker.pkg.dev/ddupan-ci/ghcr/ddupan/gitea-dynamic-runner-runner@sha256:2a4c5fb3c16d8f0ebc2c88ba4005b8a4b3618cfe28f5858c11028f0d62031538
+              value: us-central1-docker.pkg.dev/ddupan-ci/ghcr/ddupan/gitea-dynamic-runner-runner@sha256:402ebd91a5a3e942a075015a9480b4406e4eb1e17db21b73a03cd96a75cac135
             - name: CLOUD_CAPACITY
               value: "1"
             # Billed per request on Autopilot, so every value is explicit.

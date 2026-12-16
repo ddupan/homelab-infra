@@ -9,7 +9,7 @@ locals {
   cache_server_zone = "${var.region}-a"
   cache_server_port = 8088
   # 与 executor 镜像里的官方 runner 同一版本（gitea-dynamic-runner container/runner.Dockerfile）。
-  cache_server_image = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.dockerhub.repository_id}/gitea/runner:6.0.0@sha256:f9a1f17484398b861c25a763b81febfb394b17b72e0522c25d8067d7b484f347"
+  cache_server_image = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.dockerhub.repository_id}/gitea/runner:6.2.0@sha256:925419dcd27524bcd461bb8c8de7dfca5a8bcd9762c61d4135a64d97c848291c"
 }
 
 # COS 每次开机都重跑 cloud-init，/etc 下的文件随之重建；缓存数据在 stateful 分区。
