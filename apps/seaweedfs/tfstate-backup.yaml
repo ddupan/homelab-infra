@@ -50,7 +50,7 @@ spec:
             seccompProfile: {type: RuntimeDefault}
           containers:
             - name: rclone
-              image: docker.io/rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+              image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
               # copy 而不是 sync：sync 会同步删除，源桶被清空时备份也跟着没了。
               # 排除 .tflock：apply 途中备份到的锁文件恢复后会挡住 Terraform。
               args: [copy, "seaweed:tfstate", "ocicrypt:", --exclude, "*.tflock", --stats-one-line, -v]
