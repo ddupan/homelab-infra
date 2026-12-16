@@ -13,7 +13,7 @@ spec:
       # kubelet --cloud-provider=external，节点地址和标签由 OCI CCM（platform/oci-ccm）维护。
       # 改 installFlags 时 k0sctl 会 reinstall 并重启 k0s。
       installFlags:
-        - --enable-cloud-provider
+        - --enable-cloud-provider=true
         - --kubelet-extra-args=--config-dir=/etc/k0s/kubelet.d
       hooks:
         apply:
