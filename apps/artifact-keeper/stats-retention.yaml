@@ -23,7 +23,7 @@ spec:
             seccompProfile: {type: RuntimeDefault}
           containers:
             - name: psql
-              image: docker.io/library/postgres:19-alpine@sha256:5486f5ec5895b1865a92723024e364ed90d09f3def5380251a0523df50608baa
+              image: docker.io/library/postgres:19-alpine@sha256:13bce259ad07db8cc889c7b393bcaef807dd1a3d0d858dfcbbd22d42ac12f357
               command: [psql, "$(DATABASE_URL)", -v, ON_ERROR_STOP=1, -c]
               args:
                 - DELETE FROM proxy_download_statistics WHERE downloaded_at < now() - interval '90 days'
