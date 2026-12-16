@@ -70,7 +70,7 @@ spec:
             - name: POD_RUNNER_LABELS
               value: self-hosted,pod
             - name: POD_EXECUTOR_IMAGE
-              value: zot.lab.ddupan.top/panxiao81/gitea-dynamic-runner-runner@sha256:937f77d99de3e077542574a3d65a0b55a54cb37da5b9e0b9e4440c82afc6c0bc
+              value: zot.lab.ddupan.top/panxiao81/gitea-dynamic-runner-runner@sha256:23e4fd1c2d76ddffdcc54e46cb29ef4c7f2430f96ab02f48e42e5d5c55408b30
             - name: POD_SERVICE_ACCOUNT
               value: gitea-dynamic-runner
             - name: POD_EXECUTOR_UID
