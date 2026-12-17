@@ -8,3 +8,5 @@ resources:
   - apps/cert-manager.yaml
   - apps/envoy-gateway.yaml
   - apps/external-dns.yaml
+  - apps/mysql-tenants.yaml
+  - apps/juicefs.yaml

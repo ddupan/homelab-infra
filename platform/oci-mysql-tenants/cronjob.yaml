@@ -1,0 +1,53 @@
+# 定时重跑而不是一次性 Job：OCI Vault 里的密码变了（Terraform 重新生成）也会在下一轮对齐，不用记得手动跑。
+# CI 连不到 MySQL 的 VCN 私网端点，所以在集群里做。kine 不在这里：集群起来之前就要有（run.py）。
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ensure-tenants
+  namespace: mysql-tenants
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: ensure-tenants
+              image: docker.io/library/mysql:9.7.4@sha256:2649e23cc0ddb47550b1d4159662390e43a2326a190ae40365479ef94bded9c0
+              command: ["/bin/sh", "/config/ensure-tenants.sh"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {memory: 128Mi}
+              volumeMounts:
+                - {name: config, mountPath: /config, readOnly: true}
+                - {name: secrets, mountPath: /secrets, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: config
+              configMap:
+                name: ensure-tenants
+            - name: secrets
+              secret:
+                secretName: mysql-tenants
+            - name: tmp
+              emptyDir:
+                medium: Memory
+                sizeLimit: 1Mi

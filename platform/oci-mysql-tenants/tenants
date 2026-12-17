@@ -1,0 +1,4 @@
+# <租户> <MAX_USER_CONNECTIONS>。加租户：这里一行、external-secret.yaml 一条、mysql.tf 的 k0s_mysql_tenants。
+# MySQL.Free max_connections=200，kine 已占 20（k0sctl.yaml），iam-login、SPIRE 还要进来。
+juicefs 30
+gitea 30
