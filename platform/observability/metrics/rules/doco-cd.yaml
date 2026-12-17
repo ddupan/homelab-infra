@@ -21,7 +21,8 @@ spec:
           annotations:
             summary: 'doco-cd 部署 {{ $labels.deployment }} 失败'
             description: >-
-              main 上的 apps/{{ $labels.deployment }} 没能上线，线上仍是旧版本。
+              main 上的 apps/{{ $labels.deployment }} 没能上线。拉不到 image 时线上仍是旧版本；
+              新容器 unhealthy 时旧容器已被替换、不会回滚，要 revert 或修 main。
               docker logs doco-cd 查看 compose 报错。
         # WAN 经常抖，单次拉取失败不算事；一小时一次都没成功才说明拉不到 GitHub。
         - alert: DocoCdPollStalled
