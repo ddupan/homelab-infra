@@ -1,0 +1,35 @@
+services:
+  doco-cd:
+    image: ghcr.io/kimdre/doco-cd:0.141.1@sha256:491d4b4b9404c81ed98ef7e634b853de4c678e4d6df5444da009fbb85258ac57
+    container_name: doco-cd
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Tokyo
+      POLL_CONFIG_FILE: /etc/doco-cd/poll.yaml
+      SELF_UPDATE_ENABLED: "true"
+      # scale_out cannot hand over a published host port (metrics); applier restarts briefly instead.
+      SELF_UPDATE_STRATEGY: applier
+      # Renovate tracks the version; the startup release lookup only adds a WAN call that often times out.
+      VERSION_CHECK_ENABLED: "false"
+    ports:
+      - "192.168.10.127:9120:9120"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./poll.yaml:/etc/doco-cd/poll.yaml:ro
+      - data:/data
+    cap_drop:
+      - ALL
+    healthcheck:
+      start_period: 15s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  data:
+    name: doco-cd-data

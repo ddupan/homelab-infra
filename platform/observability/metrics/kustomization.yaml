@@ -50,6 +50,8 @@ resources:
   - rules/proxmox.yaml
   - scrapes/vyos.yaml
   - rules/vyos.yaml
+  - scrapes/doco-cd.yaml
+  - rules/doco-cd.yaml
   - scrapes/linstor.yaml
   - rules/linstor.yaml
   - scrapes/k3s-components.yaml
