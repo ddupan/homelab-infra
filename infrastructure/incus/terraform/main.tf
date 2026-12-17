@@ -85,6 +85,16 @@ resource "powerdns_record" "ayatori" {
   records  = [each.value]
 }
 
+# Ayatori native 控制面（ADR-0029 PoC，ddupan/ayatori#111）与 Kubernetes 控制面同在 ayatori-dev，
+# 以自己的名字提供 HTTPS API（证书由 Bao pki 签发给这个名字）。
+resource "powerdns_record" "ayatori_native_dev" {
+  zone    = "lab.ddupan.top."
+  name    = "ayatori-native-dev.lab.ddupan.top."
+  type    = "CNAME"
+  ttl     = 300
+  records = [powerdns_record.ayatori["dev"].name]
+}
+
 # 镜像不含 openssh-server。不设 ssh_pwauth：它会在装包前写出残缺的 sshd_config，
 # 使包自带的默认配置（UsePAM yes、Include sshd_config.d）无法落地，锁定密码的账号随即被拒。
 # 改为装包后（defer）再写 drop-in，只覆盖需要收紧的项。

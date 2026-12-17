@@ -159,6 +159,18 @@ resource "homelab_oidc_client" "ayatori" {
   device_authorization = true
 }
 
+# The Ayatori native control plane (Ayatori ADR-0029) in Dev, evaluated beside the Kubernetes one (ddupan/ayatori#111).
+# Its own audience: a token for the Kubernetes API is refused there, and the other way round. The ayatori CLI and
+# Terraform read issuer and client ID from the API's discovery document.
+resource "homelab_oidc_client" "ayatori_native_dev" {
+  id                   = "ayatori-native-dev"
+  name                 = "Ayatori native (dev)"
+  redirect_uris        = ["http://localhost:8000", "http://localhost:18000"]
+  scopes               = ["openid", "profile", "groups", "offline_access"]
+  public_client        = true
+  device_authorization = true
+}
+
 # artifact-keeper sends PKCE by default.
 resource "homelab_oidc_client" "artifact_keeper" {
   id            = "artifact-keeper"
