@@ -1,6 +1,6 @@
 services:
   ps3netsrv:
-    image: shawly/ps3netsrv:v1.11.0@sha256:f23497ba5c34099e65c3a0590f5dfd0ee21c5c66f592a644aafb2d88f3d60e1e
+    image: shawly/ps3netsrv:v2.1.0@sha256:94625fbd1685fd0ca76434ae73261f3c2536e63dcde7ba2d45bfcaef32ebb6bc
     container_name: ps3netsrv
     restart: unless-stopped
     environment:
