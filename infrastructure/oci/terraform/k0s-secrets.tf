@@ -3,7 +3,7 @@
 locals {
   k0s_secrets = concat(
     ["ansible-gitea"],
-    [oci_vault_secret.k0s_juicefs.secret_name, oci_vault_secret.k0s_mysql_admin.secret_name],
+    [oci_vault_secret.k0s_juicefs.secret_name, oci_vault_secret.k0s_mysql_admin.secret_name, oci_vault_secret.k0s_gitea_backup.secret_name],
     [for s in oci_vault_secret.k0s_mysql : s.secret_name],
   )
 }
