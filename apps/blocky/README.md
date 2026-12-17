@@ -48,10 +48,11 @@ direction for a household. Choose consistency over resilience only deliberately.
 > Two bugs only surfaced on first run, both now fixed — see the notes at the
 > bottom. Staging validated the syntax but could not have caught either.
 
+Deployed from `main` by doco-cd (`apps/doco-cd/`); don't `docker compose up` by hand. Query
+logs go to `/var/log/blocky` on the laptop (uid 1000).
+
 ```bash
-mkdir -p logs
-docker compose up -d
-docker compose logs -f blocky        # expect "listening" + denylist counts
+docker logs -f blocky        # expect "listening" + denylist counts
 ```
 
 Verify **before** touching DHCP — nothing depends on it until then:
@@ -95,13 +96,12 @@ touches this directory or the laptop. Nothing here changes per record.
   point at. Add a second Blocky plus a pdns secondary (AXFR, not BIND) once there
   is a second always-on machine.
 
-First deploy, or after a fresh clone (`.env` is gitignored):
+The API key comes from `/etc/doco-cd/secrets/blocky.env` on the laptop (root, 0600). To
+create or rotate it, then push any commit touching `apps/blocky/` (or `docker restart doco-cd`):
 
 ```bash
-umask 077
-printf 'PDNS_AUTH_API_KEY=%s\n' "$(bao kv get -field=api_key kv/k8s/powerdns)" > .env
-docker compose up -d pdns
-docker compose restart blocky          # config.yml is a bind mount; compose won't notice
+printf 'PDNS_AUTH_API_KEY=%s\n' "$(bao kv get -field=api_key kv/k8s/powerdns)" \
+  | sudo install -m 0600 /dev/stdin /etc/doco-cd/secrets/blocky.env
 curl -s -o /dev/null -w '%{http_code}\n' http://192.168.10.127:8053/api/v1/servers  # 401
 ```
 
@@ -135,8 +135,8 @@ and a server-side dry-run. Worth recording because the same shape recurs:
    container — Blocky exited with `cannot assign requested address`. Host-side
    restriction belongs in the compose `ports:` mapping; the container listens on
    all interfaces. Loud failure, quick fix.
-2. **Query log silently did nothing.** The image runs as uid 100, `./logs` is
-   created as uid 1000, so every query logged `fileQueryLogWriter: permission
+2. **Query log silently did nothing.** The image runs as uid 100, the log directory
+   is owned by uid 1000, so every query logged `fileQueryLogWriter: permission
    denied` while DNS itself worked perfectly. This is the dangerous one: the
    service looked healthy, answered correctly, and passed its healthcheck while
    the feature it was deployed for produced nothing. Fixed with `user: "1000:1000"`.
