@@ -58,7 +58,8 @@ A1 已实测：PAYG 账户仍按旧额度免费（11 月 1528 OCPU·h / 9171 GB�
 - `ISSUE_INDEXER_TYPE=db`，关闭代码索引（Bleve 不能放 JuiceFS）；队列放 emptyDir，重启丢的是待处理任务，
   Gitea 会重新排。
 - **恢复根不能依赖 lab 里的 Bao**（`docs/gitea-oci-migration-plan.md`）：Gitea 的秘密现在在 OCI Vault，
-  迁入集群后 ESO 用 OCI Vault provider（workload/instance principal）读，不走 LAN 的 Bao。
+  迁入集群后 ESO 用 OCI Vault provider 读（`ClusterSecretStore/oci-vault`，节点 instance principal，
+  controller 走 host network；Workload 认证只支持 OKE），不走 LAN 的 Bao。
 - Entra ID 登录源保留：iam-login 也在 OCI 上了，但它仍依赖 dc1/dc2。
 - 备份继续 `gitea dump` → Object Storage。dump 包含数据库，时间点与仓库一致；不依赖 MySQL.Free 自己的备份。
 

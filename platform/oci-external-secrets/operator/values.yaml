@@ -27,6 +27,22 @@ data:
       requests: {cpu: 10m, memory: 64Mi}
       limits: {memory: 256Mi}
 
+    # ClusterSecretStore/oci-vault 用节点的 instance principal。Pod 网段到元数据服务被节点 raw 表挡住
+    # （infrastructure/oci/k0s/README.md），所以只有 controller 走 host network；webhook 和 certController
+    # 不需要，留在 Pod 网络（webhook 的 10250 会和 kubelet 冲突）。代价：controller 拥有节点的全部 OCI 权限
+    # （k0s-nodes 动态组：CCM 的 NLB/NSG 管理，加 Gitea 秘密的读取）。
+    hostNetwork: true
+    # host network 的容器端口等于占用主机端口：滚动更新时新 Pod 要等旧 Pod 让出 8084，而旧 Pod 要等新 Pod
+    # Ready 才删，单节点上卡死。先删再建；controller 停几秒只是晚一次同步。
+    strategy:
+      type: Recreate
+    # host network 下默认 Default 用节点的 resolv.conf，解析不到 svc 和 lab.ddupan.top（CoreDNS 的转发）。
+    dnsPolicy: ClusterFirstWithHostNet
+    metrics:
+      listen:
+        # 8080 在节点上已被占用。
+        port: 8084
+
     serviceAccount:
       create: true
       name: external-secrets
