@@ -27,8 +27,6 @@ metadata:
   name: gitea-backup
   namespace: gitea
 spec:
-  # 切换前暂停：现在这个 Gitea 不是生产实例，它的 dump 会混进 bucket 和 Drive。切换时改成 false。
-  suspend: true
   schedule: "30 0 * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid

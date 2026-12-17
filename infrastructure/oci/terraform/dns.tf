@@ -20,13 +20,13 @@ resource "cloudflare_dns_record" "oci_amd" {
   ttl     = 300
 }
 
-# Gitea 源站。经 Cloudflare 代理（Full strict + Origin CA），443 只放 CF 网段，见 gitea-ingress.tf。
-# Origin CA 证书和 git.ddupan.top 的 config rule 仍在 infrastructure/cloudflared/terraform。
-resource "cloudflare_dns_record" "gitea" {
-  zone_id = var.cloudflare_zone_id
-  name    = "git.ddupan.top"
-  type    = "A"
-  content = oci_core_instance.vm.public_ip
-  proxied = true
-  ttl     = 1
+# git.ddupan.top 随 Gitea 迁进 k0s，记录改由 external-dns 按 apps/gitea/httproute.yaml 维护。只放手、不删：
+# 删掉再由 external-dns 重建会有一段 NXDOMAIN，解析器还会按 SOA 负缓存。external-dns 靠事先补上的
+# 所有权 TXT（a-git.ddupan.top）接管这条现有记录，原地改成 NLB 地址。
+removed {
+  from = cloudflare_dns_record.gitea
+
+  lifecycle {
+    destroy = false
+  }
 }

@@ -1,0 +1,23 @@
+# git.ddupan.top 经 Cloudflare 代理（Full strict）→ NLB → Envoy。DNS 记录由 external-dns 按这条路由维护
+# （txtOwnerId k0s-oci）。
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gitea
+  namespace: gitea
+spec:
+  parentRefs:
+    - name: eg
+      namespace: envoy-gateway-system
+      sectionName: https-git
+  hostnames:
+    - git.ddupan.top
+  rules:
+    # Envoy 默认 15 s 请求超时会掐断 git smart-HTTP：大仓库的 packfile 要先算十几秒才开始回包
+    # （k3s 时期 Renovate 的 partial clone 因此 504，2026-11-01）。Cloudflare 自己另有 100 s 首字节上限。
+    - timeouts:
+        request: 600s
+        backendRequest: 600s
+      backendRefs:
+        - name: gitea
+          port: 3000
