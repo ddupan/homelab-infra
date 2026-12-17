@@ -9,6 +9,14 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "5.30.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "3.9.1"
+    }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "4.4.2"
+    }
   }
   backend "oci" {
     bucket              = "oci-k8s-free-tier-tfstate"
