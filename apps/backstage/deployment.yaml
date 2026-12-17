@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backstage
-          image: zot.ad.ddupan.top/panxiao81/backstage:latest@sha256:71bcee90bb0773bd8489e41fd0a1ed8486b805c7650fb8c35a96b0e86d1e6a35 # {"$imagepolicy": "flux-system:backstage"}
+          image: zot.ad.ddupan.top/panxiao81/backstage:latest@sha256:6d5b64906b74187cabf8ead681655ac8057d3d4eecb886ee8e7db28d4fac2d13 # {"$imagepolicy": "flux-system:backstage"}
           imagePullPolicy: IfNotPresent
           env:
             - name: BACKSTAGE_BASE_URL
