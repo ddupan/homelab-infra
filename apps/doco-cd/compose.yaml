@@ -18,6 +18,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./poll.yaml:/etc/doco-cd/poll.yaml:ro
       - data:/data
+      # Root-only dotenv files for deployments whose secrets must stay off git (env_files in .doco-cd.yaml).
+      - /etc/doco-cd/secrets:/etc/doco-cd/secrets:ro
     cap_drop:
       - ALL
     healthcheck:

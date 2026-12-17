@@ -27,6 +27,9 @@ Gitea 远端，所以 main 上的升级（例如 pdns 5.0.11）合并后不会�
 3. deployment 的 `name` 要等于现有的 compose project 名（`docker compose ls`），这样接管的是同一个 project，
    命名卷和容器名都不变。
 4. 线上与 main 的差异先收回 git 或确认丢弃，接管的第一次部署就是把 main 原样推上去。
+5. 需要密钥的栈：值从 Bao 取，写进 laptop 上的 `/etc/doco-cd/secrets/<栈>.env`（root、0600），deployment 里用
+   `env_files: [/etc/doco-cd/secrets/<栈>.env]` 做变量替换。仓库是公开的，密钥不进 git，SOPS 加密的也不进。
+   轮换时改这个文件，再推一个碰到该栈的提交（或 `docker restart doco-cd`），它才会重新部署。
 
 ## 首次启动（只需一次）
 
