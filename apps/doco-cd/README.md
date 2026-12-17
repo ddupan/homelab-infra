@@ -1,6 +1,6 @@
 # doco-cd — laptop 上 compose 栈的合并即部署
 
-[doco-cd](https://doco.cd) 每 5 分钟拉一次 GitHub `main`，`poll.yaml` 里列出的栈有变化就 `docker compose up`。
+[doco-cd](https://doco.cd) 每 5 分钟拉一次 GitHub `main`，`.doco-cd.yaml` 里列出的栈有变化就 `docker compose up`。
 合并到 main 就是上线，和 Flux（k3s）、chef.yml（Cinc 节点）、host-deploy（Ansible 版本变量）一样。
 Renovate 改 compose 里的 image 后，合并即生效。
 
