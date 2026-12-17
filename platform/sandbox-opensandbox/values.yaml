@@ -9,16 +9,15 @@ metadata:
 data:
   values.yaml: |
     # base 子 chart：保留 OpenSandbox 自己的 CRD（BatchSandbox/Pool/SandboxSnapshot，与 0.2.2 一样由本
-    # release 管理）。fast-sandbox 不用：不装它的 CRD/RBAC，也不建 namespace——opensandbox-system 由本目录
-    # namespace.yaml 管理，Helm 收编不了已存在的 namespace，默认值会让 upgrade 失败。
+    # release 管理）。fast-sandbox 不用：不装它的 CRD，也不建 namespace——opensandbox-system 由本目录
+    # namespace.yaml 管理，Helm 收编不了已存在的 namespace，默认值会让 upgrade 失败。它的 RBAC 自 1.3 起
+    # 归 fast-sandbox 子 chart（umbrella 默认 enabled: false），base 里再写 rbac.create=false 会渲染失败。
     base:
       fastSandbox:
         crds:
           install: false
         namespaces:
           createSystem: false
-          create: false
-        rbac:
           create: false
     opensandbox-controller:
       controller:
