@@ -33,9 +33,13 @@ data:
     # （k0s-nodes 动态组：CCM 的 NLB/NSG 管理，加 Gitea 秘密的读取）。
     hostNetwork: true
     # host network 的容器端口等于占用主机端口：滚动更新时新 Pod 要等旧 Pod 让出 8084，而旧 Pod 要等新 Pod
-    # Ready 才删，单节点上卡死。先删再建；controller 停几秒只是晚一次同步。
+    # Ready 才删，单节点上卡死。先删再建；controller 停几秒只是晚一次同步。不用 type: Recreate：已有
+    # Deployment 上默认的 rollingUpdate 字段在 server-side apply 后仍留着，API 拒绝两者并存。
     strategy:
-      type: Recreate
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
     # host network 下默认 Default 用节点的 resolv.conf，解析不到 svc 和 lab.ddupan.top（CoreDNS 的转发）。
     dnsPolicy: ClusterFirstWithHostNet
     metrics:
