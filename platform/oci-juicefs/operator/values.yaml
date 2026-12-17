@@ -25,3 +25,6 @@ globalConfig:
       # mountOptions 已弃用，且只对新 PV 生效。
       mountOptions:
         - cache-size=2048
+        # 挂载点根目录的 .accesslog/.stats/.config 是 JuiceFS 的虚拟文件，只有 root 可读：gitea dump 打包数据目录时
+        # 读到它们直接 permission denied。藏起来也让 root 容器看不到 .config。只对新建的 mount pod 生效。
+        - hide-internal
