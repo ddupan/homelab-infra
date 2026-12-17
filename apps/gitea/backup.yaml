@@ -1,0 +1,130 @@
+# 每日 gitea dump → Object Storage 的 gitea-backup bucket（infrastructure/oci/terraform/gitea-backup.tf，2 天后过期），
+# 由 lab 的 apps/gitea-backup-drive 转存 Google Drive。dump 一次带上数据库和仓库，时间点一致。对象名与 homelab-vm
+# 时期相同（gitea-<UTC>.tar.gz）。没出新 dump 时 Drive 那边的 GiteaBackupDriveStale 会报。
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gitea-backup
+  namespace: gitea
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: oci-vault
+  target:
+    name: gitea-backup
+    creationPolicy: Owner
+  data:
+    - secretKey: access_key
+      remoteRef: {key: k0s-gitea-backup, property: access_key}
+    - secretKey: secret_key
+      remoteRef: {key: k0s-gitea-backup, property: secret_key}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gitea-backup
+  namespace: gitea
+spec:
+  # 切换前暂停：现在这个 Gitea 不是生产实例，它的 dump 会混进 bucket 和 Drive。切换时改成 false。
+  suspend: true
+  schedule: "30 0 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            # 与运行中的 Gitea 并行读：dump 经 SQL 读库、直接复制仓库文件，homelab-vm 上也是在线 dump。
+            # --tempdir：镜像的 TMPDIR 是 /tmp/gitea，在空的 emptyDir 里不存在，dump 会直接 fatal。
+            - name: dump
+              image: docker.gitea.com/gitea:28.4.0-rootless@sha256:15ab7fadb44981a2b781f40c712cad07066197f395100ea1c6326e14e5bb073a
+              command:
+                - sh
+                - -ec
+                - gitea dump --type tar.gz --skip-log --tempdir /tmp --file "/backup/gitea-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+              securityContext: &restricted
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 1Gi}
+              volumeMounts:
+                - {name: data, mountPath: /var/lib/gitea, readOnly: true}
+                - {name: local, mountPath: /var/lib/gitea-local}
+                - {name: tmp, mountPath: /tmp}
+                - {name: backup, mountPath: /backup}
+                - {name: config, mountPath: /etc/gitea/app.ini, subPath: app.ini, readOnly: true}
+          containers:
+            # 只有 OBJECT_CREATE：不列目标、不 HEAD、不建 bucket；单次 PUT（上限 5 GiB，远大于 dump），
+            # 分段上传中断后要 OBJECT_DELETE 才能 abort。同名对象已存在时 OCI 拒绝覆盖。
+            - name: upload
+              image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+              args:
+                - copy
+                - /backup
+                - oci:gitea-backup
+                - --include=gitea-*.tar.gz
+                - --no-check-dest
+                - --s3-no-head
+                - --s3-no-check-bucket
+                - --s3-upload-cutoff=5G
+                - --retries=3
+                - --low-level-retries=10
+                - --stats-one-line
+                - -v
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: RCLONE_CONFIG, value: /tmp/rclone.conf}
+                - {name: RCLONE_CONFIG_OCI_TYPE, value: s3}
+                - {name: RCLONE_CONFIG_OCI_PROVIDER, value: Other}
+                - {name: RCLONE_CONFIG_OCI_ENDPOINT, value: "https://axckv9ylwqxr.compat.objectstorage.ap-osaka-1.oraclecloud.com"}
+                - {name: RCLONE_CONFIG_OCI_REGION, value: ap-osaka-1}
+                - name: RCLONE_CONFIG_OCI_ACCESS_KEY_ID
+                  valueFrom: {secretKeyRef: {name: gitea-backup, key: access_key}}
+                - name: RCLONE_CONFIG_OCI_SECRET_ACCESS_KEY
+                  valueFrom: {secretKeyRef: {name: gitea-backup, key: secret_key}}
+              securityContext: *restricted
+              resources:
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {memory: 256Mi}
+              volumeMounts:
+                - {name: backup, mountPath: /backup, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: gitea-data
+            - name: local
+              emptyDir:
+                sizeLimit: 64Mi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 2Gi
+            # dump 约 1.7 GB（2026-12）。在节点启动盘上，用完随 Pod 删除。
+            - name: backup
+              emptyDir:
+                sizeLimit: 8Gi
+            - name: config
+              secret:
+                secretName: gitea-config
+                items:
+                  - {key: app.ini, path: app.ini}
+                defaultMode: 0440
