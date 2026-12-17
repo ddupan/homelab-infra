@@ -9,7 +9,7 @@ metadata:
   labels:
     backstage.io/kubernetes-id: homelab-backstage
 spec:
-  image: zot.ad.ddupan.top/panxiao81/backstage
+  image: zot.lab.ddupan.top/panxiao81/backstage
   interval: 1m
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
