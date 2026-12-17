@@ -23,7 +23,7 @@ Gitea 远端，所以 main 上的升级（例如 pdns 5.0.11）合并后不会�
 1. image 钉 tag 和 digest（`name:tag@sha256:…`），Renovate 才能跟踪。
 2. **会写数据的挂载不能用相对路径。** doco-cd 每个版本从各自的目录部署，相对路径的 bind mount 在下一个版本就换了
    目录，写进去的数据等于丢了。数据用命名卷（写 `name:`，与 project 名脱钩）或绝对路径；只读的配置文件可以用相对路径，
-   内容变了容器会重建。
+   内容变了容器会重建。注意这些文件在容器里属于 root：只认文件属主的程序（netboot 的 `--tftp-secure` TFTP）会拒绝它们。
 3. deployment 的 `name` 要等于现有的 compose project 名（`docker compose ls`），这样接管的是同一个 project，
    命名卷和容器名都不变。
 4. 线上与 main 的差异先收回 git 或确认丢弃，接管的第一次部署就是把 main 原样推上去。

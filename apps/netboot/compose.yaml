@@ -11,12 +11,15 @@ services:
       TZ: Asia/Tokyo
       NGINX_PORT: "8080"
       WEB_APP_PORT: "3000"
+    # The TFTP server runs with --tftp-secure: it only serves files owned by nbxyz (uid 1000),
+    # and the repo checkout is root-owned, so local-vars.ipxe is copied in rather than mounted.
+    command: ["/bin/sh", "-c", "install -D -o 1000 -g 1000 -m 0644 /etc/netboot/local-vars.ipxe /config/menus/local-vars.ipxe && exec /start.sh"]
     # Data the appliance writes (downloaded menus, mirrored images, WinPE) lives outside
     # the repo; only the files we wrote are mounted from git, read-only on top of it.
     volumes:
       - "/mnt/pool/netboot/config:/config"
       - "/mnt/pool/netboot/assets:/assets"
-      - "./config/menus/local-vars.ipxe:/config/menus/local-vars.ipxe:ro"
+      - "./config/menus/local-vars.ipxe:/etc/netboot/local-vars.ipxe:ro"
       - "./config/nginx/site-confs/default:/config/nginx/site-confs/default:ro"
       - "./assets/proxmox:/assets/proxmox:ro"
 
