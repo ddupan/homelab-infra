@@ -28,10 +28,10 @@
       "datasourceTemplate": "github-release-attachments"
     },
     {
-      "description": "OpenSandbox component image tags we pin ourselves (execd/egress in the server configToml) must match the chart's release. Same depName and datasource as the GitRepository tag, and the sandbox group puts both in one PR.",
+      "description": "OpenSandbox's platform version: the GitRepository tag (chart + server) and the execd/egress image tags we pin in the server configToml. One manager for all three so they always move in the same PR; the flux manager's own copy of the GitRepository tag is disabled below (with two managers, #130 bumped only the images).",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)platform/sandbox-opensandbox/values\\.yaml$/"],
-      "matchStrings": ["opensandbox/(?:execd|egress):(?<currentValue>release-\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": ["/(^|/)platform/sandbox-opensandbox/(values|repository)\\.yaml$/"],
+      "matchStrings": ["opensandbox/(?:execd|egress):(?<currentValue>release-\\d+\\.\\d+\\.\\d+)", "\\btag: (?<currentValue>release-\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "opensandbox",
       "packageNameTemplate": "https://github.com/opensandbox-group/OpenSandbox",
       "datasourceTemplate": "git-tags"
@@ -84,6 +84,12 @@
     {
       "description": "Flux image automation owns this digest (platform/flux-image-automation); two writers would fight.",
       "matchPackageNames": ["zot.ad.ddupan.top/panxiao81/backstage"],
+      "enabled": false
+    },
+    {
+      "description": "The custom regex manager above owns the OpenSandbox GitRepository tag; the flux manager's copy would be a second, independently updated dependency.",
+      "matchManagers": ["flux"],
+      "matchDepNames": ["opensandbox"],
       "enabled": false
     },
     {
