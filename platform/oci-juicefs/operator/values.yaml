@@ -1,0 +1,27 @@
+# k0s 的 kubelet 根目录不是默认的 /var/lib/kubelet，填错时挂载点不在 kubelet 看得到的地方，Pod 卡在 ContainerCreating。
+kubeletDir: /var/lib/k0s/kubelet
+
+# 单节点（之后两节点）A1，2 OCPU / 12 GB：chart 默认的请求量（controller ×2、mount pod 1 CPU/1 Gi）放不下。
+controller:
+  replicas: 1
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 512Mi}
+node:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 512Mi}
+
+# dashboard 能经 HTTP 读卷的 Secret（含 MySQL 密码、S3 key、加密私钥），不装。
+dashboard:
+  enabled: false
+
+globalConfig:
+  mountPodPatch:
+    - resources:
+        requests: {cpu: 50m, memory: 256Mi}
+        limits: {memory: 1Gi}
+      # 本地缓存在节点启动盘（50 GB，k0s、镜像都在上面）的 /var/jfsCache，限 2 GiB。StorageClass 的
+      # mountOptions 已弃用，且只对新 PV 生效。
+      mountOptions:
+        - cache-size=2048

@@ -1,0 +1,19 @@
+# OCI 集群的默认存储（docs/oci-migration-design.md：块存储没有免费余量）。所有 PV 是同一个 JuiceFS 文件系统 k0s 的
+# 子目录。Raft、PostgreSQL、SQLite、LevelDB、Bleve 一律不放这里。
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: juicefs
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: csi.juicefs.com
+# Retain：删 PVC 不删数据。
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+parameters:
+  csi.storage.k8s.io/provisioner-secret-name: juicefs-k0s
+  csi.storage.k8s.io/provisioner-secret-namespace: juicefs
+  csi.storage.k8s.io/node-publish-secret-name: juicefs-k0s
+  csi.storage.k8s.io/node-publish-secret-namespace: juicefs
+  # 目录名由 PVC 决定而不是随机 UID：重建同名 PVC（恢复、迁移）就回到原来的数据。
+  pathPattern: "${.pvc.namespace}-${.pvc.name}"
