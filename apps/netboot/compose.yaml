@@ -3,7 +3,7 @@ services:
   # bridge NAT mangles (clients get "TID mismatch"). Host net serves TFTP straight off
   # the LAN interface. Does NOT provide DHCP (see the dnsmasq service below).
   netbootxyz:
-    image: ghcr.io/netbootxyz/netbootxyz
+    image: ghcr.io/netbootxyz/netbootxyz:0.7.6-nbxyz23@sha256:39bb40c85d1f6e500b3df1871460f88609215735c224b234b9e6e4e849faf92b
     container_name: netbootxyz
     restart: unless-stopped
     network_mode: host
@@ -11,13 +11,18 @@ services:
       TZ: Asia/Tokyo
       NGINX_PORT: "8080"
       WEB_APP_PORT: "3000"
+    # Data the appliance writes (downloaded menus, mirrored images, WinPE) lives outside
+    # the repo; only the files we wrote are mounted from git, read-only on top of it.
     volumes:
-      - "./config:/config"
-      - "./assets:/assets"
+      - "/mnt/pool/netboot/config:/config"
+      - "/mnt/pool/netboot/assets:/assets"
+      - "./config/menus/local-vars.ipxe:/config/menus/local-vars.ipxe:ro"
+      - "./config/nginx/site-confs/default:/config/nginx/site-confs/default:ro"
+      - "./assets/proxmox:/assets/proxmox:ro"
 
   # proxyDHCP: the router leases IPs; dnsmasq only answers the PXE/boot part.
   dnsmasq:
-    image: 4km3/dnsmasq:2.90-r3
+    image: 4km3/dnsmasq:2.90-r3@sha256:52e25fb2601156ab66f6a0872c180b285df7cafaa41267d8d65689f066490641
     container_name: netboot-dnsmasq
     restart: unless-stopped
     network_mode: host          # must see LAN DHCP broadcasts (scoped to br0 in the conf)

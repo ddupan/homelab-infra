@@ -22,9 +22,9 @@ iPXE Windows menu
   staging images/media. Backed by ZFS dataset `data/win` → `/mnt/pool/win`. Holds `menu.cmd`
   (the version picker) and the `winpe-build/` driver kit. Managed by the `samba_member` Ansible
   role (`samba-ad/`), not a hand-edited `smb.conf`.
-- **`win_base_url`** = `http://192.168.10.127:8080/WinPE` — set in both
-  `config/menus/local-vars.ipxe` and `config/menus/boot.cfg` (the latter covers clients whose
-  firmware is already iPXE and skips `local-vars`).
+- **`win_base_url`** = `http://192.168.10.127:8080/WinPE` — set in
+  `config/menus/local-vars.ipxe`. Clients whose firmware is already iPXE also get the netboot.xyz
+  binary and load it (VM-tested BIOS + UEFI, 2026-12-17).
 - **WinPE** built into `assets/WinPE/x64/` (base PE extracted from a Server 2025 ISO; NIC/
   storage drivers injected with **DISM** — see step 1 / Driver notes), with a `startnet.cmd`
   that brings up networking, auto-mounts the share, and launches the picker.
@@ -51,7 +51,7 @@ inject a startup script that auto-mounts the share and runs the picker:
 
 ```bash
 ISO=~/zh-cn_windows_server_2025_..._x64_dvd.iso   # any modern Windows/Server ISO
-OUT=/home/panxiao81/services/apps/netboot/assets/WinPE/x64
+OUT=/mnt/pool/netboot/assets/WinPE/x64
 sudo mount -o loop,ro "$ISO" /mnt/winiso
 mkdir -p "$OUT/boot" "$OUT/sources"
 cp /mnt/winiso/bootmgr "$OUT/bootmgr"

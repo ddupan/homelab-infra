@@ -63,10 +63,10 @@ scope; leave the bootfile name unset (dnsmasq's proxyDHCP still supplies it).
 
 ## Usage
 
+Deployed from `main` by doco-cd (`apps/doco-cd/`); don't `docker compose up` by hand.
+
 ```bash
-docker compose up -d        # start
-docker compose logs -f dnsmasq   # watch DHCP offers during a client boot
-docker compose down         # stop
+docker logs -f netboot-dnsmasq   # watch DHCP offers during a client boot
 ```
 
 Config manager (add/update distros, edit menus): <http://192.168.10.127:3000>
@@ -81,7 +81,7 @@ OVMF/UEFI firmware), booting all the way to the local netboot.xyz menu:
 - **UEFI HTTP Boot** → configured, not yet VM-tested (hard to trigger in QEMU).
 
 To re-test: create a tap on `br0`, run a diskless QEMU VM with `-boot n`, and watch
-`docker compose logs -f dnsmasq` + `docker logs -f netbootxyz`.
+`docker logs -f netboot-dnsmasq` + `docker logs -f netbootxyz`.
 
 ## Notes / gotchas
 
@@ -95,14 +95,16 @@ To re-test: create a tap on `br0`, run a diskless QEMU VM with `-boot n`, and wa
 - `dnsmasq` binds **only `br0`** (`interface=br0` + `bind-interfaces`) so it doesn't clash
   with libvirt's own dnsmasq on `virbr0`/`virbr1`.
 - `config/menus/local-vars.ipxe` sets `use_proxydhcp_settings true` so proxyDHCP clients
-  boot without a keypress prompt.
+  boot without a keypress prompt. It is the only place for our iPXE variables: the appliance
+  rewrites every upstream menu file (`boot.cfg` included) from `menus/remote/` on start.
 - Apart from `next-server` (see *Required NEC IX router setting*), proxyDHCP handles the PXE options.
-- Editing `dnsmasq.conf` requires `docker restart netboot-dnsmasq` (compose won't
-  auto-recreate on a bind-mounted file content change).
 
 ## Files
 
 - `compose.yaml` — the two services (`netbootxyz` + `dnsmasq`)
 - `dnsmasq.conf` — proxyDHCP + arch detection
-- `config/` — netbootxyz appliance state (menus, nginx conf); managed by the container
-- `assets/` — optional locally-mirrored distro images
+- `config/menus/local-vars.ipxe`, `config/nginx/site-confs/default` — ours, mounted read-only
+  over the appliance state
+- `assets/proxmox/` — per-node reinstall scripts, mounted read-only under `/assets/proxmox`
+- `/mnt/pool/netboot/{config,assets}` on the laptop (ZFS dataset `data/netboot`) — appliance
+  state and mirrored images (WinPE, ISOs). "`assets/…`" in the other docs means this directory.

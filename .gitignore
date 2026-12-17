@@ -100,11 +100,10 @@ apps/netboot/buildout/
 # broken half-submodule. Re-clone it instead of vendoring it.
 netboot.xyz/
 
-# config/menus/ is the pinned upstream 3.0.2 menu release, re-downloaded by the
-# container. Only boot.cfg (local win_base_url) and local-vars.ipxe are ours.
+# config/menus/ is the upstream menu release, re-downloaded by the container.
+# Only local-vars.ipxe is ours.
 apps/netboot/config/menus/**
 !apps/netboot/config/menus/**/
-!apps/netboot/config/menus/boot.cfg
 !apps/netboot/config/menus/local-vars.ipxe
 
 # Runtime logs from the netboot appliance nginx.
