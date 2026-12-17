@@ -1,0 +1,14 @@
+# Every compose stack on the laptop that doco-cd deploys from main; one YAML document per stack. A stack not
+# listed here is still deployed by hand; see README for what has to be true before adding one.
+# working_dir is relative to the repository root, not to this file.
+name: doco-cd
+working_dir: apps/doco-cd
+prune_images: false
+---
+name: vlmcsd
+working_dir: apps/vlmcsd
+prune_images: false
+---
+name: ps3netsrv
+working_dir: apps/ps3netsrv
+prune_images: false

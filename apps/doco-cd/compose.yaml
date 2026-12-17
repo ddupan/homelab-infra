@@ -6,6 +6,7 @@ services:
     environment:
       TZ: Asia/Tokyo
       POLL_CONFIG_FILE: /etc/doco-cd/poll.yaml
+      DEPLOY_CONFIG_BASE_DIR: apps/doco-cd/
       SELF_UPDATE_ENABLED: "true"
       # scale_out cannot hand over a published host port (metrics); applier restarts briefly instead.
       SELF_UPDATE_STRATEGY: applier
