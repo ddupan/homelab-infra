@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: gitea
+spec:
+  replicas: 1
+  # 两个 Gitea 不能同时写同一份仓库与 LevelDB 队列：先停旧的再起新的。
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gitea
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gitea
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # rootless 镜像内的 git 用户。签名私钥靠 fsGroup 组可读：ssh-keygen -Y sign 只在私钥属于当前用户
+        # 且组/其他可读时拒绝，这里属主是 root。
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gitea
+          # renovate 与 homelab-vm 的 roles/gitea/defaults/main.yml 各自升级，迁移完成后那份随 role 删除。
+          image: docker.gitea.com/gitea:28.4.0-rootless@sha256:15ab7fadb44981a2b781f40c712cad07066197f395100ea1c6326e14e5bb073a
+          ports:
+            - name: http
+              containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet: {path: /api/healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: http}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/gitea}
+            - {name: local, mountPath: /var/lib/gitea-local}
+            - {name: tmp, mountPath: /tmp}
+            - {name: config, mountPath: /etc/gitea/app.ini, subPath: app.ini, readOnly: true}
+            - {name: signing, mountPath: /etc/gitea/signing, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: gitea-data
+        - name: local
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: config
+          secret:
+            secretName: gitea-config
+            items:
+              - {key: app.ini, path: app.ini}
+            defaultMode: 0440
+        - name: signing
+          secret:
+            secretName: gitea-config
+            items:
+              - {key: gitea-signing, path: gitea-signing}
+              - {key: gitea-signing.pub, path: gitea-signing.pub}
+            defaultMode: 0440

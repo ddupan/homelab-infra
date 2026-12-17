@@ -1,0 +1,13 @@
+# 仓库、附件、LFS、Actions 日志与 artifact（迁移时约 1.1 GB；SQLite 换成了 MySQL，队列在 emptyDir）。
+# JuiceFS 目录 gitea-gitea-data（StorageClass 的 pathPattern）：同名 PVC 重建会接回原数据。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitea-data
+  namespace: gitea
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: juicefs
+  resources:
+    requests:
+      storage: 20Gi
