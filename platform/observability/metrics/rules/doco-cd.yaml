@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: doco-cd
+  namespace: monitoring
+spec:
+  groups:
+    - name: doco-cd
+      rules:
+        - alert: DocoCdUnavailable
+          expr: up{job="doco-cd"} == 0 or absent(up{job="doco-cd"})
+          for: 10m
+          labels: {severity: warning, service: doco-cd}
+          annotations:
+            summary: doco-cd 无法采集，laptop 上的 compose 栈不再随 main 部署
+            description: 已在运行的容器不受影响。docker logs doco-cd 查看原因，见 apps/doco-cd/README.md。
+        # 失败的部署每次轮询都会重试，所以没修好之前计数一直在涨，告警不会自行消失。
+        - alert: DocoCdDeploymentFailing
+          expr: increase(doco_cd_deployment_errors_total[15m]) > 0
+          labels: {severity: warning, service: doco-cd}
+          annotations:
+            summary: 'doco-cd 部署 {{ $labels.deployment }} 失败'
+            description: >-
+              main 上的 apps/{{ $labels.deployment }} 没能上线。拉不到 image 时线上仍是旧版本；
+              新容器 unhealthy 时旧容器已被替换、不会回滚，要 revert 或修 main。
+              docker logs doco-cd 查看 compose 报错。
+        # WAN 经常抖，单次拉取失败不算事；一小时一次都没成功才说明拉不到 GitHub。
+        - alert: DocoCdPollStalled
+          expr: increase(doco_cd_polls_total[1h]) == 0
+          for: 15m
+          labels: {severity: warning, service: doco-cd}
+          annotations:
+            summary: doco-cd 一小时内没有一次成功拉取 GitHub main

@@ -1,0 +1,15 @@
+# Every compose stack on the laptop that doco-cd deploys from main. A stack not listed here is still
+# deployed by hand; see README for what has to be true before adding one.
+- url: https://github.com/ddupan/homelab-infra.git
+  reference: refs/heads/main
+  interval: 300
+  deployments:
+    - name: doco-cd
+      working_dir: apps/doco-cd
+      prune_images: false
+    - name: vlmcsd
+      working_dir: apps/vlmcsd
+      prune_images: false
+    - name: ps3netsrv
+      working_dir: apps/ps3netsrv
+      prune_images: false

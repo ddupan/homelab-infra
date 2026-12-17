@@ -1,0 +1,13 @@
+# doco-cd 部署 laptop 上的 compose 栈（apps/doco-cd）。上游 ScrapeConfig，job 用 relabelings 设定（见 vyos.yaml）。
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: doco-cd
+  namespace: monitoring
+spec:
+  scrapeInterval: 60s
+  staticConfigs:
+  - targets: [192.168.10.127:9120]
+  relabelings:
+  - targetLabel: job
+    replacement: doco-cd
