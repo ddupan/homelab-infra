@@ -103,8 +103,9 @@ To re-test: create a tap on `br0`, run a diskless QEMU VM with `-boot n`, and wa
 
 - `compose.yaml` — the two services (`netbootxyz` + `dnsmasq`)
 - `dnsmasq.conf` — proxyDHCP + arch detection
-- `config/menus/local-vars.ipxe`, `config/nginx/site-confs/default` — ours, mounted read-only
-  over the appliance state
+- `config/menus/local-vars.ipxe` — ours, copied into the TFTP root at container start (TFTP
+  only serves files owned by uid 1000)
+- `config/nginx/site-confs/default` — ours, mounted read-only over the appliance state
 - `assets/proxmox/` — per-node reinstall scripts, mounted read-only under `/assets/proxmox`
 - `/mnt/pool/netboot/{config,assets}` on the laptop (ZFS dataset `data/netboot`) — appliance
   state and mirrored images (WinPE, ISOs). "`assets/…`" in the other docs means this directory.
