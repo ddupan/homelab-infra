@@ -1,7 +1,11 @@
-# 迁入 k0s 的服务由 ESO（ClusterSecretStore/oci-vault，节点 instance principal）读同一批秘密。只授已迁入的；
+# ESO（ClusterSecretStore/oci-vault，节点 instance principal）能读的秘密，按名字逐个授权。ansible-gitea 在
 # homelab-vm 删除前两边共用。read vaults 只为 ESO 校验 store（GetVault），不含秘密内容。
 locals {
-  k0s_secrets = ["ansible-gitea"]
+  k0s_secrets = concat(
+    ["ansible-gitea"],
+    [oci_vault_secret.k0s_juicefs.secret_name, oci_vault_secret.k0s_mysql_admin.secret_name],
+    [for s in oci_vault_secret.k0s_mysql : s.secret_name],
+  )
 }
 
 resource "oci_identity_policy" "k0s_secrets" {
