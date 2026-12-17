@@ -12,3 +12,7 @@ prune_images: false
 name: ps3netsrv
 working_dir: apps/ps3netsrv
 prune_images: false
+---
+name: netboot
+working_dir: apps/netboot
+prune_images: false
