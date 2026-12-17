@@ -10,3 +10,4 @@ resources:
   - apps/external-dns.yaml
   - apps/mysql-tenants.yaml
   - apps/juicefs.yaml
+  - apps/gitea.yaml
