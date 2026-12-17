@@ -1,6 +1,7 @@
 services:
   vlmcsd:
-    image: mikolatero/vlmcsd
+    # Upstream publishes only `latest` (last build 2022); the digest is what Renovate can track.
+    image: mikolatero/vlmcsd:latest@sha256:217a03280410aa06bca7dd1b4e3e206317ba740a990d90683462fb21b17c9e7d
     ports:
       - "1688:1688"
     restart: unless-stopped
