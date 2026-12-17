@@ -83,7 +83,7 @@
     },
     {
       "description": "Flux image automation owns this digest (platform/flux-image-automation); two writers would fight.",
-      "matchPackageNames": ["zot.ad.ddupan.top/panxiao81/backstage"],
+      "matchPackageNames": ["zot.lab.ddupan.top/panxiao81/backstage"],
       "enabled": false
     },
     {
