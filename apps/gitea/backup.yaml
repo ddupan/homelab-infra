@@ -75,6 +75,8 @@ spec:
           containers:
             # 只有 OBJECT_CREATE：不列目标、不 HEAD、不建 bucket；单次 PUT（上限 5 GiB，远大于 dump），
             # 分段上传中断后要 OBJECT_DELETE 才能 abort。同名对象已存在时 OCI 拒绝覆盖。
+            # 本地文件超过 256 MiB 时 rclone 默认多线程复制，直接走分段上传、绕过 upload-cutoff，
+            # 所以还要 --multi-thread-streams=0。
             - name: upload
               image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
               args:
@@ -86,6 +88,7 @@ spec:
                 - --s3-no-head
                 - --s3-no-check-bucket
                 - --s3-upload-cutoff=5G
+                - --multi-thread-streams=0
                 - --retries=3
                 - --low-level-retries=10
                 - --stats-one-line
