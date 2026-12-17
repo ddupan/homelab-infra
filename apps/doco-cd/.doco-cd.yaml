@@ -16,3 +16,9 @@ prune_images: false
 name: netboot
 working_dir: apps/netboot
 prune_images: false
+---
+name: blocky
+working_dir: apps/blocky
+prune_images: false
+env_files:
+  - /etc/doco-cd/secrets/blocky.env

@@ -7,7 +7,7 @@
 #     kubelet -> CNI -> CoreDNS -> Deployment.
 services:
   blocky:
-    image: spx01/blocky:v0.26
+    image: spx01/blocky:v0.26@sha256:b259ada3f943e73283f1fc5e84ac39a791afec7de86515d1aeccc03d2c39e595
     container_name: blocky
     restart: unless-stopped
 
@@ -19,16 +19,14 @@ services:
       - "192.168.10.127:53:53/tcp"
       - "192.168.10.127:4000:4000/tcp"
 
-    # The image runs as uid 100 by default, which cannot write to ./logs (created
-    # as the invoking user, uid 1000) — Blocky then logs
-    # "fileQueryLogWriter: permission denied" every query and silently keeps no
-    # query log at all. Running as the directory owner is more reproducible than a
-    # chown, because a fresh clone creates ./logs as uid 1000 anyway.
+    # The image runs as uid 100 by default, which cannot write to /var/log/blocky
+    # (uid 1000) — Blocky then logs "fileQueryLogWriter: permission denied" every
+    # query and silently keeps no query log at all.
     user: "1000:1000"
 
     volumes:
       - ./config.yml:/app/config.yml:ro
-      - ./logs:/logs
+      - /var/log/blocky:/logs
 
     environment:
       TZ: Asia/Tokyo
@@ -51,13 +49,13 @@ services:
   # No depends_on in either direction: a pdns outage costs only lab.ddupan.top,
   # and Blocky must never wait for it.
   pdns:
-    image: powerdns/pdns-auth-50:5.0.11
+    image: powerdns/pdns-auth-50:5.0.11@sha256:5571317542ae58b9694db14b513eb738b810a99840b402c96cef375ea0e7eae9
     container_name: pdns
     restart: unless-stopped
     environment:
       # The image's startup script writes pdns.d/_api.conf from this — and opens
       # the API to 0.0.0.0/0. pdns.d/zz-local.conf sorts after it and narrows that.
-      PDNS_AUTH_API_KEY: ${PDNS_AUTH_API_KEY:?copy from bao kv/k8s/powerdns into .env, see README}
+      PDNS_AUTH_API_KEY: ${PDNS_AUTH_API_KEY:?from /etc/doco-cd/secrets/blocky.env, see README}
     ports:
       # API only. DNS (53) is deliberately NOT published: only Blocky queries pdns,
       # over the compose network, so clients cannot bypass ad-blocking or caching.
@@ -91,6 +89,7 @@ services:
 
 volumes:
   pdns-data:
+    name: blocky_pdns-data
 
 # 避免与 DN42 的 172.20.0.0/14 重叠。
 networks:
