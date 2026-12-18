@@ -61,7 +61,7 @@ spec:
               - op: replace
                 path: /spec/template/spec/initContainers/1/image
                 # renovate: image
-                value: docker:29-dind@sha256:13e787938caa6db4659ffe840640dddf1c406e2cff139d315df75c3407345ca5
+                value: docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
               # Docker Hub pulls go through the Artifact Keeper pull-through cache, as on the Gitea runners.
               # setup-artifact-keeper's `docker` input cannot do it here: it rewrites daemon.json and SIGHUPs
               # a dockerd in the job container, but in dind mode dockerd lives in this sidecar.
@@ -93,7 +93,7 @@ spec:
           - name: runner
             # The official image has no toolchains, and a node-local tool cache would never be cleaned.
             # renovate: image
-            image: ghcr.io/ddupan/arc-runner:latest@sha256:ac70be62518eb87d53e542c9458bd8be75314596eae1f8e5167014585796a604
+            image: ghcr.io/ddupan/arc-runner:latest@sha256:0b0a4f97112d8c6e92b4c73f819d6fb284e800ee524f97a77cdecfb3999641f7
             command: ["/home/runner/run.sh"]
             resources:
               requests:

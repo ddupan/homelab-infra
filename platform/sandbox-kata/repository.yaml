@@ -9,6 +9,6 @@ spec:
   ref:
     # Flux pulls by digest when both are set; the tag is only what Renovate needs to find
     # newer versions (this repo has no `latest` tag, so a bare digest cannot be updated).
-    tag: 4.4.0
-    digest: sha256:5c186201390f72178614062166b7d72d6c6527a05d581730fdfbb6dc68d087b9
+    tag: 4.5.0
+    digest: sha256:04c137762a6f376d8d795718d6e1aac4fa130aac90b79ad44651a93cb5de6627
   url: oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy
