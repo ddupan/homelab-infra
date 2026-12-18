@@ -196,7 +196,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: ghcr.io/victoriametrics/mcp-victoriatraces:v1.6.0@sha256:067ee38742fcf3ff2614badc1195c55565863e2e88af04337eb161cb08ec69a3
+          image: ghcr.io/victoriametrics/mcp-victoriatraces:v1.7.0@sha256:1553aceee59c5ab46a5b97af8682bbfb7c3d12c7c36558a54292e5374762b564
           env:
             - name: VT_INSTANCE_ENTRYPOINT
               value: http://vtsingle-main.monitoring.svc:10428
