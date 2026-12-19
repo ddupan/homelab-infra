@@ -24,6 +24,9 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        # 默认 Always 会在每次启动时递归 chown 整个 JuiceFS 卷（2 万多文件，几分钟）。根目录已是 gid 1000 + setgid，
+        # 检查根目录就够了。
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
