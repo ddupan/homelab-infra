@@ -80,7 +80,7 @@ spec:
           [
             JSONPatch{op: "add", path: "/spec/initContainers/-", value: Object.spec.initContainers{
               name: "spire-agent",
-              image: "ghcr.io/spiffe/spire-agent:1.15.3@sha256:41b0dcd8b258a69db9e2768292a060766fb76fd866e4bc925849981ea1b825ff",
+              image: "ghcr.io/spiffe/spire-agent:1.16.1@sha256:9b3cc5ecf69dfb4ae942a5910614600d5ec6aff4a86e1eb71662949bf9a80c7a",
               args: ["-config", "/etc/spire/agent.conf"],
               restartPolicy: "Always",
               resources: Object.spec.initContainers.resources{
