@@ -210,7 +210,3 @@ SeaweedFS 内的数据副本当作独立灾备。重装 zot 不得删除 `zot` b
 参考：[官方 Kubernetes 安装](https://zotregistry.dev/v2.1.21/install-guides/install-guide-k8s/)、
 [S3 存储](https://zotregistry.dev/v2.1.21/articles/storage/)、
 [OIDC workload identity](https://github.com/project-zot/zot/blob/v2.1.21/examples/README-OIDC-WORKLOAD-IDENTITY.md)。
-
-## 旧域名
-
-`zot.ad`、`zot-push.ad`、`zot-push.lab` 还挂在 HTTPRoute 上，引用已全部改为 `zot.lab`，下一步移除。

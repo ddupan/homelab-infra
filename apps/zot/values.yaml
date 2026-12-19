@@ -347,19 +347,11 @@ startupProbe:
   failureThreshold: 60
 httproute:
   enabled: true
-  # A client follows the bearer realm URL and echoes service back, so pushes via the ad name
-  # still work with the realm on the lab name.
   parentRefs:
-  - name: eg
-    namespace: envoy-gateway-system
-    sectionName: https
   - name: eg
     namespace: envoy-gateway-system
     sectionName: https-lab
   hostnames:
-  - zot-push.ad.ddupan.top
-  - zot-push.lab.ddupan.top
-  - zot.ad.ddupan.top
   - zot.lab.ddupan.top
   # web UI（/home、静态资源）、登录回调（/zot/auth/*）、搜索（/v2/_zot/ext/search）都要放行，
   # 所以整站转发；鉴权由 zot 自己做。
