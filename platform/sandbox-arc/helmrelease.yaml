@@ -93,7 +93,7 @@ spec:
           - name: runner
             # The official image has no toolchains, and a node-local tool cache would never be cleaned.
             # renovate: image
-            image: ghcr.io/ddupan/arc-runner:latest@sha256:0b0a4f97112d8c6e92b4c73f819d6fb284e800ee524f97a77cdecfb3999641f7
+            image: ghcr.io/ddupan/arc-runner:latest@sha256:8b31b753e6ad80c4a61a7308110266eaf58c041888b3bf2e82df00fdc11d588f
             command: ["/home/runner/run.sh"]
             resources:
               requests:
