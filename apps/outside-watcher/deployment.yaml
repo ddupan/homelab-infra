@@ -1,0 +1,96 @@
+# 三个进程在一个 Pod 里经 127.0.0.1 互通，只有 Alertmanager 对外（service.yaml）。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outside-watcher
+  namespace: outside-watcher
+spec:
+  replicas: 1
+  # 新旧两个 Alertmanager 同时在，就会重复发 Telegram。
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: outside-watcher
+  template:
+    metadata:
+      labels:
+        app: outside-watcher
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=7d
+            - --web.listen-address=127.0.0.1:9090
+          readinessProbe:
+            exec:
+              command: [promtool, check, healthy, --url=http://127.0.0.1:9090]
+          securityContext: &container
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus, readOnly: true}
+            - {name: prometheus-data, mountPath: /prometheus}
+        - name: alertmanager
+          image: quay.io/prometheus/alertmanager:v0.35.1@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
+          args:
+            - --config.file=/etc/alertmanager/alertmanager.yml
+            - --storage.path=/alertmanager
+            - --web.listen-address=:9093
+            # 单实例；不置空就会在 :9094 开 gossip 端口。
+            - --cluster.listen-address=
+          ports:
+            - {name: http, containerPort: 9093}
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+          securityContext: *container
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alertmanager/alertmanager.yml, subPath: alertmanager.yml, readOnly: true}
+            - {name: telegram, mountPath: /etc/alertmanager/telegram, readOnly: true}
+            - {name: alertmanager-data, mountPath: /alertmanager}
+        - name: blackbox
+          image: quay.io/prometheus/blackbox-exporter:v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95
+          args:
+            - --config.file=/etc/blackbox/blackbox.yml
+            - --web.listen-address=127.0.0.1:9115
+          securityContext: *container
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/blackbox/blackbox.yml, subPath: blackbox.yml, readOnly: true}
+      volumes:
+        # 配置改动经 configMapGenerator 的哈希后缀触发重建，不用 reload。
+        - name: config
+          configMap:
+            name: outside-watcher
+        - name: telegram
+          secret:
+            secretName: telegram
+            defaultMode: 0440
+        # 历史数据和静默不值得持久化：重建后 for: 计时从头开始，最多多发一条通知。
+        - name: prometheus-data
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: alertmanager-data
+          emptyDir:
+            sizeLimit: 64Mi

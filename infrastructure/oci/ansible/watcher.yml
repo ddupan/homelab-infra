@@ -1,9 +1,0 @@
----
-# Telegram token 在 OCI Vault 的 ansible-outside-watcher，见 README。
-- name: 在 oci-arm 上部署 lab 外部看守
-  hosts: oci_arm
-  become: true
-  roles:
-    - role: oci_secrets
-      oci_secrets_names: [ansible-outside-watcher]
-    - outside_watcher

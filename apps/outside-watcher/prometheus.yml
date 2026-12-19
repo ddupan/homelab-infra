@@ -1,18 +1,17 @@
-# {{ ansible_managed }}
 global:
   scrape_interval: 30s
   evaluation_interval: 30s
   # 区分来源：从 laptop 推过来的告警没有这个标签，Alertmanager 路由靠它分流。
   external_labels:
-    watcher: oci-arm
+    watcher: oci-k0s
 
 rule_files:
-  - /etc/prometheus/rules/*.yml
+  - /etc/prometheus/rules.yml
 
 alerting:
   alertmanagers:
     - static_configs:
-        - targets: ['{{ watcher_listen_ip }}:9093']
+        - targets: ['127.0.0.1:9093']
 
 scrape_configs:
   - job_name: prometheus
@@ -20,25 +19,32 @@ scrape_configs:
       - targets: ['127.0.0.1:9090']
   - job_name: alertmanager
     static_configs:
-      - targets: ['{{ watcher_listen_ip }}:9093']
+      - targets: ['127.0.0.1:9093']
   - job_name: blackbox
     static_configs:
       - targets: ['127.0.0.1:9115']
-{% for module in watcher_public_probes | map(attribute='module') | unique %}
-  - job_name: public-{{ module }}
+  # 从外部（经 Cloudflare）看公网入口。
+  - job_name: public-http_2xx
     metrics_path: /probe
     params:
-      module: [{{ module }}]
+      module: [http_2xx]
     static_configs:
       - targets:
-{% for probe in watcher_public_probes if probe.module == module %}
-          - {{ probe.url }}
-{% endfor %}
-    relabel_configs:
+          - https://git.ddupan.top/api/healthz
+          - https://e5renew.ddupan.top/
+    relabel_configs: &blackbox
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
         replacement: 127.0.0.1:9115
-{% endfor %}
+  # S3 根路径未认证返回 403，也说明隧道和 SeaweedFS 都在。
+  - job_name: public-http_s3_root
+    metrics_path: /probe
+    params:
+      module: [http_s3_root]
+    static_configs:
+      - targets:
+          - https://obj.ddupan.top/
+    relabel_configs: *blackbox

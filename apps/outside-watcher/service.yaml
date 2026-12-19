@@ -1,0 +1,24 @@
+# lab 的 vmalert 把告警（含 Watchdog）推到这里：platform/observability/metrics/vmalert.yaml 写死这个地址，
+# 所以用固定的私网 IP。内网 NLB 没有公网地址；能到它的只有 VCN 和经 VyOS wg42 路由过来的 lab 网段
+# （子网 security list 放行这些网段的全部流量，所以 loadBalancerSourceRanges 实际收不得更紧）。
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager
+  namespace: outside-watcher
+  annotations:
+    oci.oraclecloud.com/load-balancer-type: nlb
+    oci-network-load-balancer.oraclecloud.com/internal: "true"
+    oci-network-load-balancer.oraclecloud.com/assigned-private-ipv4: 10.0.0.20
+    oci.oraclecloud.com/security-rule-management-mode: NSG
+    oci.oraclecloud.com/oci-backend-network-security-group: ocid1.networksecuritygroup.oc1.ap-osaka-1.aaaaaaaa5txwtr3szlgcqfw7cs6kna6725iwjmsa2eze24nioudx2kzvaqoa
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  # vmalert 在 laptop 的 k3s 里，出 lab 时源地址被 SNAT 成 laptop。
+  loadBalancerSourceRanges:
+    - 192.168.10.127/32
+  selector:
+    app: outside-watcher
+  ports:
+    - {name: http, port: 9093, targetPort: http}

@@ -1,4 +1,3 @@
-# {{ ansible_managed }}
 route:
   receiver: blackhole
   group_by: [alertname, instance]
@@ -19,11 +18,11 @@ route:
       repeat_interval: 1h
     - receiver: telegram
       matchers:
-        - watcher="oci-arm"
+        - watcher="oci-k0s"
     # laptop → Telegram 这条路本身坏了的告警，由这里代发。
     - receiver: telegram
       matchers:
-        - alertname=~"{{ watcher_forward_from_lab | join('|') }}"
+        - alertname=~"AlertmanagerTelegramDeliveryFailed|AlertmanagerConfigurationReloadFailed|AlertmanagerErrors"
 
 inhibit_rules:
   - source_matchers:
@@ -35,6 +34,6 @@ receivers:
   - name: blackhole
   - name: telegram
     telegram_configs:
-      - bot_token_file: /etc/prometheus/alertmanager-telegram-token
-        chat_id: {{ watcher_telegram_chat_id }}
+      - bot_token_file: /etc/alertmanager/telegram/bot-token
+        chat_id: -1003956377923
         send_resolved: true
