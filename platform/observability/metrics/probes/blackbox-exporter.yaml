@@ -51,7 +51,7 @@ spec:
             preferred_ip_protocol: ip4
             follow_redirects: false
             fail_if_not_ssl: true
-        # zot-push 的 /v2/ 要求认证；401 来自 zot 本身，说明路由和后端都在。
+        # zot 的 /v2/ 要求认证；401 来自 zot 本身，说明路由和后端都在。
         http_401:
           prober: http
           timeout: 10s

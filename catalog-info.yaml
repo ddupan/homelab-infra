@@ -442,10 +442,8 @@ metadata:
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
     backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/zot/
   links:
-    - url: https://zot.ad.ddupan.top/v2/
-      title: Registry pull (API)
-    - url: https://zot-push.ad.ddupan.top/v2/
-      title: Registry push (API)
+    - url: https://zot.lab.ddupan.top/
+      title: Registry
 spec:
   type: service
   owner: user:default/panxiao81

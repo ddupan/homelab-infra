@@ -1,7 +1,6 @@
 # zot OCI Registry
 
-拉取用 `https://zot.lab.ddupan.top`（匿名），推送用 `https://zot-push.lab.ddupan.top`
-（SPIRE 鉴权）；两个域名现在都指向同一个 `zot` 实例，匿名拉取见下文「匿名 pull token」。
+拉取和推送都用 `https://zot.lab.ddupan.top`：匿名拉取（见下文「匿名 pull token」），推送用 SPIRE 鉴权。
 `zot-reader` 已不挂路由，观察后删除。使用官方 Helm chart（版本见
 `helmrelease.yaml`），zot 镜像 tag 与 digest 固定在 `values.yaml`（多架构 index digest，原因见该文件注释）。
 
@@ -60,7 +59,7 @@ Terraform 的 `tfstate` bucket。`kv/k8s/zot-s3` 的字段是 `access_key` 和
 | issuer | `https://spire-oidc.ddupan.top` |
 | JWT audience | `zot` |
 | subject | `spiffe://ddupan.top/` 下的 workload SPIFFE ID |
-| token endpoint | `https://zot-push.lab.ddupan.top/zot/auth/token` |
+| token endpoint | `https://zot.lab.ddupan.top/zot/auth/token` |
 | 拉取入口 | 内网匿名读取所有仓库，不要求 SPIRE 身份 |
 | 推送入口权限 | 受信身份可以读取所有仓库；写入授权按仓库列在 `values.yaml` 的 `accessControl` |
 
@@ -77,13 +76,13 @@ zot `v2.1.21` 的 OIDC Bearer middleware 会在授权阶段之前拒绝无 token
   `anonymousPolicy: [read]`。入口只转发 `/v2/` 的 GET/HEAD，并移除客户端遗留的
   Authorization/Cookie；直接访问 reader Service 也不能写入。
 - `zot` 保留 SPIRE issuer/audience/subject 校验及仓库授权，`externalUrl`、
-  Bearer realm、service 使用 `zot-push.lab.ddupan.top`；HTTPRoute 同时挂 ad 与 lab 两个名字。
+  Bearer realm、service 使用 `zot.lab.ddupan.top`。
 - reader 关闭 GC，没有同步或扫描扩展；读取同一份 S3 制品，不复制 bucket，
   不新增 PVC 或 S3 密钥。镜像、安全上下文、资源和 Secret 引用由共用 values 继承。
 - 两个配置的 `storageDriver` 必须保持一致；修改 S3 endpoint/bucket/prefix 时
   同时更新 `values.yaml` 与 `reader-values.yaml`。
 
-推送客户端应登录 `zot-push.lab.ddupan.top`；拉取客户端无需登录。
+推送客户端登录 `zot.lab.ddupan.top`；拉取客户端无需登录。
 已有 SPIRE 身份的进程可以通过 Workload API 获取 `aud=zot` 的 JWT-SVID，然后
 通过 `docker login` 或 `crane auth login` 的 `--password-stdin` 交给 Registry。
 用户名可以使用 `zot`，实际权限取自已验证 JWT 的身份。使用独立、权限为 `0700`
@@ -120,9 +119,7 @@ v2.1.22（#4243）。会话密钥未固定，zot 重启后需要重新登录。s
 本机实测（zot v2.1.21）：docker、containerd、podman 匿名拉取成功，匿名推送 401，
 JWT-SVID 推送不受影响。
 
-同一仓库在两个入口使用相同路径和 tag/digest，例如 CI 推送到
-`zot-push.lab.ddupan.top/team/image:tag`，部署时使用
-`zot.lab.ddupan.top/team/image:tag`；无需在两个仓库间复制。
+推送和部署用同一个引用，例如 CI 推送 `zot.lab.ddupan.top/team/image:tag`，部署时也用它。
 
 ## 部署与网络
 
@@ -171,7 +168,7 @@ DNS 第二次 Ansible check 为 `changed=0`；一分钟真实 JWT-SVID 到期后
 临时写权限已移除。测试镜像可供后续 CI 验证拉取：
 
 ```text
-zot.ad.ddupan.top/verification/smoke:spire-s3
+zot.lab.ddupan.top/verification/smoke:spire-s3
 sha256:b8d3b977a1235022759470903dab4a46b7cf8107958624f1f76a323eabe37c5e
 ```
 
@@ -198,9 +195,9 @@ crane pull zot.lab.ddupan.top/verification/anonymous-spire:smoke image.tar --for
 
 ```bash
 export DOCKER_CONFIG="$(mktemp -d)"
-printf '%s' "$ZOT_JWT" | crane auth login zot-push.lab.ddupan.top \
+printf '%s' "$ZOT_JWT" | crane auth login zot.lab.ddupan.top \
   --username zot --password-stdin
-crane push image.tar zot-push.lab.ddupan.top/team/image:tag
+crane push image.tar zot.lab.ddupan.top/team/image:tag
 rm -rf -- "$DOCKER_CONFIG"
 unset DOCKER_CONFIG ZOT_JWT
 ```
@@ -214,21 +211,6 @@ SeaweedFS 内的数据副本当作独立灾备。重装 zot 不得删除 `zot` b
 [S3 存储](https://zotregistry.dev/v2.1.21/articles/storage/)、
 [OIDC workload identity](https://github.com/project-zot/zot/blob/v2.1.21/examples/README-OIDC-WORKLOAD-IDENTITY.md)。
 
-## 迁移到 `zot.lab` / `zot-push.lab`（随发版逐步进行）
+## 旧域名
 
-两个 HTTPRoute 同时服务 ad 与 lab 名，镜像内容与 digest 不变，只是引用里的主机名不同。
-各处在**自己的下一次发版**时改用 lab 名，不做集中切换：
-
-| 位置 | 改什么 |
-|---|---|
-| ayatori `.github/workflows/release.yml` | `PUSH_REGISTRY` → `zot-push.lab…`，`PULL_REGISTRY` → `zot.lab…` |
-| ayatori `deploy/ansible/roles/control_plane/defaults/main.yml` | `ayatori_image` |
-| gitea-dynamic-runner `.github/workflows/publish-images.yml`、`publish-runner-image.yml` | `PUSH_REGISTRY`、`PULL_REGISTRY` |
-| 本仓库 `platform/{dynamic-runner,sandbox-dynamic-runner}/` | runner 发版 PR 中的镜像引用 |
-| iam-login `scripts/publish-image` | `repo=`、`docker login` |
-| 本仓库 `apps/iam-login/deployment.yaml` | 发版 PR 中的镜像引用 |
-
-`externalUrl` 与 bearer `realm`/`service` 已先切到 lab：客户端按 realm URL 取 token、原样回传
-service，所以经 ad 名推送照样可用，而新改过来的发布方不再依赖 ad 名。全部改完后
-（`git grep zot.ad.ddupan.top` 只剩历史文档）：探测与 catalog 跟随，再从 HTTPRoute 与 Samba
-（`samba.retired`）移除 ad 名。
+`zot.ad`、`zot-push.ad`、`zot-push.lab` 还挂在 HTTPRoute 上，引用已全部改为 `zot.lab`，下一步移除。
