@@ -78,12 +78,12 @@ configFiles:
             }
           },
           "bearer": {
-            "realm": "https://zot-push.lab.ddupan.top/zot/auth/token",
-            "service": "zot-push.lab.ddupan.top",
+            "realm": "https://zot.lab.ddupan.top/zot/auth/token",
+            "service": "zot.lab.ddupan.top",
             "cert": "/etc/zot-token/public_key",
             "upstreamTokenEndpoint": {
               "realm": "http://oci-token-server.zot.svc.cluster.local:8080/token",
-              "service": "zot-push.lab.ddupan.top",
+              "service": "zot.lab.ddupan.top",
               "allowInsecureHttp": true
             },
             "oidc": [
