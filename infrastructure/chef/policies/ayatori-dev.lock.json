@@ -1,5 +1,5 @@
 {
-  "revision_id": "62b2e92da8ec7dee9e4dd8da70d5848c5922864aa7a8a4f7046743705ac27b1e",
+  "revision_id": "7a45b539d90e920fd8e923c5d7b3894cfaf1ff6ef1b67e0270e4d771d67caa2e",
   "name": "ayatori-dev",
   "run_list": [
     "recipe[homelab_ayatori::adopt]",
@@ -12,14 +12,14 @@
   ],
   "cookbook_locks": {
     "homelab_ayatori": {
-      "version": "0.7.0",
-      "identifier": "b739fca64c6285ab18599c138976431f029578c2",
-      "dotted_decimal_identifier": "51573678022615685.48158994167204214.73800466397378",
-      "cache_key": "homelab_ayatori-0.7.0-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.0.tar.gz",
+      "version": "0.7.1",
+      "identifier": "33021d46c9ad665134806434202e308112f0b7b7",
+      "dotted_decimal_identifier": "14357548577172838.22857199155159086.53330926679991",
+      "cache_key": "homelab_ayatori-0.7.1-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.1.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.0.tar.gz",
-        "version": "0.7.0"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.1.tar.gz",
+        "version": "0.7.1"
       }
     },
     "homelab_base": {
@@ -105,7 +105,7 @@
     "Policyfile": [
       [
         "homelab_ayatori",
-        "= 0.7.0"
+        "= 0.7.1"
       ],
       [
         "homelab_base",
@@ -117,7 +117,7 @@
       ]
     ],
     "dependencies": {
-      "homelab_ayatori (0.7.0)": [
+      "homelab_ayatori (0.7.1)": [
         [
           "homelab_base",
           ">= 0.0.0"
