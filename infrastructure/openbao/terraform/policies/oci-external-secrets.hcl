@@ -9,3 +9,12 @@ path "kv/data/infra/terraform/cloudflared" {
 path "kv/metadata/infra/terraform/cloudflared" {
   capabilities = ["read"]
 }
+
+# Renovate（apps/renovate）：renovate-bot 的 Gitea token 能推送它管理的所有仓库。
+path "kv/data/k8s/renovate" {
+  capabilities = ["read"]
+}
+
+path "kv/metadata/k8s/renovate" {
+  capabilities = ["read"]
+}

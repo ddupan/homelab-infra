@@ -11,3 +11,4 @@ resources:
   - apps/mysql-tenants.yaml
   - apps/juicefs.yaml
   - apps/gitea.yaml
+  - apps/renovate.yaml

@@ -1,7 +1,7 @@
 module.exports = {
   platform: 'gitea',
-  // Through Cloudflare even though Gitea runs on this host: Gitea's own :443 serves a Cloudflare
-  // Origin CA cert, which only Cloudflare trusts.
+  // The public name, not the in-cluster Service: clone URLs come from Gitea's ROOT_URL anyway, so API
+  // and git traffic take the same path.
   endpoint: 'https://git.ddupan.top/api/v1/',
   gitAuthor: 'Renovate Bot <renovate-bot@users.noreply.ddupan.top>',
   // renovate-bot is a restricted user, so it only sees repos it was added to as a

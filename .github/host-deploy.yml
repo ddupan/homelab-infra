@@ -11,9 +11,6 @@
 # Deliberately not here: gitea.yml (would restart Gitea under its own Actions job), openbao (ansible-vault, root
 # of trust), shared-postgresql (pg-laptop is ansible_connection: local; pgbouncer/pgbackrest want a window),
 # retrolab (usually powered off).
-- var: renovate_version
-  project: oci
-  playbook: renovate.yml
 - var: data_monitor_exporter_version
   project: shared-data-monitoring
   playbook: site.yml
