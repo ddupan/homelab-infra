@@ -11,8 +11,7 @@ resources:
   - networkpolicy.yaml
 images:
   - name: ghcr.io/panxiao81/agent-memory
-    # TODO(image-tag): CI 在 main 上推送的 sha-<short>。
-    newTag: sha-TODO
+    newTag: sha-e5be13c
 # 变量全集与校验见 agent-memory 的 src/agent_memory/settings.py；缺失或无效时 serve 以退出码 2 列出全部问题。
 configMapGenerator:
   - name: agent-memory-config
