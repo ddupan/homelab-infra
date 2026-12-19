@@ -9,6 +9,12 @@ OCI digest 固定镜像。
 - OpenBao `kv/k8s/backstage` 必须包含以下与容器环境变量同名的字段：
   `BACKEND_SECRET`、`AUTH_SESSION_SECRET`、`GITEA_TOKEN`（其中的旧 `POSTGRES_PASSWORD` 已不再使用，被 Deployment 显式覆盖）。
   OIDC 客户端不在此路径：Deployment 的 `env` 从 `backstage-sso` Secret 取值（旧 Authelia 键已于 2026-10-11 删除）。
+- OpenBao `kv/k8s/backstage-github-app` 存放 GitHub App `ddupan-backstage`（ddupan 组织，装在全部仓库上）的
+  `GITHUB_APP_ID`、`GITHUB_APP_CLIENT_ID`、`GITHUB_APP_CLIENT_SECRET`、`GITHUB_APP_PRIVATE_KEY`。后端用它发现
+  catalog，GitHub 插件用它的 OAuth 客户端以登录用户身份调 API（回调
+  `https://backstage.lab.ddupan.top/api/auth/github/handler/frame`）。权限：Metadata、Contents、Checks、Statuses、
+  Pull requests 只读，Actions 读写（Actions 页里重跑 workflow）。重建：在 GitHub 上生成新的私钥 / client secret，
+  `bao kv patch` 进此路径。
 - OpenBao `kv/k8s/techdocs-s3-reader` 提供 TechDocs 只读 S3 凭据，投射为
   `TECHDOCS_S3_ACCESS_KEY_ID` / `TECHDOCS_S3_SECRET_ACCESS_KEY`。
 - PostgreSQL：pg-prod 上的 `backstage` 库由 Ayatori 供应（`clusters/ayatori-prod/backstage.yaml`），凭据经
