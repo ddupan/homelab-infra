@@ -1,0 +1,65 @@
+# Ayatori native control plane in Dev (Ayatori ADR-0029 PoC, ddupan/ayatori#111).
+#
+# ayatori-native-credentials: root's timer on ayatori-dev that signs the API's serving certificate and
+# reads the PowerDNS key (Bao jwt-spire role ayatori-native-dev). Root already owns the node and both
+# files, so unix:uid:0 grants nothing new.
+#
+# ayatori-native: the control plane itself. It verifies the LB agents' JWT-SVIDs with the bundle from
+# the local Workload API, which SPIRE serves only to a workload that has an entry
+# (pkg/agent/endpoints/workload/handler.go, sendJWTBundlesResponse). It runs as the host user ayatori,
+# which is also its PostgreSQL role under peer authentication.
+#
+# ayatori-lb-agent: each LB host's agent presents its JWT-SVID to the native control plane, which
+# admits the host whose LoadBalancerHost names this ID.
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: ayatori-native-credentials-ayatori-dev
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/node/ayatori-dev
+  spiffeID: spiffe://ddupan.top/node/ayatori-dev/ayatori-native-credentials
+  selectors:
+    - unix:uid:0
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: ayatori-native-ayatori-dev
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/node/ayatori-dev
+  spiffeID: spiffe://ddupan.top/node/ayatori-dev/ayatori-native
+  selectors:
+    - unix:user:ayatori
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: ayatori-lb-agent-lb-dev-1
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/node/lb-dev-1
+  spiffeID: spiffe://ddupan.top/node/lb-dev-1/ayatori-lb-agent
+  selectors:
+    - unix:user:ayatori-lb-agent
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: ayatori-lb-agent-lb-dev-2
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/node/lb-dev-2
+  spiffeID: spiffe://ddupan.top/node/lb-dev-2/ayatori-lb-agent
+  selectors:
+    - unix:user:ayatori-lb-agent

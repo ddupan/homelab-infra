@@ -9,6 +9,8 @@ locals {
   lb_zones = {
     prod = "lb.lab.ddupan.top."
     dev  = "dev-lb.lab.ddupan.top."
+    # Ayatori native 控制面（ADR-0029 PoC，ddupan/ayatori#111）。
+    native-dev = "native-dev-lb.lab.ddupan.top."
   }
 }
 

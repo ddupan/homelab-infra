@@ -27,6 +27,7 @@ resources:
   - local-development-identity.yaml
   - muse-agent-identity.yaml
   - spire-node-aliases.yaml
+  - ayatori-native.yaml
   - github-ci.yaml
   - etcd-members.yaml
   - oci-arm.yaml
