@@ -4,12 +4,11 @@
 # map and is left as is to avoid moving its state.
 #
 # The path is fixed by the Database UID: read it from the Tenant's status.credentialRef on
-# ayatori-prod (`k0s kubectl get postgresqltenant -A`). Tenants: ../../../clusters/ayatori-prod/;
+# ayatori-prod (`ayatori db describe <app> -n <namespace>`). Tenants: ../../../clusters/ayatori-prod/;
 # consumers: <app>/database.yaml.
 locals {
   ayatori_prod_database_consumers = {
-    # TODO(database-uid): fill in before merge; the precondition below fails plan until then.
-    agent-memory    = "TODO-database-uid"
+    agent-memory    = "ec30e4dd-1877-4a2a-ac9b-34d78cbecf53"
     artifact-keeper = "d4a890b8-7a34-4108-aa24-e94eb4127939"
     backstage       = "16837b48-acc9-42f0-8fb9-acfff9582943"
     e5renew         = "f05cbf75-e4d1-47c7-a4af-9fa2e7f7e2f5"

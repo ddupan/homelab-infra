@@ -48,6 +48,4 @@ spec:
         DATABASE_MIGRATE_URL: 'postgresql://{{ .username | urlquery }}:{{ .password | urlquery }}@{{ .host }}:{{ .port }}/{{ .database }}?sslmode={{ .sslmode }}&sslrootcert=/etc/internal-ca/ca.pem'
   dataFrom:
     - extract:
-        # TODO(database-uid): Tenant agent-memory 的 status.credentialRef 中的 Database UID，
-        # 与 ayatori-database-consumers.tf 里的同一个值。
-        key: ayatori/prod/applications/TODO-database-uid
+        key: ayatori/prod/applications/ec30e4dd-1877-4a2a-ac9b-34d78cbecf53
