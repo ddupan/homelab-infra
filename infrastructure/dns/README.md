@@ -74,7 +74,7 @@ A 记录等所有客户端切走后再删。
 |---|---|---|
 | 1 | dns、nexus、s3、metrics-write | 双名。已切：所有 TF backend、seaweedfs provider、nexus TF `nexus_url`（本地已有 `.terraform` 的需 `terraform init -reconfigure`）、zot `regionendpoint`、sandbox vmagent remoteWrite（sandbox 节点用 DC 解析，DC forwarder 已是 Blocky）。批次 1 客户端全部切完 |
 | 2 | grafana、backstage | 均随 iam-login 迁移切到 lab，ad 名 301 跳转（Samba A 记录待删） |
-| 3 | zot、zot-push | 推送与拉取统一为 `zot.lab`，bearer realm/service 已切；`zot-push` 与 ad 名待从 HTTPRoute 与 Samba 移除 |
+| 3 | zot、zot-push | 完成：推送与拉取统一为 `zot.lab`；`zot.ad`、`zot-push.ad`、`zot-push.lab` 已移除（2026-12-19） |
 | 4 | spire-server、ayatori-*、sandbox*、nats、pg-prod/dev、bao、spire-oidc、incus | 已完成：sandbox*/ayatori-*/spire-server 的 ad 记录已退役；nats、pg-prod/dev、bao 证书含 ad+lab 双名，bao 的 API/CA 客户端已切到 `bao.lab`。待办：Ayatori 租户 `host`（Ayatori 侧）；bao 的 PKI AIA/CRL/ACME URL 与 ACME directory（`bao.ad` 长期保留）；bao 与 incus 的 OIDC 回调随 IdP 迁移；spire-oidc issuer 已迁到公网名 `spire-oidc.ddupan.top`（`platform/spire/README.md`），lab 名只留给取 JWKS |
 
 Tailnet 客户端靠 MagicDNS split DNS 解析 `lab.ddupan.top`（配置见 `infrastructure/tailscale/terraform/main.tf`）。
