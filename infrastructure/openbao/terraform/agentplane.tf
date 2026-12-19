@@ -1,11 +1,15 @@
 # agentplane's control plane on the hermes VM (github.com/ddupan/agent-plane; identity in
-# platform/spire/agentplane-identity.yaml). Reads its own secrets only: the Claude Code token, the
-# OpenSandbox tenant key and the sandbox cluster token, all under kv/infra/agent-plane. Its database
-# credential joins this policy once the Tenant has a UID (clusters/ayatori-prod/agent-plane.yaml).
+# platform/spire/agentplane-identity.yaml). Reads its own secrets (Claude Code token, sandbox cluster
+# token, under kv/infra/agent-plane) and the OpenSandbox tenant `hermes` key, whose one home stays
+# kv/k8s/opensandbox-hermes. Its database credential joins this policy once the Tenant has a UID
+# (clusters/ayatori-prod/agent-plane.yaml).
 resource "vault_policy" "agent_plane" {
   name   = "agent-plane"
   policy = <<-EOT
     path "kv/data/infra/agent-plane/*" {
+      capabilities = ["read"]
+    }
+    path "kv/data/k8s/opensandbox-hermes" {
       capabilities = ["read"]
     }
   EOT
