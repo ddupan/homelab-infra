@@ -7,7 +7,9 @@ kind: ServiceAccount
 metadata:
   name: spire-kata-agent
   namespace: opensandbox-agent
-# The PSAT is projected into the agent container alone; the sandbox's own processes get no API token.
+# The PSAT is projected into the agent container alone. Containers still get a kube-api-access token, because
+# ServiceAccount admission runs before the policy switches the account: API audience (useless to k8s_psat)
+# and this account has no RBAC.
 automountServiceAccountToken: false
 ---
 apiVersion: v1
@@ -68,6 +70,45 @@ spec:
   failurePolicy: Fail
   reinvocationPolicy: Never
   mutations:
+    # JSONPatch for the new sidecar and volumes: apply configurations may not set atomic lists
+    # (container args, projected sources), even on items they add.
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >
+          (has(object.spec.initContainers) ? [] : [JSONPatch{op: "add", path: "/spec/initContainers", value: []}]) +
+          (has(object.spec.volumes) ? [] : [JSONPatch{op: "add", path: "/spec/volumes", value: []}]) +
+          [
+            JSONPatch{op: "add", path: "/spec/initContainers/-", value: Object.spec.initContainers{
+              name: "spire-agent",
+              image: "ghcr.io/spiffe/spire-agent:1.15.3@sha256:41b0dcd8b258a69db9e2768292a060766fb76fd866e4bc925849981ea1b825ff",
+              args: ["-config", "/etc/spire/agent.conf"],
+              restartPolicy: "Always",
+              resources: Object.spec.initContainers.resources{
+                requests: {"cpu": "10m", "memory": "32Mi"},
+                limits: {"memory": "128Mi"}
+              },
+              volumeMounts: [
+                Object.spec.initContainers.volumeMounts{name: "spire-agent-config", mountPath: "/etc/spire", readOnly: true},
+                Object.spec.initContainers.volumeMounts{name: "spire-agent-token", mountPath: "/var/run/secrets/tokens", readOnly: true},
+                Object.spec.initContainers.volumeMounts{name: "spire-agent-data", mountPath: "/run/spire/data"},
+                Object.spec.initContainers.volumeMounts{name: "spire-agent-socket", mountPath: "/run/spire/sockets"}
+              ]
+            }},
+            JSONPatch{op: "add", path: "/spec/volumes/-", value: Object.spec.volumes{
+              name: "spire-agent-config", configMap: Object.spec.volumes.configMap{name: "spire-kata-agent"}}},
+            JSONPatch{op: "add", path: "/spec/volumes/-", value: Object.spec.volumes{
+              name: "spire-agent-data", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "16Mi"}}},
+            JSONPatch{op: "add", path: "/spec/volumes/-", value: Object.spec.volumes{
+              name: "spire-agent-socket", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "1Mi"}}},
+            JSONPatch{op: "add", path: "/spec/volumes/-", value: Object.spec.volumes{
+              name: "spire-agent-token", projected: Object.spec.volumes.projected{
+                sources: [Object.spec.volumes.projected.sources{
+                  serviceAccountToken: Object.spec.volumes.projected.sources.serviceAccountToken{
+                    path: "spire-agent", audience: "spire-server", expirationSeconds: 7200
+                  }
+                }]
+              }}}
+          ]
     - patchType: ApplyConfiguration
       applyConfiguration:
         expression: >
@@ -75,43 +116,13 @@ spec:
             spec: Object.spec{
               serviceAccountName: "spire-kata-agent",
               shareProcessNamespace: true,
-              initContainers: [
-                Object.spec.initContainers{
-                  name: "spire-agent",
-                  image: "ghcr.io/spiffe/spire-agent:1.15.3@sha256:41b0dcd8b258a69db9e2768292a060766fb76fd866e4bc925849981ea1b825ff",
-                  args: ["-config", "/etc/spire/agent.conf"],
-                  restartPolicy: "Always",
-                  resources: Object.spec.initContainers.resources{
-                    requests: {"cpu": "10m", "memory": "32Mi"},
-                    limits: {"memory": "128Mi"}
-                  },
-                  volumeMounts: [
-                    Object.spec.initContainers.volumeMounts{name: "spire-agent-config", mountPath: "/etc/spire", readOnly: true},
-                    Object.spec.initContainers.volumeMounts{name: "spire-agent-token", mountPath: "/var/run/secrets/tokens", readOnly: true},
-                    Object.spec.initContainers.volumeMounts{name: "spire-agent-data", mountPath: "/run/spire/data"},
-                    Object.spec.initContainers.volumeMounts{name: "spire-agent-socket", mountPath: "/run/spire/sockets"}
-                  ]
-                }
-              ],
               containers: object.spec.containers.map(c, Object.spec.containers{
                 name: c.name,
                 env: [Object.spec.containers.env{name: "SPIFFE_ENDPOINT_SOCKET", value: "unix:///run/spire/sockets/agent.sock"}],
                 volumeMounts: [
                   Object.spec.containers.volumeMounts{name: "spire-agent-socket", mountPath: "/run/spire/sockets", readOnly: true}
                 ]
-              }),
-              volumes: [
-                Object.spec.volumes{name: "spire-agent-config", configMap: Object.spec.volumes.configMap{name: "spire-kata-agent"}},
-                Object.spec.volumes{name: "spire-agent-data", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "16Mi"}},
-                Object.spec.volumes{name: "spire-agent-socket", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "1Mi"}},
-                Object.spec.volumes{name: "spire-agent-token", projected: Object.spec.volumes.projected{
-                  sources: [Object.spec.volumes.projected.sources{
-                    serviceAccountToken: Object.spec.volumes.projected.sources.serviceAccountToken{
-                      path: "spire-agent", audience: "spire-server", expirationSeconds: 7200
-                    }
-                  }]
-                }}
-              ]
+              })
             }
           }
 ---
