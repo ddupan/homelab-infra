@@ -6,9 +6,10 @@ metadata:
   name: oci
 spec:
   hosts:
-    # 两台都是 controller+worker（k0s-2 等 homelab-vm 迁出后加）。noTaints：没有专职 worker，
+    # 两台都是 controller+worker。noTaints：没有专职 worker，
     # 控制面节点必须能跑普通负载。
-    - role: controller+worker
+    - &node
+      role: controller+worker
       noTaints: true
       # kubelet --cloud-provider=external，节点地址和标签由 OCI CCM（platform/oci-ccm）维护。
       # 改 installFlags 时 k0sctl 会 reinstall 并重启 k0s。
@@ -31,6 +32,11 @@ spec:
       openSSH:
         address: 10.0.0.11
         configPath: ${K0S_SSH_CONFIG}
+    - <<: *node
+      privateAddress: 10.0.0.12
+      openSSH:
+        address: 10.0.0.12
+        configPath: ${K0S_SSH_CONFIG}
   k0s:
     # renovate: datasource=github-releases depName=k0sproject/k0s
     version: v1.37.4+k0s.0
@@ -43,6 +49,7 @@ spec:
         api:
           sans:
             - 10.0.0.11
+            - 10.0.0.12
         storage:
           # kine → MySQL.Free：controller 不存状态，两节点也能都当 controller，不用凑 etcd quorum。
           type: kine
@@ -93,5 +100,11 @@ spec:
                             cache 30
                             forward . 192.168.10.127
                         }
+          # 两个 controller、没有外部 LB：各节点的 kubelet、kube-proxy、konnectivity 经本机 Envoy 连所有
+          # controller，任一台挂了集群内部照常。它不管集群外的客户端（kubeconfig、Bao 的 TokenReview 仍指
+          # 10.0.0.11）。CPLB 靠 keepalived 漂移 VIP，OCI VCN 里不行（私网 IP 只能经 API 换绑）。
+          nodeLocalLoadBalancing:
+            enabled: true
+            type: EnvoyProxy
           podCIDR: 10.244.0.0/16
           serviceCIDR: 10.96.0.0/12
