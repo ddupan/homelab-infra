@@ -1,6 +1,5 @@
-# Gitea 每日 `gitea dump` 的去处。实例以 instance principal 上传，磁盘上没有凭据；
-# 策略只给 OBJECT_CREATE / OBJECT_INSPECT：被攻破的实例能写新备份，但删不掉也覆盖不了旧的。
-# 过期由 lifecycle 规则在服务端执行，同样不经过实例。
+# Gitea 每日 `gitea dump` 的去处（apps/gitea/backup.yaml）。上传用下面只能新建对象的专用 key：
+# 泄露了也删不掉、覆盖不了旧备份。过期由 lifecycle 规则在服务端执行，不经过集群。
 
 data "oci_objectstorage_namespace" "ns" {
   compartment_id = var.compartment_ocid
@@ -34,19 +33,11 @@ resource "oci_objectstorage_object_lifecycle_policy" "gitea_backup" {
   depends_on = [oci_identity_policy.gitea_backup]
 }
 
-resource "oci_identity_dynamic_group" "gitea_backup" {
-  compartment_id = var.compartment_ocid
-  name           = "homelab-vm-gitea-backup"
-  description    = "oci-arm (homelab-vm) uploading Gitea dumps"
-  matching_rule  = "instance.id = '${oci_core_instance.vm.id}'"
-}
-
 resource "oci_identity_policy" "gitea_backup" {
   compartment_id = var.compartment_ocid
   name           = "gitea-backup"
-  description    = "oci-arm writes Gitea dumps; Object Storage expires them"
+  description    = "Object Storage expires Gitea dumps"
   statements = [
-    "Allow dynamic-group ${oci_identity_dynamic_group.gitea_backup.name} to manage objects in tenancy where all {target.bucket.name = '${oci_objectstorage_bucket.gitea_backup.name}', any {request.permission = 'OBJECT_CREATE', request.permission = 'OBJECT_INSPECT'}}",
     "Allow service objectstorage-${var.region} to manage object-family in tenancy where target.bucket.name = '${oci_objectstorage_bucket.gitea_backup.name}'",
   ]
 }

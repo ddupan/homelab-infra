@@ -21,10 +21,6 @@ AMD 端同理用 `OCI-WG-NH-IN` 优先全局下一跳：否则 iBGP 的 IPv4 路
 zebra 递归解析失败（RIB `Status: Failed`），回家方向静默走默认路由（2026-11-04 修复）。
 角色现在校验导入前缀确实装入内核，不只看 `pfxRcd`。
 
-OCI ARM 回程的三条策略路由（5101–5103，优先于 Tailscale 52 表）是 networkd drop-in
-`10-netplan-<if>.network.d/50-site-return.conf`，不能用 `ip rule add`：networkd 默认清理外来规则，
-2026-11-04 无人值守升级重启 networkd 后旧脚本加的规则全部丢失，回包改走 Tailscale。
-
 ## 地址与通告边界
 
 已注册 `172.21.111.160/27`、`fdd0:98df:15b0::/48`：
@@ -86,9 +82,6 @@ VCN 虚拟路由器不参与主机间 iBGP；三个家中业务前缀的静态�
 当前 Terraform 的 route table → subnet → instance 依赖使首次引导需要先设置该标志。
 重建 AMD 后须重新查询并更新 `amd_router_private_ip_ocid`。
 
-ARM 接受 Tailscale 家中子网路由，table 52 原本抢走回程。
-Ansible 在 ARM 设置 priority 5101–5103、仅匹配这三个目的前缀的 `lookup main` 规则，
-让这些流量使用 OCI 网关→AMD；其他 Tailscale 地址保持原路径。
 AMD 的 Zebra route-map 仅为本机发起的 BGP 业务流量选择 `10.0.0.158` 源地址，不改写转发源地址。
 
 ## Docker 地址冲突
@@ -115,7 +108,7 @@ ping -6 -I fdd0:98df:15b0::2 fdd0:98df:15b0::1
 
 业务网段测试应使用业务源地址；DN42 loopback 测试使用注册地址。
 LAN 已部署 DN42 SLAAC 与专用 RIO（现由 `vyos_router` 管理），不发布 IPv6 默认路由；OCI VCN 保持原配置。
-停用或回滚须同时处理 BGP、WireGuard、VyOS 向 IX 的通告、VCN 回程和 ARM 例外规则，
+停用或回滚须同时处理 BGP、WireGuard、VyOS 向 IX 的通告、VCN 回程，
 不能仅停止隧道后留下静态回程指向不可达节点。
 
 参考：[WireGuard](https://www.wireguard.com/quickstart/)、
@@ -240,50 +233,3 @@ preferred lifetime 14400 秒、valid lifetime 86400 秒。RIO 只包含 `fd00::/
 分别携带 `:60::/64`、`:61::/64`。三者 Router Lifetime 均为 0，PIO 为 onlink/auto，
 RIO 为 fd00::/8、180 秒，没有 DNS 或默认路由通告。`dn42-ra.yml` 复跑 changed=0。
 同一 LAN 上的临时 Linux 测试客户端自动获得地址与 RIO，无 IPv6 默认路由；测试后自动删除。
-
-## Gitea（oci-arm）
-
-`gitea.yml` / `roles/gitea`：Docker Compose 跑 rootless Gitea + SQLite，数据在 `/srv/gitea/data`。
-repo 放在 lab 之外是为了重建顺序：lab 全挂时 repo 仍在，所以秘密只来自 OCI Vault 的 `ansible-gitea`，
-不读 Bao（见下文"oci-arm 的秘密"）。迁移流程见 `docs/gitea-oci-migration-plan.md`。
-
-- 入口：A1 公网 IP 443 → Gitea 自己的 HTTPS（Cloudflare Origin CA，Full strict）。NSG `homelab-vm-gitea`
-  只放 Cloudflare IP 段（`infrastructure/oci/terraform/gitea-ingress.tf`）；不要在宿主机防火墙上找，
-  Docker 的 DNAT 不经 INPUT 链。
-- 证书：私钥 `vault_gitea_tls_key`，CSR 在 `infrastructure/cloudflared/terraform/gitea-origin.csr`，
-  证书由那边的 `gitea-origin.tf` 签出（15 年），写进 `host_vars/oci_arm/gitea.yml` 的 `gitea_tls_cert`。
-- 四个应用密钥是 k3s 时期的原值；`SECRET_KEY` 加密库内 2FA 种子与 OAuth secret，不能换。
-- 备份：`gitea-backup.timer` 每天 `gitea dump` → Object Storage `gitea-backup`（instance principal，
-  只能新建对象，2 天过期）；lab 的 CronJob 再加密拷到 Google Drive 留 30 天（`apps/gitea-backup-drive/`）。
-  恢复：OCI 控制台或 `oci os object get` 取回后解包，见迁移方案第 2 步。
-- 升级：Renovate 改 `roles/gitea/defaults/main.yml` 的 tag+digest → 合并 → `ansible-playbook gitea.yml`。
-  不交给 CI：runner 在 lab 里，又要连这个正在重启的 Gitea。
-
-## oci-arm 的秘密
-
-`gitea.yml` 先跑 `roles/oci_secrets`：在 oci-arm 上用 instance principal 从 OCI Vault
-`recovery` 读 `ansible-gitea`，JSON 的每个键设成同名变量（`vault_gitea_*`
-等沿用原名）。部署方只需要 SSH，不需要任何密码或 OCI 凭据。
-
-- 为什么不是 Bao：重建顺序（上文）。为什么不是 ansible-vault：它与 openbao、samba-ad 共用一个密码，
-  能部署 oci-arm 的人（或 CI）就能解开 Bao 自己的 CF token。oci-arm 上的 root 本来就能读到这些值，
-  所以"能 SSH 部署"不再意味着更多。
-- secret 对象和只读策略在 `../terraform/ansible-secrets.tf`；Terraform 不管内容（`ignore_changes`）。
-- 未写值时内容是占位 `{}`，role 会直接失败并指出是哪个。
-
-改某个键（轮换、新增）——值只落在 tmpfs，不出现在进程参数里：
-
-```bash
-cd infrastructure/oci/terraform
-id=$(terraform output -json ansible_secret_ids | jq -r '."ansible-gitea"')
-f=$(mktemp -p /dev/shm); trap 'shred -u "$f" "$f.req" 2>/dev/null' EXIT
-oci secrets secret-bundle get --secret-id "$id" \
-  --query 'data."secret-bundle-content".content' --raw-output | base64 -d > "$f"
-$EDITOR "$f"            # 改键值；不要 cat/diff 它
-jq -n --arg id "$id" --rawfile c "$f" \
-  '{secretId: $id, secretContentContent: ($c | @base64)}' > "$f.req"
-oci vault secret update-base64 --from-json "file://$f.req" >/dev/null
-```
-
-然后按对应 playbook 部署（`--check --diff` → 正式 → 再跑 `changed=0`）。
-

@@ -1,5 +1,8 @@
 # Gitea → OCI A1 迁移方案（SQLite）
 
+> **历史文档。** 2026-12-19 Gitea 又从 homelab-vm 迁进 OCI k0s（`apps/gitea`，`docs/oci-migration-design.md`），
+> homelab-vm 随后删除；下文的 Ansible role、主机路径都已不存在。
+
 状态：**2026-11-05 已切换，2026-11-11 完成第 5 步收尾**（第 4 步的 Entra / 邮件验收在 2026-11-05
 记为未做，之后未回写）。
 下面的步骤已按实际执行情况修正；执行中遇到的问题见文末「执行记录」。

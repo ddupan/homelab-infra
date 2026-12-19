@@ -11,7 +11,7 @@ locals {
 resource "oci_core_instance" "k0s" {
   for_each = local.k0s_nodes
 
-  availability_domain = oci_core_instance.vm.availability_domain
+  availability_domain = local.availability_domain
   compartment_id      = var.compartment_ocid
   display_name        = each.key
   shape               = "VM.Standard.A1.Flex"

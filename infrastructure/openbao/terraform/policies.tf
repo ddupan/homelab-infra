@@ -112,11 +112,6 @@ resource "vault_policy" "ai_gateway_keys" {
   policy = file("${path.module}/policies/ai-gateway-keys.hcl")
 }
 
-resource "vault_policy" "renovate" {
-  name   = "renovate"
-  policy = file("${path.module}/policies/renovate.hcl")
-}
-
 # OCI k0s 集群的 ESO，与 sandbox 一样只给按路径列出的读权限。
 resource "vault_policy" "oci_external_secrets" {
   name   = "oci-external-secrets"

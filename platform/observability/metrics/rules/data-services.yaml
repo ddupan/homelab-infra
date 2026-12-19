@@ -87,5 +87,5 @@ spec:
         severity: warning
       annotations:
         summary: Gitea 备份超过 24 小时没有拷到 Google Drive
-        description: 检查 gitea-backup-drive Job 的日志。"跳过清理"表示 Gitea 本身没出新 dump（查 oci-arm 上的 gitea-backup.timer）；Drive 授权失败要重新 rclone authorize。OCI 只留 2 天，超过就会缺日期。
+        description: 检查 gitea-backup-drive Job 的日志。"跳过清理"表示 Gitea 本身没出新 dump（查 k0s 上 gitea 命名空间的 gitea-backup CronJob）；Drive 授权失败要重新 rclone authorize。OCI 只留 2 天，超过就会缺日期。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-infra/src/branch/main/apps/gitea-backup-drive/README.md
