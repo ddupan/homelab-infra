@@ -1,5 +1,5 @@
 {
-  "revision_id": "27423cbac9f6a9161304f0304c8799020226a7b3138e04b3dd814044ca0fba07",
+  "revision_id": "dc170cb9cc30a08112eac1efc26cbcf2d2b88d876352037d7cb8626934278c12",
   "name": "loadbalancer-dev",
   "run_list": [
     "recipe[homelab_base::default]",
@@ -21,21 +21,21 @@
       }
     },
     "homelab_loadbalancer": {
-      "version": "0.7.0",
-      "identifier": "df5bc6a9ca8aeeee0d16a0f5d8186af63dfb6225",
-      "dotted_decimal_identifier": "62869828616751854.67005435298043928.117605834383909",
-      "cache_key": "homelab_loadbalancer-0.7.0-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_loadbalancer-0.7.0.tar.gz",
+      "version": "0.7.1",
+      "identifier": "1ffc86650f80635f1387309c5c34c09f1ea43826",
+      "dotted_decimal_identifier": "9003378429362275.26761594144578612.211789646411814",
+      "cache_key": "homelab_loadbalancer-0.7.1-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_loadbalancer-0.7.1.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_loadbalancer-0.7.0.tar.gz",
-        "version": "0.7.0"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_loadbalancer-0.7.1.tar.gz",
+        "version": "0.7.1"
       }
     }
   },
   "default_attributes": {
     "homelab_loadbalancer": {
       "agent": {
-        "version": "0.7.0-native.bb43d53",
+        "version": "0.7.0-native.ce7ddc3",
         "url_base": "file:///var/cache/ayatori-dev",
         "control_plane": {
           "url": "https://ayatori-native-dev.lab.ddupan.top:8443",
@@ -63,14 +63,14 @@
       ],
       [
         "homelab_loadbalancer",
-        "= 0.7.0"
+        "= 0.7.1"
       ]
     ],
     "dependencies": {
       "homelab_base (0.6.0)": [
 
       ],
-      "homelab_loadbalancer (0.7.0)": [
+      "homelab_loadbalancer (0.7.1)": [
         [
           "homelab_base",
           ">= 0.0.0"
