@@ -1,0 +1,51 @@
+# 本 namespace 以自己的 SA 登录 bao：agent-memory-database role（../../infrastructure/openbao/terraform/
+# ayatori-database-consumers.tf）只能读这一份凭据，共享的 ClusterSecretStore 无需读取所有租户。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-memory-database
+  namespace: agent-memory
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: ayatori-prod
+  namespace: agent-memory
+spec:
+  provider:
+    vault:
+      server: 'https://bao.lab.ddupan.top:8200'
+      path: 'kv'
+      version: 'v2'
+      auth:
+        kubernetes:
+          mountPath: 'kubernetes'
+          role: 'agent-memory-database'
+          serviceAccountRef:
+            name: 'agent-memory-database'
+---
+# Pods pick up a re-issued credential on restart.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agent-memory-pgprod
+  namespace: agent-memory
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: ayatori-prod
+  target:
+    name: agent-memory-pgprod
+    creationPolicy: Owner
+    template:
+      data:
+        # 应用经 transaction 模式的 PgBouncer：连接池关掉了 prepared statement，语句设置只用 SET LOCAL
+        # （agent-memory 的 src/agent_memory/db.py）。
+        DATABASE_URL: 'postgresql://{{ .username | urlquery }}:{{ .password | urlquery }}@{{ .host }}:6432/{{ .database }}?sslmode={{ .sslmode }}&sslrootcert=/etc/internal-ca/ca.pem'
+        # initContainer 的 yoyo 迁移直连租户端口（5432）：DDL 与 yoyo 的锁需要真实会话。
+        DATABASE_MIGRATE_URL: 'postgresql://{{ .username | urlquery }}:{{ .password | urlquery }}@{{ .host }}:{{ .port }}/{{ .database }}?sslmode={{ .sslmode }}&sslrootcert=/etc/internal-ca/ca.pem'
+  dataFrom:
+    - extract:
+        key: ayatori/prod/applications/ec30e4dd-1877-4a2a-ac9b-34d78cbecf53

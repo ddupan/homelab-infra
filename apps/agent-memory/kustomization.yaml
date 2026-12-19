@@ -1,0 +1,25 @@
+# 应用代码与镜像构建在 GitHub panxiao81/agent-memory（README.md）。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - database.yaml
+  - external-secret.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - networkpolicy.yaml
+images:
+  - name: ghcr.io/panxiao81/agent-memory
+    newTag: sha-e5be13c
+# 变量全集与校验见 agent-memory 的 src/agent_memory/settings.py；缺失或无效时 serve 以退出码 2 列出全部问题。
+configMapGenerator:
+  - name: agent-memory-config
+    namespace: agent-memory
+    literals:
+      - AGENT_MEMORY_PUBLIC_URL=https://memory.lab.ddupan.top
+      - AGENT_MEMORY_OAUTH_ISSUER=https://sso.ddupan.top
+      - AGENT_MEMORY_OAUTH_JWKS_URI=https://sso.ddupan.top/oauth2/jwks
+      - AGENT_MEMORY_EMBEDDINGS_URL=https://ai.lab.ddupan.top/v1
+      # iam-login 的 sub（每个账号一个固定 UUID），逗号分隔。
+      - AGENT_MEMORY_ALLOWED_SUBJECTS=23d76338-5694-44eb-bc27-1ecb79576f6e
