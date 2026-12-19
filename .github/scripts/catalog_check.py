@@ -119,7 +119,7 @@ def check_shape(source: str, e: dict) -> list[str]:
     m = e.get('metadata') or {}
     name = m.get('name')
     where = f'{source}: {kind}/{name}'
-    if not str(e.get('apiVersion', '')).startswith('backstage.io/'):
+    if str(e.get('apiVersion', '')).partition('/')[0] != 'backstage.io':
         errs.append(f'{where}: apiVersion must be backstage.io/*')
     if kind not in REQUIRED:
         errs.append(f'{where}: unknown kind {kind!r}')
