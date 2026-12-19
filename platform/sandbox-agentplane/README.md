@@ -34,8 +34,11 @@ Flux 建好 Secret 后，把它写进 Bao，然后不再碰：
 
 ```bash
 # sandbox1 上以 root 执行；输出直接写入 Bao，不落盘、不打印
-k3s kubectl -n opensandbox-agent get secret agentplane-controller-token -o jsonpath='{.data.token}' \
-  | base64 -d | bao kv patch -mount=kv infra/agent-plane/sandbox token=-
+s=opensandbox-agent/agentplane-controller-token
+k3s kubectl -n ${s%/*} get secret ${s#*/} -o jsonpath='{.data.token}' | base64 -d \
+  | bao kv put -mount=kv infra/agent-plane/sandbox token=-
+k3s kubectl -n ${s%/*} get secret ${s#*/} -o jsonpath='{.data.ca\.crt}' | base64 -d \
+  | bao kv patch -mount=kv infra/agent-plane/sandbox ca=-
 ```
 
 ## 验收
