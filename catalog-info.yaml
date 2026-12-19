@@ -1,6 +1,7 @@
-# Backstage catalog entities for the services Flux deploys from this repository.
-# One Component per Flux Kustomization (flux-image-automation is shown under flux,
-# whose namespace holds its objects).
+# Backstage catalog entities for the services this repository deploys: Flux on the
+# homelab k3s (one Component per Kustomization; flux-image-automation is shown under
+# flux, trust-manager under cert-manager, ai-embeddings under ai-gateway), the OCI
+# k0s and sandbox clusters, laptop compose stacks (doco-cd) and off-cluster hosts.
 #
 # Resources are matched by namespace, not by label: Flux labels only top-level
 # objects, so pods (and operator-created workloads such as vmagent) never carry
@@ -8,7 +9,8 @@
 # selector, so `!backstage.io/none` (a label nothing has) selects every object in
 # the namespace. Each service here owns its namespace.
 #
-# Off-cluster services carry no Kubernetes annotations.
+# Only the homelab k3s is connected to Backstage, so services elsewhere (OCI,
+# sandbox, compose, off-cluster) carry no Kubernetes annotations.
 # `links` feed the entity Links card: Web UIs use the `dashboard` icon, API
 # endpoints have no icon and say "(API)" in the title.
 #
@@ -20,12 +22,14 @@
 # left out so the Catalog Graph stays readable.
 #
 # Adding a service: append a document with its namespace, source path and links.
+# CI (workflow yaml, .github/scripts/catalog_check.py) checks required fields and
+# that system/dependsOn/providesApis references exist, across the ddupan repos.
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: cert-manager
-  description: Deployed by Flux from platform/cert-manager
+  description: Deployed by Flux from platform/cert-manager and platform/trust-manager (internal CA bundle)
   annotations:
     backstage.io/kubernetes-namespace: cert-manager
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
@@ -140,7 +144,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: http-echo
-  description: Deployed by Flux from apps/http-echo
+  description: Flux GitOps canary, deployed from apps/http-echo
   annotations:
     backstage.io/kubernetes-namespace: gitops-canary
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
@@ -150,21 +154,6 @@ spec:
   owner: user:default/panxiao81
   lifecycle: production
   system: platform
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: hydra
-  description: Deployed by Flux from apps/hydra
-  annotations:
-    backstage.io/kubernetes-namespace: hydra
-    backstage.io/kubernetes-label-selector: "!backstage.io/none"
-    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/hydra/
-spec:
-  type: service
-  owner: user:default/panxiao81
-  lifecycle: production
-  system: identity
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -203,7 +192,7 @@ metadata:
   annotations:
     backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/incus/
   links:
-    - url: https://incus.ad.ddupan.top
+    - url: https://incus.lab.ddupan.top
       title: Incus UI
       icon: dashboard
 spec:
@@ -216,7 +205,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: nats
-  description: Deployed by Flux from platform/nats
+  description: Deployed by Flux from platform/nats; scaled to 0 since 2026-10-05 (no clients)
   annotations:
     backstage.io/kubernetes-namespace: nats
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
@@ -224,7 +213,7 @@ metadata:
 spec:
   type: infrastructure
   owner: user:default/panxiao81
-  lifecycle: production
+  lifecycle: deprecated
   system: platform
 ---
 apiVersion: backstage.io/v1alpha1
@@ -259,7 +248,7 @@ metadata:
     - url: https://grafana.lab.ddupan.top
       title: Grafana
       icon: dashboard
-    - url: https://metrics-write.ad.ddupan.top/api/v1/write
+    - url: https://metrics-write.lab.ddupan.top/api/v1/write
       title: Prometheus remote write (API)
 spec:
   type: infrastructure
@@ -332,7 +321,7 @@ metadata:
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
     backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/poweradmin/
   links:
-    - url: https://dns.ad.ddupan.top
+    - url: https://dns.lab.ddupan.top
       title: Poweradmin (DNS)
       icon: dashboard
 spec:
@@ -387,7 +376,7 @@ metadata:
     backstage.io/kubernetes-label-selector: "!backstage.io/none"
     backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/seaweedfs/
   links:
-    - url: https://s3.ad.ddupan.top
+    - url: https://s3.lab.ddupan.top
       title: S3 endpoint (API)
     - url: https://terraform.lab.ddupan.top
       title: Terraform registry (API)
@@ -467,6 +456,257 @@ spec:
   system: identity
 ---
 apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-gateway
+  description: "Deployed by Flux from apps/ai-gateway (with apps/ai-embeddings): LLM gateway with per-client keys"
+  annotations:
+    backstage.io/kubernetes-namespace: ai-gateway
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/ai-gateway/
+  links:
+    - url: https://ai.lab.ddupan.top
+      title: AI gateway (API)
+    - url: https://ai-keys.lab.ddupan.top
+      title: Client keys
+      icon: dashboard
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: ai
+  dependsOn:
+    - component:iam-login
+    - component:spire
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: agent-memory
+  description: "Deployed by Flux from apps/agent-memory: long-term memory MCP server for agents"
+  annotations:
+    backstage.io/kubernetes-namespace: agent-memory
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/agent-memory/
+  links:
+    - url: https://memory.lab.ddupan.top/mcp
+      title: MCP endpoint (API)
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: ai
+  dependsOn:
+    - resource:shared-postgresql
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: artifact-keeper
+  description: "Deployed by Flux from apps/artifact-keeper: pull-through cache for npm, PyPI, Go, Galaxy and Terraform"
+  annotations:
+    backstage.io/kubernetes-namespace: artifact-keeper
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/artifact-keeper/
+  links:
+    - url: https://artifacts.lab.ddupan.top
+      title: Artifact Keeper
+      icon: dashboard
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: delivery
+  dependsOn:
+    - resource:shared-postgresql
+    - component:seaweedfs
+    - component:iam-login
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cloudflared
+  description: "Deployed by Flux from infrastructure/cloudflared: Cloudflare tunnel for public hostnames"
+  annotations:
+    backstage.io/kubernetes-namespace: cloudflared
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/cloudflared/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: networking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: tailscale
+  description: "Deployed by Flux from apps/tailscale: Tailscale operator and subnet router"
+  annotations:
+    backstage.io/kubernetes-namespace: tailscale
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/tailscale/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: networking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: e5renew
+  description: Deployed by Flux from apps/e5renew
+  annotations:
+    backstage.io/kubernetes-namespace: e5renew
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/e5renew/
+  links:
+    - url: https://e5renew.ddupan.top
+      title: e5renew
+      icon: dashboard
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: applications
+  dependsOn:
+    - resource:shared-postgresql
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gitea-backup-drive
+  description: "Deployed by Flux from apps/gitea-backup-drive: copies Gitea dumps from OCI to Google Drive, encrypted"
+  annotations:
+    backstage.io/kubernetes-namespace: gitea-backup-drive
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/gitea-backup-drive/
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: delivery
+  dependsOn:
+    - component:gitea
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: miniflux
+  description: RSS reader trial, applied by hand (not in git)
+  annotations:
+    backstage.io/kubernetes-namespace: miniflux-trial
+    backstage.io/kubernetes-label-selector: "!backstage.io/none"
+  links:
+    - url: https://rss.lab.ddupan.top
+      title: Miniflux
+      icon: dashboard
+spec:
+  type: website
+  owner: user:default/panxiao81
+  lifecycle: experimental
+  system: applications
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: blocky
+  description: LAN resolver, ad-blocker and split-horizon DNS (laptop compose via doco-cd, apps/blocky)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/blocky/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: networking
+  dependsOn:
+    - component:powerdns
+    - component:samba-ad
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: powerdns
+  description: Authoritative DNS for lab.ddupan.top (laptop compose via doco-cd, apps/blocky)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/blocky/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: networking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: netboot
+  description: netboot.xyz PXE server with proxyDHCP (laptop compose via doco-cd, apps/netboot)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/netboot/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: doco-cd
+  description: Deploys laptop compose stacks from GitHub main (apps/doco-cd)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/doco-cd/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: delivery
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: outside-watcher
+  description: Independent Prometheus/Alertmanager watching the laptop from the OCI k0s cluster (apps/outside-watcher)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/outside-watcher/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: observability
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: renovate
+  description: Self-hosted Renovate for repositories still on Gitea, OCI k0s CronJob (apps/renovate)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/renovate/
+spec:
+  type: service
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: delivery
+  dependsOn:
+    - component:gitea
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: arc
+  description: GitHub Actions self-hosted runners (scale set homelab) on the sandbox cluster (platform/sandbox-arc)
+  annotations:
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/platform/sandbox-arc/
+spec:
+  type: infrastructure
+  owner: user:default/panxiao81
+  lifecycle: production
+  system: delivery
+  dependsOn:
+    - component:spire
+---
+apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: shared-postgresql
@@ -539,5 +779,14 @@ kind: System
 metadata:
   name: applications
   description: Personal applications running on the homelab
+spec:
+  owner: user:default/panxiao81
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: ai
+  description: LLM gateway, embeddings and agent memory
 spec:
   owner: user:default/panxiao81
