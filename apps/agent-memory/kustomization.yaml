@@ -21,6 +21,5 @@ configMapGenerator:
       - AGENT_MEMORY_OAUTH_ISSUER=https://sso.ddupan.top
       - AGENT_MEMORY_OAUTH_JWKS_URI=https://sso.ddupan.top/oauth2/jwks
       - AGENT_MEMORY_EMBEDDINGS_URL=https://ai.lab.ddupan.top/v1
-      # TODO(owner-sub): 所有者在 iam-login 的 sub（用户 UUID），逗号分隔可列多个。留空时 serve 启动即退出，
-      # 日志为 "AGENT_MEMORY_ALLOWED_SUBJECTS is required"。
-      - AGENT_MEMORY_ALLOWED_SUBJECTS=
+      # iam-login 的 sub（每个账号一个固定 UUID），逗号分隔。
+      - AGENT_MEMORY_ALLOWED_SUBJECTS=23d76338-5694-44eb-bc27-1ecb79576f6e
