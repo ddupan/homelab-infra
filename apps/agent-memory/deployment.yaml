@@ -14,6 +14,8 @@ spec:
         app: agent-memory
     spec:
       automountServiceAccountToken: false
+      # Service agent-memory 的 service links 会注入 AGENT_MEMORY_PORT=tcp://…，与应用配置同名。
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
