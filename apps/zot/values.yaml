@@ -147,6 +147,24 @@ configFiles:
                 "read"
               ]
             },
+            "panxiao81/agentplane-claude-runner": {
+              "policies": [
+                {
+                  "users": [
+                    "spiffe://ddupan.top/ci/github/ddupan/agent-plane/ci",
+                    "spiffe://ddupan.top/dev/panxiao81"
+                  ],
+                  "actions": [
+                    "read",
+                    "create",
+                    "update"
+                  ]
+                }
+              ],
+              "defaultPolicy": [
+                "read"
+              ]
+            },
             "panxiao81/ayatori-manager": {
               "policies": [
                 {
