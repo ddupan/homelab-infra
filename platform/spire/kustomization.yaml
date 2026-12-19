@@ -26,6 +26,7 @@ resources:
   - certificate.yaml
   - local-development-identity.yaml
   - muse-agent-identity.yaml
+  - agentplane-identity.yaml
   - spire-node-aliases.yaml
   - ayatori-native.yaml
   - github-ci.yaml

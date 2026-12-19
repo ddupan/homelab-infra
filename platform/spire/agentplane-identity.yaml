@@ -1,0 +1,15 @@
+# agentplane's control plane on the hermes VM (github.com/ddupan/agent-plane): logs in to Bao (jwt-spire
+# role agent-plane) for its own secrets. Selected by its own system user, so Hermes and anything else on
+# the VM never get this identity.
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterStaticEntry
+metadata:
+  name: agentplane-control-plane
+  labels:
+    spire.spiffe.io/class-name: spire-mgmt-spire
+spec:
+  className: spire-mgmt-spire
+  parentID: spiffe://ddupan.top/node/hermes
+  spiffeID: spiffe://ddupan.top/agent/hermes/control-plane
+  selectors:
+    - unix:user:agentplane

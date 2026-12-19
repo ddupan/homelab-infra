@@ -39,6 +39,14 @@ spec:
                 - name: groups
                   valueType: StringArray
                   values: [platform-admins]
+        # agentplane's sandboxed runs (iam-login machine client agentplane-sre, whose token's sub is the
+        # client ID). Every tool here is read-only.
+        - source:
+            jwt:
+              claims:
+                - name: sub
+                  valueType: String
+                  values: [agentplane-sre]
   backendRefs:
     - name: metrics
       port: 8080

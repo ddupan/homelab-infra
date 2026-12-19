@@ -1,0 +1,13 @@
+# agentplane's state (github.com/ddupan/agent-plane): tasks, runs, events, and DBOS's workflow tables.
+# The consumer is the control plane on the hermes VM, not a Pod: its Bao role reads the credential
+# (infrastructure/openbao/terraform/agentplane.tf), once this Tenant has a UID.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-plane
+---
+apiVersion: database.ayatori.ddupan.top/v1alpha1
+kind: PostgreSQLTenant
+metadata: {name: agent-plane, namespace: agent-plane}
+spec:
+  provision: {instanceRef: {name: homelab-prod}, database: agent_plane, loginRole: agent_plane}
