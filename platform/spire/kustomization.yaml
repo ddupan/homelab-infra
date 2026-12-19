@@ -30,7 +30,6 @@ resources:
   - ayatori-native.yaml
   - github-ci.yaml
   - etcd-members.yaml
-  - oci-arm.yaml
   - ayatori-compute-agents.yaml
   - database.yaml
   - tlsroute.yaml

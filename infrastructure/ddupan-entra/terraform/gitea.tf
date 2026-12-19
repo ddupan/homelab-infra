@@ -1,8 +1,7 @@
 # Gitea 的第二登录源：lab 挂掉时仍要能登录 Gitea 拿到 repo——恢复路径的第一步就是它
 # （docs/gitea-oci-migration-plan.md）。
 #
-# secret 去向刻意不是 Bao：Bao 也在 lab 里。apply 后把 gitea_client_secret 写进
-# infrastructure/oci/ansible/host_vars/oci_arm/vault.yml（vault_gitea_entra_client_secret），再跑 gitea.yml（README）。
+# secret 去向刻意不是 Bao：Bao 也在 lab 里。apply 后写进 OCI Vault ansible-gitea 并更新 Gitea 登录源（README）。
 data "azuread_user" "gitea_admin" {
   user_principal_name = var.gitea_admin_upn
 }
@@ -13,7 +12,7 @@ resource "azuread_application" "gitea" {
   owners           = [data.azuread_client_config.current.object_id]
 
   web {
-    # 路径里的 entra 是 Gitea 登录源名（roles/gitea defaults 的 gitea_entra_source_name），改名要同时改这里。
+    # 路径里的 entra 是 Gitea 登录源名，改名要同时改这里。
     redirect_uris = ["https://git.ddupan.top/user/oauth2/entra/callback"]
   }
 

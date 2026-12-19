@@ -1,8 +1,0 @@
----
-# Needs the LAN reachable via AMD (#769):
-#   ansible-playbook spire-agent.yml --check --diff && ansible-playbook spire-agent.yml
-- name: Install the SPIRE agent on OCI instances
-  hosts: oci_arm
-  become: true
-  roles:
-    - spire_agent

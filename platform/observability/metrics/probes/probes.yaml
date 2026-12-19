@@ -300,4 +300,5 @@ spec:
         probe_group: oci-private
       static:
         - 10.0.0.158:22
-        - 10.0.0.124:22
+        # k0s-1 的 apiserver：lab 的 Bao 经它做 kubernetes-oci 登录的 TokenReview。
+        - 10.0.0.11:6443

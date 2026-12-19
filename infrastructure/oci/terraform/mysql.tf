@@ -5,7 +5,7 @@
 # 只有 VCN 私网端点；LAN 经 AMD 路由过来，subnet security list 已放行 home 前缀。
 resource "oci_mysql_mysql_db_system" "free" {
   compartment_id      = var.compartment_ocid
-  availability_domain = oci_core_instance.vm.availability_domain
+  availability_domain = local.availability_domain
   display_name        = "homelab-mysql"
   shape_name          = "MySQL.Free"
   subnet_id           = oci_core_subnet.public.id

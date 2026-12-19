@@ -121,9 +121,9 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: gitea
-  description: Docker Compose on oci-arm, infrastructure/oci/ansible (role gitea)
+  description: OCI k0s cluster, apps/gitea
   annotations:
-    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/infrastructure/oci/ansible/roles/gitea/
+    backstage.io/source-location: url:https://github.com/ddupan/homelab-infra/tree/main/apps/gitea/
   links:
     - url: https://git.ddupan.top
       title: Gitea

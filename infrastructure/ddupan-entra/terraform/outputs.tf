@@ -12,6 +12,6 @@ output "gitea_client_secret" {
 }
 
 output "gitea_client_secret_expires_at" {
-  description = "应急登录在此之前失效；之前 apply 并重新写入 vault、重跑 gitea.yml。"
+  description = "应急登录在此之前失效；之前 apply，并按 README 更新 OCI Vault 副本和 Gitea 登录源。"
   value       = azuread_application_password.gitea.end_date
 }

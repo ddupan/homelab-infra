@@ -31,7 +31,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gitea
-          # renovate 与 homelab-vm 的 roles/gitea/defaults/main.yml 各自升级，迁移完成后那份随 role 删除。
           image: docker.gitea.com/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
           ports:
             - name: http

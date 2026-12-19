@@ -13,8 +13,8 @@ Terraform 管理云 API 资源；实例内的软件、Kubernetes 和操作系统
   `oci_core_subnet.public`、`oci_core_internet_gateway.igw`、`oci_core_route_table.public`、
   `oci_core_security_list.public`、`oci_limits_quota.free_tier_quota`。
 - 2 个数据源：`oci_core_images.ubuntu`、`oci_identity_availability_domains.ads`；保留 4 个原输出。
-- VM：`homelab-vm`，A1 Flex，2 OCPU / 12 GB RAM / 100 GB 启动盘，
-  私网 `10.0.0.124`，恢复时公网 `129.225.138.179`。
+- VM：`homelab-vm`，A1 Flex，2 OCPU / 12 GB RAM / 100 GB 启动盘，私网 `10.0.0.124`。服务迁入 k0s 后
+  于 2026-12 删除，腾出的 A1 份额和启动盘给 `k0s-2`。
 - VCN `10.0.0.0/16`，公共子网 `10.0.0.0/24`，默认路由经 Internet Gateway；
   入站保留 TCP 22、UDP 41641、ICMP type 3/code 4，出站全部允许。
 - 配额语句为 A1 4 核 / 24 GB（PAYG 账户仍按旧额度免费，2026-11 实测，见 `quota.tf` 注释）、10 个卷、200 GB 总存储限制；这些语句不是费用保证。
@@ -123,11 +123,11 @@ Ubuntu 24.04 x86_64，50 GB / 10 VPU 启动盘。复用现有公共子网和 SSH
 
 ## DNS 登录入口
 
-- ARM：`ssh ubuntu@oci-arm.ddupan.top`
 - AMD：`ssh ubuntu@oci-amd.ddupan.top`
+- k0s 节点没有公网 DNS 名，经 LAN↔VCN 路由用私网地址登录（`ssh ubuntu@10.0.0.11`）。
 
-公网 A 记录在 Cloudflare 上关闭代理，TTL 300 秒，连同 Gitea 的 `git.ddupan.top`（开代理）由
-`terraform/dns.tf` 管理，内容直接取实例的公网 IP，删除重建实例时随 apply 更新。
+公网 A 记录在 Cloudflare 上关闭代理，TTL 300 秒，由 `terraform/dns.tf` 管理，内容直接取实例的公网 IP，
+删除重建实例时随 apply 更新。`git.ddupan.top` 由 k0s 的 external-dns 维护。
 Cloudflare token 与 zone ID 由 tf.py 从 Bao `kv/infra/terraform/cloudflared` 注入，与 cloudflared root 共用。
 
 ## WireGuard/BGP 与 DN42
@@ -149,3 +149,26 @@ Terraform 管理 AMD NSG、VNIC 转发与 VCN 回程；Ansible 管理路由器/�
 VyOS 的 `wg42` 主 IPv4 已改为注册的 `172.21.111.161/32`，内部 BGP 改为
 单 link-local IPv6 会话承载双栈。三个 LAN 私网到 DN42 /14 由 VyOS 定向 masquerade，
 排除本 AS /27；OCI 业务保持原源地址。IPv6 不做 NAT，三个 LAN 的 SLAAC 与专用路由通告由 `infrastructure/proxmox/ansible` 的 `vyos_router` 管理。
+
+## OCI Vault `recovery` 里的服务秘密
+
+`ansible-gitea`、`ansible-outside-watcher`（名字沿用 homelab-vm 时期的 Ansible）由 k0s 的 ESO 经
+ClusterSecretStore `oci-vault` 读取（节点 instance principal，按名字授权见 `terraform/k0s-secrets.tf`）。
+JSON 的键是原来的 Ansible 变量名（`vault_gitea_*` 等）。不放 Bao：这些服务要能在 lab 停机时重建。
+Terraform 只管 secret 对象，不管内容（`ignore_changes`）。
+
+改某个键（轮换、新增）——值只落在 tmpfs，不出现在进程参数里：
+
+```bash
+cd infrastructure/oci/terraform   # 需要能读这个 vault 的 OCI 身份
+id=$(terraform output -json ansible_secret_ids | jq -r '."ansible-gitea"')
+f=$(mktemp -p /dev/shm); trap 'shred -u "$f" "$f.req" 2>/dev/null' EXIT
+oci secrets secret-bundle get --secret-id "$id" \
+  --query 'data."secret-bundle-content".content' --raw-output | base64 -d > "$f"
+$EDITOR "$f"            # 改键值；不要 cat/diff 它
+jq -n --arg id "$id" --rawfile c "$f" \
+  '{secretId: $id, secretContentContent: ($c | @base64)}' > "$f.req"
+oci vault secret update-base64 --from-json "file://$f.req" >/dev/null
+```
+
+ESO 每小时刷新；要立刻生效就给对应 ExternalSecret 加注解 `force-sync=$(date +%s)`，再按需重建 Pod。

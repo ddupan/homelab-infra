@@ -1,12 +1,12 @@
 # gitea-backup-drive
 
-Gitea（oci-arm）每天把 `gitea dump` 传到 OCI 桶 `gitea-backup`，那里只留 **2 天**，
+Gitea（OCI k0s 的 CronJob `gitea/gitea-backup`）每天把 `gitea dump` 传到 OCI 桶 `gitea-backup`，那里只留 **2 天**，
 目的是省下免费额度（10 GB）给其他备份。这个 CronJob 每 6 小时把桶里的 dump 用 rclone crypt
 加密后拷到 Google Drive 的 `homelab-backup/gitea/`，在那里保留 **30 天**。
 
 | 位置 | 保留 | 谁能删 |
 |---|---|---|
-| OCI `gitea-backup` | 2 天 | 只有 lifecycle 规则；Gitea 主机只能新建 |
+| OCI `gitea-backup` | 2 天 | 只有 lifecycle 规则；上传用的 key 只能新建 |
 | Google Drive | 30 天 | 这个 Job（`drive.file` scope，只能碰 rclone 自己建的文件） |
 
 清理有防护：Drive 上没有 2 天内的 dump 时不删任何东西，并以失败退出。这样 Gitea
@@ -56,5 +56,5 @@ rclone copy gd: ./gitea-restore   # 得到 gitea-<时间>.tar.gz
 
 `GiteaBackupDriveStale`：24 小时没有一次成功。OCI 只留 2 天，所以还有大约一天的时间修复，
 超过的话 Drive 上会缺那几天的 dump。
-- 日志里有"跳过清理"：Gitea 没出新 dump，去查 oci-arm 上的 `gitea-backup.timer`。
+- 日志里有"跳过清理"：Gitea 没出新 dump，去查 k0s 上 `gitea` 命名空间的 `gitea-backup` CronJob。
 - `invalid_grant`：Drive 授权被撤销，重做首次设置的第 2 步。

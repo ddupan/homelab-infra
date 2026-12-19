@@ -88,6 +88,7 @@ A1 已实测：PAYG 账户仍按旧额度免费（11 月 1528 OCPU·h / 9171 GB�
    谁来跑 `k0sctl apply`（手动还是 CI）实施时定。
 2. **Gitea 迁入集群**：`gitea dump` → MySQL + JuiceFS，切换 external-dns 记录，验收后删 `homelab-vm`
    和 `platform/spire/oci-arm.yaml`，`dns.tf` 里的 `oci_arm`、`gitea` 记录随之移除。
+   （2026-12-19 完成：Gitea、Renovate、外部看守都已迁入，homelab-vm 删除，腾出的份额给 k0s-2。）
 3. **dc2**：先在 Incus 上用 1 GB 内存上限演练 `domain join … DC`（加 zram），过了再上 OCI；
    Samba role 加 join 分支。集群的 CoreDNS 把 `ad.ddupan.top` 转给 dc2。
 4. **iam-login 改 JPA**（iam-login 自己的仓库）：Spring Authorization Server 有官方 JPA 核心服务 how-to；

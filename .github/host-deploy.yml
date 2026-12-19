@@ -8,8 +8,7 @@
 #   - its hosts' login user is in the ci-host-deploy SSH role (infrastructure/openbao/terraform/ssh.tf) and
 #     their host key is in .github/host-deploy-known_hosts,
 #   - a bad version costs little and is fixed by the next merge.
-# Deliberately not here: gitea.yml (would restart Gitea under its own Actions job), openbao (ansible-vault, root
-# of trust), shared-postgresql (pg-laptop is ansible_connection: local; pgbouncer/pgbackrest want a window),
+# Deliberately not here: openbao (ansible-vault, root of trust), shared-postgresql (pg-laptop is ansible_connection: local; pgbouncer/pgbackrest want a window),
 # retrolab (usually powered off).
 - var: data_monitor_exporter_version
   project: shared-data-monitoring

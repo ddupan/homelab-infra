@@ -23,12 +23,12 @@ PR 号**；新发现的盲区直接追加。
 
 - [x] **B1** 部署 blackbox-exporter + `Probe`（上游 CRD） — `metrics/probes/`；HTTP / DNS 模块，ICMP 未启用（需要 NET_RAW，目前不需要）
 - [x] **B2** Envoy Gateway：逐个 Host 的健康端点 — `probes.yaml` 的 lan-https；`metrics-write` 只接受 POST，未纳入。新增 HTTPRoute 时要同步加一行
-- [x] **B3** 公网入口经 cloudflared：`auth` / `git` / `obj` / `e5renew.ddupan.top` — 从 oci-arm 经 Cloudflare 探测
+- [x] **B3** 公网入口经 cloudflared：`auth` / `git` / `obj` / `e5renew.ddupan.top` — 从 OCI k0s 的外部看守经 Cloudflare 探测
 - [x] **B4** DNS：dc1 / CoreDNS / Blocky 解析 `dc1.ad.ddupan.top`，Blocky / CoreDNS 的 split-horizon（`sso.ddupan.top` → Envoy）
 - [x] **B5** VPN 黑洞：探测经 tun0 的 `www.naist.jp`，出口正常时失败即 `NaistVpnDown`。2026-09-11 起 pull-filter 只接受 NAIST 路由，CDN 不再走 tun0（CLAUDE.md 已更新）
 - [x] **B6** WAN 连通性：github.com + Cloudflare 都失败 10 分钟才报 `WanEgressDown`
 - [x] **B7** OpenBao `/v1/sys/health` 按主机名探测（在 lan-https 里）
-- [x] **B8** LAN → OCI 私网（VyOS wg42 → oci-amd → VCN）：tcp_connect 10.0.0.158:22 / 10.0.0.124:22，出口正常时失败 10 分钟即 `OciPrivatePathDown`（#582、#813 两次静默断掉）
+- [x] **B8** LAN → OCI 私网（VyOS wg42 → oci-amd → VCN）：tcp_connect 10.0.0.158:22 / 10.0.0.11:6443（k0s-1 apiserver），出口正常时失败 10 分钟即 `OciPrivatePathDown`（#582、#813 两次静默断掉）
 
 ## 3. Proxmox / 网络（P1）
 
@@ -59,7 +59,7 @@ PR 号**；新发现的盲区直接追加。
 - [ ] **H6** sandbox 集群节点主机指标——**不用 node-exporter**：LXC 内运行会重复采集宿主机（见
   `platform/sandbox-monitoring/README.md`），应从 PVE 宿主侧覆盖
 - [ ] **H7** winadmin：windows_exporter
-- [ ] **H8** OCI 两台云主机（oci-arm / oci-amd）
+- [ ] **H8** OCI 云主机（oci-amd、k0s 节点）
 - [ ] **H9** retrolab（10.60.0.10，当前不在线）——在线时再决定
 - [x] **H10** sandbox K3s datastore（Patroni pg-sandbox）：Patroni 原生指标；无/双 primary、无同步 standby、failsafe、维护模式滞留、leader 切换 — `rules/sandbox-postgresql.yaml`
 
@@ -94,8 +94,8 @@ kube-state-metrics 的 Pod/Deployment 告警能兜住"进程挂了"，兜不住"
 
 - [x] ~~**A1** Authelia（SSO 前门）~~ — 不做：Authelia 已于 2026-10-11 退役，SSO 前门监控归 A5 iam-login
 - [ ] **A2** Gitea（CI 与 GitOps 源头）
-  - 2026-11-05 起在 oci-arm（compose + SQLite），不在 k3s：只有 B3 的外部 healthz 探测，没有应用指标
-    （`[metrics] ENABLED` + 从 oci-arm 本机的 vmagent/watcher 抓取，或经 Tailscale 由 lab 抓取）
+  - 2026-12-19 起在 OCI k0s（`apps/gitea`），lab 里没有：只有 B3 的外部 healthz 探测，没有应用指标
+    （`[metrics] ENABLED` + k0s 内抓取，或经 LAN↔VCN 路由由 lab 抓取）
 - [ ] **A3** Nexus
 - [ ] **A4** zot
 - [ ] **A5** iam-login
@@ -118,8 +118,8 @@ kube-state-metrics 的 Pod/Deployment 告警能兜住"进程挂了"，兜不住"
 已有：共享 PG 备份、OpenBao snapshot、shared-data 证书/续期。
 
 - [ ] **R1** Gitea 备份新鲜度
-  - 现状：oci-arm 上 `gitea-backup.timer` 每日 dump → OCI bucket `gitea-backup`，**失败无人知道**。
-    最省事的信号：oci-arm 的 watcher 检查 `systemctl is-failed gitea-backup.service`，或按 bucket 里最新对象的时间判断
+  - 现状：k0s 的 CronJob `gitea/gitea-backup` 每日 dump → OCI bucket `gitea-backup`，本身失败无人知道；
+    间接信号是 `GiteaBackupDriveStale`（lab 转存 Drive 时发现没有新 dump）
 - [ ] **R2** ZFS 快照 / 复制新鲜度
 - [ ] **R3** 其余 CronJob / systemd timer 的"最后成功时间"统一告警（`node_systemd_timer_last_trigger_seconds` 已有数据）
 - [x] **R5** tfstate 异地备份新鲜度（`TfstateBackupStale`）

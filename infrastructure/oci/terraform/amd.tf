@@ -1,6 +1,6 @@
 # E2 Micro 使用独立的 x86_64 镜像；固定版本以免镜像目录更新触发重建。
 resource "oci_core_instance" "amd" {
-  availability_domain = oci_core_instance.vm.availability_domain
+  availability_domain = local.availability_domain
   compartment_id      = var.compartment_ocid
   display_name        = "homelab-amd"
   shape               = "VM.Standard.E2.1.Micro"
