@@ -5,6 +5,9 @@ groups:
       # Watchdog 停止到达 = laptop / k3s / vmalert / VMSingle / laptop 到 OCI 的线路之一出了问题。
       - alert: LabWatchdogMissing
         expr: vector(1)
+        # Pod 启动时 Prometheus 第一次评估就会触发，而 vmalert 下一次推 Watchdog 最多要 30 秒；没有这段等待，
+        # 每次重建 Pod 都会误报一次（2026-12-19 切换时发出过一条）。之后它一直处于触发状态，不影响检测时间。
+        for: 2m
         labels:
           severity: critical
         annotations:
