@@ -44,6 +44,10 @@ samba_ad_service_accounts:
   - name: svc-nexus
     bao_path: infra/nexus-ldap
     description: "Nexus LDAP realm bind: looks up platform-admins logins (read-only)"
+  # Backstage catalog: imports users and groups (apps/backstage, ExternalSecret backstage).
+  - name: svc-backstage
+    bao_path: k8s/backstage-ldap
+    description: "Backstage catalog: reads users and groups (read-only)"
 
 # Where bao_path accounts keep their passwords. The play needs VAULT_TOKEN with create/read on those paths.
 samba_ad_bao_url: https://bao.lab.ddupan.top:8200
