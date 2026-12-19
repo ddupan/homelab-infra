@@ -1,5 +1,5 @@
 {
-  "revision_id": "c79d8bea4a5271619cb930939c5ac5f72b4c7de1ca3c0460de16ea4fe51eef97",
+  "revision_id": "bfc6d11d3e565f18fe7cd0b8522005d5d45e9b0480e7a1d462c8b00efc047b89",
   "name": "ayatori-dev",
   "run_list": [
     "recipe[homelab_ayatori::adopt]",
@@ -86,8 +86,7 @@
         "oidc_issuer": "https://sso.ddupan.top",
         "spiffe_trust_domain": "ddupan.top",
         "admins": [
-          "group:platform-admins",
-          "spiffe://ddupan.top/dev/panxiao81"
+          "group:platform-admins"
         ],
         "vip_pool": "10.62.1.0/24",
         "lb_host_agent_id": "spiffe://ddupan.top/node/{host}/ayatori-lb-agent",

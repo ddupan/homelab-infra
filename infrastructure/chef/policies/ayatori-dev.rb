@@ -52,8 +52,7 @@ default['homelab_ayatori']['native'] = {
   'audience' => 'ayatori-native-dev',
   'oidc_issuer' => 'https://sso.ddupan.top',
   'spiffe_trust_domain' => 'ddupan.top',
-  # 本机（laptop）的 SPIFFE 身份：在 Dev 上建测试 LB、测延迟（ddupan/ayatori#111，维护者选择）。只在 Dev。
-  'admins' => ['group:platform-admins', 'spiffe://ddupan.top/dev/panxiao81'],
+  'admins' => ['group:platform-admins'],
   'vip_pool' => '10.62.1.0/24',
   # LB 主机由 agent 自行注册（Ayatori ADR-0029）；准入是 platform/spire/ayatori-native.yaml 的条目。
   'lb_host_agent_id' => 'spiffe://ddupan.top/node/{host}/ayatori-lb-agent',
