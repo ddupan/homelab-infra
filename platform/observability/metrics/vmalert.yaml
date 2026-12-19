@@ -17,11 +17,11 @@ spec:
     url: http://vmsingle-main.monitoring.svc:8428
   remoteRead:
     url: http://vmsingle-main.monitoring.svc:8428
-  # 第二个 notifier 是 dead-man 用的外部 Alertmanager：
+  # 第二个 notifier 是 dead-man 用的外部 Alertmanager（OCI k0s 的 apps/outside-watcher，内网 NLB）：
   # 它靠持续收到 Watchdog 来抑制 LabWatchdogMissing。它不可达时这里会累计发送错误，触发 AlertmanagerErrors。
   notifiers:
     - url: http://vmalertmanager-main.monitoring.svc:9093
-    - url: http://100.99.94.44:9093
+    - url: http://10.0.0.20:9093
   resources:
     requests:
       cpu: 50m

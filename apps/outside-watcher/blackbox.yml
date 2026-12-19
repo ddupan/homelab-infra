@@ -1,4 +1,3 @@
-# {{ ansible_managed }}
 modules:
   http_2xx:
     prober: http

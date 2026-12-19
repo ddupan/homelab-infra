@@ -107,7 +107,7 @@ spec:
         severity: warning
       annotations:
         summary: cloudflared 指标不可达
-        description: 公网入口可能已断，oci-arm 的 PublicEndpointDown 会从外部确认。kubectl -n cloudflared logs deploy/cloudflared。
+        description: 公网入口可能已断，OCI 外部看守的 PublicEndpointDown 会从外部确认。kubectl -n cloudflared logs deploy/cloudflared。
         runbook_url: https://git.ddupan.top/panxiao81/homelab-wiki/src/branch/main/guides/monitoring-foundation.md
     - alert: CloudflaredNoConnections
       expr: cloudflared_tunnel_ha_connections{job="cloudflared"} == 0

@@ -13,9 +13,9 @@ PR 号**；新发现的盲区直接追加。
 
 整套 VM 栈和它要监控的东西同在笔记本上；没有心跳时"没告警"与"一切正常"无法区分。
 
-- [x] **M1** `Watchdog` 常驻告警 + 外部 dead-man（healthchecks.io 或 OCI 主机上的接收端），心跳断即报警 — oci-arm `watcher.yml`（Watchdog 抑制 LabWatchdogMissing）
-- [x] **M2** Telegram 投递本身失败的兜底路径（现有 `AlertmanagerTelegramDeliveryFailed` 也是走 Telegram 发的） — oci-arm 代发 laptop 的 Telegram 投递失败告警
-- [x] **M3** 评估：把 dead-man / 关键探测放到 lab 外（OCI），避免和笔记本同生共死 — 放在 oci-arm
+- [x] **M1** `Watchdog` 常驻告警 + 外部 dead-man（healthchecks.io 或 OCI 主机上的接收端），心跳断即报警 — OCI k0s `apps/outside-watcher`（Watchdog 抑制 LabWatchdogMissing）
+- [x] **M2** Telegram 投递本身失败的兜底路径（现有 `AlertmanagerTelegramDeliveryFailed` 也是走 Telegram 发的） — OCI 外部看守代发 laptop 的 Telegram 投递失败告警
+- [x] **M3** 评估：把 dead-man / 关键探测放到 lab 外（OCI），避免和笔记本同生共死 — 放在 OCI k0s
 
 ## 2. 黑盒探测（P0）
 

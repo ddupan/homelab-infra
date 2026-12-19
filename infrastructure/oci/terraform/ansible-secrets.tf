@@ -1,8 +1,9 @@
-# Secrets for the oci-arm Ansible roles (gitea, outside_watcher), read on the instance itself via
-# instance principal. They replace host_vars/oci_arm/vault.yml: that file shared its password with
-# every other ansible-vault in the repo, so whoever could deploy oci-arm (e.g. CI) could also decrypt
-# Bao's own secrets. Not in Bao on purpose: Gitea and the watcher must be rebuildable with the lab down
-# (infrastructure/oci/ansible/README.md), and this vault is already the out-of-lab recovery store.
+# Secrets first written for the oci-arm Ansible roles (gitea, outside_watcher), read on the instance via
+# instance principal; the k0s cluster reads the same objects through ESO (k0s-secrets.tf). They replaced
+# host_vars/oci_arm/vault.yml: that file shared its password with every other ansible-vault in the repo,
+# so whoever could deploy oci-arm (e.g. CI) could also decrypt Bao's own secrets. Not in Bao on purpose:
+# Gitea and the watcher must be rebuildable with the lab down (docs/oci-migration-design.md), and this
+# vault is already the out-of-lab recovery store.
 #
 # Terraform owns the secret objects, not their values: it creates them with a placeholder and ignores
 # content afterwards, so values never pass through state or CI. Write a value with

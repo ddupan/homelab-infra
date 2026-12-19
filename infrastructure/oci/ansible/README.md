@@ -241,47 +241,6 @@ preferred lifetime 14400 秒、valid lifetime 86400 秒。RIO 只包含 `fd00::/
 RIO 为 fd00::/8、180 秒，没有 DNS 或默认路由通告。`dn42-ra.yml` 复跑 changed=0。
 同一 LAN 上的临时 Linux 测试客户端自动获得地址与 RIO，无 IPv6 默认路由；测试后自动删除。
 
-## oci-arm 外部看守（`watcher.yml`）
-
-laptop 是整个 lab 的单点，同时也是监控栈所在地：它挂了，"没有告警"和"一切正常"无法区分。
-oci-arm 上跑一套独立的 Prometheus + Alertmanager + blackbox_exporter（Ubuntu 包），自己发
-Telegram，与 laptop 不共享任何组件。
-
-**dead-man**：laptop 的 vmalert 有一条永远在响的 `Watchdog`（severity none，laptop 的
-Alertmanager 把它丢进 blackhole），同时经 Tailscale 推给 `100.99.94.44:9093`。oci-arm 上
-`LabWatchdogMissing` 也永远在响，但被 Watchdog **抑制**。vmalert 给每条告警的 `endsAt` 是
-发送时间 + 4×评估间隔（约 2 分钟）；Watchdog 停止到达后抑制解除，约 2–7 分钟内发出告警。
-能发现：laptop 离线、k3s / monitoring 命名空间故障、vmalert 停止、VMSingle 查询失败
-（`vector(1)` 也要经它执行）、laptop ↔ oci-arm 的 Tailscale 中断。恢复后告警重新被抑制，
-**不会发"已恢复"**。
-
-**其余职责**：
-
-- 经 Cloudflare 从外部探测公网入口（auth / git / e5renew / obj），持续 10 分钟失败才报，
-  因为家宽本身会随机掉线。
-- 代发 laptop 告警链路自身的故障（`AlertmanagerTelegramDeliveryFailed` 等）：laptop →
-  Telegram 坏了的时候，由 laptop 自己发等于没发。laptop 推过来的其余告警一律丢弃，避免重复。
-
-**暴露面**：Prometheus、blackbox 只听 `127.0.0.1`；Alertmanager 只听 Tailscale 地址，
-gossip 端口（默认 `0.0.0.0:9094`）显式关闭。开机时 tailscale0 还没地址会绑定失败，
-drop-in 让它排在 tailscaled 之后并无限重试，不退回到 `0.0.0.0`。
-
-**执行**：Telegram token 在 OCI Vault 的 `ansible-outside-watcher`（见下文"oci-arm 的秘密"）。**刻意不在部署时读 Bao**：bao1 跑在
-laptop 上，laptop 挂了正是需要重建看守的时候——和 `infrastructure/openbao/` 不读自己的 Bao 是
-同一条规则。值与 Bao `kv/k8s/alertmanager` 相同，几乎不轮换；真轮换时两处都要改。
-
-```bash
-cd infrastructure/oci/ansible
-export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
-ansible-playbook watcher.yml --check --diff
-ansible-playbook watcher.yml
-```
-
-⚠ **顺序**：先合并 laptop 侧（Watchdog 规则 + vmalert 第二个 notifier），再部署 oci-arm；
-反过来 `LabWatchdogMissing` 会立刻发到生产频道（2026-10-04 首次部署就这样发了一条）。
-维护 laptop 监控栈期间，在 oci-arm 上 `amtool --alertmanager.url=http://100.99.94.44:9093
-silence add alertname=LabWatchdogMissing` 临时静默。
-
 ## Gitea（oci-arm）
 
 `gitea.yml` / `roles/gitea`：Docker Compose 跑 rootless Gitea + SQLite，数据在 `/srv/gitea/data`。
@@ -302,8 +261,8 @@ repo 放在 lab 之外是为了重建顺序：lab 全挂时 repo 仍在，所以
 
 ## oci-arm 的秘密
 
-`gitea.yml`、`watcher.yml` 先跑 `roles/oci_secrets`：在 oci-arm 上用 instance principal 从 OCI Vault
-`recovery` 读 `ansible-gitea` / `ansible-outside-watcher`，JSON 的每个键设成同名变量（`vault_gitea_*`
+`gitea.yml` 先跑 `roles/oci_secrets`：在 oci-arm 上用 instance principal 从 OCI Vault
+`recovery` 读 `ansible-gitea`，JSON 的每个键设成同名变量（`vault_gitea_*`
 等沿用原名）。部署方只需要 SSH，不需要任何密码或 OCI 凭据。
 
 - 为什么不是 Bao：重建顺序（上文）。为什么不是 ansible-vault：它与 openbao、samba-ad 共用一个密码，

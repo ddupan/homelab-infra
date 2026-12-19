@@ -12,3 +12,4 @@ resources:
   - apps/juicefs.yaml
   - apps/gitea.yaml
   - apps/renovate.yaml
+  - apps/outside-watcher.yaml

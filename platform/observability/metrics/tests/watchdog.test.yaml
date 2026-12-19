@@ -11,4 +11,4 @@ tests:
         severity: none
       exp_annotations:
         summary: 告警链路心跳，永远在响
-        description: 由 oci-arm 外部看守消费；不要静默或删除，否则会触发 LabWatchdogMissing。
+        description: 由 OCI 上的外部看守消费；不要静默或删除，否则会触发 LabWatchdogMissing。
