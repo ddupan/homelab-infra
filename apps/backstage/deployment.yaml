@@ -93,8 +93,6 @@ spec:
               value: "0"
             - name: APP_CONFIG_backend_database_knexConfig_pool_max
               value: "3"
-            - name: GITEA_HOST
-              value: git.ddupan.top
           envFrom:
             - secretRef:
                 name: backstage

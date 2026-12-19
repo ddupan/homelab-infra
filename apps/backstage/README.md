@@ -7,7 +7,7 @@ OCI digest 固定镜像。
 ## 外部前置
 
 - OpenBao `kv/k8s/backstage` 必须包含以下与容器环境变量同名的字段：
-  `BACKEND_SECRET`、`AUTH_SESSION_SECRET`、`GITEA_TOKEN`（其中的旧 `POSTGRES_PASSWORD` 已不再使用，被 Deployment 显式覆盖）。
+  `BACKEND_SECRET`、`AUTH_SESSION_SECRET`（其中的旧 `POSTGRES_PASSWORD` 已不再使用，被 Deployment 显式覆盖）。
   OIDC 客户端不在此路径：Deployment 的 `env` 从 `backstage-sso` Secret 取值（旧 Authelia 键已于 2026-10-11 删除）。
 - OpenBao `kv/k8s/backstage-github-app` 存放 GitHub App `ddupan-backstage`（ddupan 组织，装在全部仓库上）的
   `GITHUB_APP_ID`、`GITHUB_APP_CLIENT_ID`、`GITHUB_APP_CLIENT_SECRET`、`GITHUB_APP_PRIVATE_KEY`。后端用它发现
