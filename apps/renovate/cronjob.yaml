@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate
+  namespace: renovate
+spec:
+  schedule: "17 * * * *"
+  timeZone: Etc/UTC
+  # 慢的一轮不会和下一轮叠在一起；错过的一轮直接跳过，下一小时补上。
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3000
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            # 镜像自带的用户。
+            runAsNonRoot: true
+            runAsUser: 12021
+            runAsGroup: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: renovate
+              image: ghcr.io/renovatebot/renovate:45.38.0@sha256:a1ea1f30a26c3d3ae6fdfcaa1698d715a7c6edb11a20da25f72b29ad39475979
+              env:
+                - {name: RENOVATE_CONFIG_FILE, value: /config/config.js}
+                - {name: LOG_LEVEL, value: info}
+                - {name: GOPROXY, value: https://artifacts.lab.ddupan.top/go/go-proxy}
+                - {name: GOPRIVATE, value: git.ddupan.top}
+              envFrom:
+                - secretRef:
+                    name: renovate
+              # 根文件系统保持可写：Renovate 按需把 Go、Node 等工具装进镜像里的 containerbase 目录。
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {cpu: "1", memory: 2Gi}
+              volumeMounts:
+                - {name: config, mountPath: /config, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: config
+              configMap:
+                name: renovate-config
+            # 仓库克隆和缓存。每轮从头开始，和 homelab-vm 上 docker run --rm 时一样。
+            - name: tmp
+              emptyDir:
+                sizeLimit: 10Gi
