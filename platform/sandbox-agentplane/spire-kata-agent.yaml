@@ -1,0 +1,123 @@
+# In-guest SPIRE agent for agentplane's sandboxes (README.md). Kata guests cannot reach the node agent's
+# socket, so every labelled sandbox Pod gets its own agent as a native sidecar, attesting with k8s_psat to
+# the central server as cluster sandbox/kata (Pod UID agent IDs, platform/spire/values.yaml podAgents).
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spire-kata-agent
+  namespace: opensandbox-agent
+# The PSAT is projected into the agent container alone; the sandbox's own processes get no API token.
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spire-kata-agent
+  namespace: opensandbox-agent
+data:
+  agent.conf: |
+    agent {
+      data_dir = "/run/spire/data"
+      log_level = "INFO"
+      server_address = "spire-server.lab.ddupan.top"
+      server_port = "8081"
+      socket_path = "/run/spire/sockets/agent.sock"
+      trust_domain = "ddupan.top"
+      # WebPKI-served bundle: the spire-bundle ConfigMap lives in spire-system and cannot be mounted here.
+      trust_bundle_url = "https://spire-bundle.lab.ddupan.top"
+      trust_bundle_format = "spiffe"
+    }
+    plugins {
+      NodeAttestor "k8s_psat" {
+        plugin_data {
+          cluster = "sandbox/kata"
+          token_path = "/var/run/secrets/tokens/spire-agent"
+        }
+      }
+      KeyManager "memory" {
+        plugin_data {}
+      }
+      # Needs shareProcessNamespace to resolve the caller's PID; the per-run entry selects unix:uid.
+      WorkloadAttestor "unix" {
+        plugin_data {}
+      }
+    }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: agentplane-spire-agent
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: opensandbox-agent
+    # Set by agentplane through the sandbox's metadata; other tenants' sandboxes are left alone.
+    objectSelector:
+      matchLabels:
+        ddupan.top/spiffe: kata-agent
+  matchConditions:
+    - name: not-injected-yet
+      expression: '!object.spec.?initContainers.orValue([]).exists(c, c.name == "spire-agent")'
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >
+          Object{
+            spec: Object.spec{
+              serviceAccountName: "spire-kata-agent",
+              shareProcessNamespace: true,
+              initContainers: [
+                Object.spec.initContainers{
+                  name: "spire-agent",
+                  image: "ghcr.io/spiffe/spire-agent:1.15.3@sha256:41b0dcd8b258a69db9e2768292a060766fb76fd866e4bc925849981ea1b825ff",
+                  args: ["-config", "/etc/spire/agent.conf"],
+                  restartPolicy: "Always",
+                  resources: Object.spec.initContainers.resources{
+                    requests: {"cpu": "10m", "memory": "32Mi"},
+                    limits: {"memory": "128Mi"}
+                  },
+                  volumeMounts: [
+                    Object.spec.initContainers.volumeMounts{name: "spire-agent-config", mountPath: "/etc/spire", readOnly: true},
+                    Object.spec.initContainers.volumeMounts{name: "spire-agent-token", mountPath: "/var/run/secrets/tokens", readOnly: true},
+                    Object.spec.initContainers.volumeMounts{name: "spire-agent-data", mountPath: "/run/spire/data"},
+                    Object.spec.initContainers.volumeMounts{name: "spire-agent-socket", mountPath: "/run/spire/sockets"}
+                  ]
+                }
+              ],
+              containers: object.spec.containers.map(c, Object.spec.containers{
+                name: c.name,
+                env: [Object.spec.containers.env{name: "SPIFFE_ENDPOINT_SOCKET", value: "unix:///run/spire/sockets/agent.sock"}],
+                volumeMounts: [
+                  Object.spec.containers.volumeMounts{name: "spire-agent-socket", mountPath: "/run/spire/sockets", readOnly: true}
+                ]
+              }),
+              volumes: [
+                Object.spec.volumes{name: "spire-agent-config", configMap: Object.spec.volumes.configMap{name: "spire-kata-agent"}},
+                Object.spec.volumes{name: "spire-agent-data", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "16Mi"}},
+                Object.spec.volumes{name: "spire-agent-socket", emptyDir: Object.spec.volumes.emptyDir{medium: "Memory", sizeLimit: "1Mi"}},
+                Object.spec.volumes{name: "spire-agent-token", projected: Object.spec.volumes.projected{
+                  sources: [Object.spec.volumes.projected.sources{
+                    serviceAccountToken: Object.spec.volumes.projected.sources.serviceAccountToken{
+                      path: "spire-agent", audience: "spire-server", expirationSeconds: 7200
+                    }
+                  }]
+                }}
+              ]
+            }
+          }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: agentplane-spire-agent
+spec:
+  policyName: agentplane-spire-agent

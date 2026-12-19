@@ -1,0 +1,103 @@
+# What agentplane (on the hermes VM) may do here: read its sandbox Pods' UIDs and manage the per-run
+# SPIRE entries parented to them (README.md). Entries are cluster-scoped, so the admission policy below,
+# not RBAC, is what keeps it to agent identities parented to sandbox Pod agents.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agentplane-controller
+  namespace: opensandbox-agent
+---
+# HACK: a long-lived token, the same shape as spire-system's token reviewer; it is copied once into Bao
+# (kv/infra/agent-plane, README.md). Upgrade path: trust the SPIRE OIDC issuer in k3s's
+# AuthenticationConfiguration and let agentplane present its own JWT-SVID.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: agentplane-controller-token
+  namespace: opensandbox-agent
+  annotations:
+    kubernetes.io/service-account.name: agentplane-controller
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agentplane-controller
+  namespace: opensandbox-agent
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agentplane-controller
+  namespace: opensandbox-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agentplane-controller
+subjects:
+  - kind: ServiceAccount
+    name: agentplane-controller
+    namespace: opensandbox-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: agentplane-spiffe-entries
+rules:
+  - apiGroups: [spire.spiffe.io]
+    resources: [clusterstaticentries]
+    verbs: [create, get, list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: agentplane-spiffe-entries
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agentplane-spiffe-entries
+subjects:
+  - kind: ServiceAccount
+    name: agentplane-controller
+    namespace: opensandbox-agent
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agentplane-spiffe-entries
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [spire.spiffe.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [clusterstaticentries]
+  matchConditions:
+    - name: is-agentplane
+      expression: request.userInfo.username == "system:serviceaccount:opensandbox-agent:agentplane-controller"
+  validations:
+    - expression: object.metadata.name.startsWith("agentplane-")
+      message: agentplane's entries are named agentplane-<run>
+    - expression: object.spec.spiffeID.startsWith("spiffe://ddupan.top/agent/hermes/run/")
+      message: agentplane may only issue spiffe://ddupan.top/agent/hermes/run/* identities
+    - expression: object.spec.parentID.startsWith("spiffe://ddupan.top/spire/agent/k8s_psat/sandbox/kata/")
+      message: agentplane's entries must be parented to an in-guest sandbox agent
+    - expression: >-
+        object.spec.selectors.all(s, s.startsWith("unix:uid:"))
+      message: agentplane's entries select by unix uid only
+    - expression: object.spec.className == "spire-mgmt-spire"
+      message: entries must use the spire-mgmt-spire class
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agentplane-spiffe-entries
+spec:
+  policyName: agentplane-spiffe-entries
+  validationActions: [Deny]

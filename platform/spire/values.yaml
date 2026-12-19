@@ -88,6 +88,8 @@ spire-server:
             kata:
               serviceAccountAllowList:
                 - spire-smoke:spire-smoke
+                # agentplane's sandboxes (platform/sandbox-agentplane): the in-guest agent's PSAT.
+                - opensandbox-agent:spire-kata-agent
   # OCI instances: attest with the instance identity certificate from IMDS, via our own plugin.
   # SPIRE has no OCI attestor, and x509pop rejects OCI's leaf (no KeyUsage). The agent ID is
   # .../spire/agent/oci_instance/<instance OCID> and stays stable across the ~2h leaf rotation, so

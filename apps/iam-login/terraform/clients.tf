@@ -238,6 +238,15 @@ resource "homelab_machine_client" "dev_panxiao81" {
   audiences = ["artifact-keeper", "https://rss.lab.ddupan.top"]
 }
 
+# agentplane's sandboxed Claude Code runs (github.com/ddupan/agent-plane), each with its own SVID issued by
+# agentplane per run (platform/sandbox-agentplane); the MCPRoute lets this client's sub through.
+resource "homelab_machine_client" "agentplane_sre" {
+  id        = "agentplane-sre"
+  name      = "agentplane SRE runs"
+  spiffe_id = "spiffe://ddupan.top/agent/hermes/run/*"
+  audiences = ["https://ai.lab.ddupan.top/mcp"]
+}
+
 # The MCP gateway (apps/ai-gateway/mcp.yaml) for MCP clients such as Claude Code. iam-login has no dynamic
 # client registration, so clients are pre-registered: `claude mcp add ... --client-id mcp --callback-port 33418`.
 # Public + PKCE, like the other CLI clients. The extra audience is the MCP resource URL, which the MCPRoute
