@@ -20,6 +20,8 @@ Alertmanager 把它丢进 blackhole），同时推给这里的 `10.0.0.20:9093`�
 
 反过来，这里不可达时 laptop 的 vmalert 会累计发送错误，触发 `AlertmanagerErrors`，由 laptop 报出。
 
+规则测试：`promtool test rules apps/outside-watcher/rules.test.yml`（CI 不跑）。
+
 **秘密**：Telegram token 来自 OCI Vault 的 `ansible-outside-watcher`（`external-secret.yaml`），不读 Bao。
 
 ⚠ **顺序**：新建或重建时先让 laptop 侧能推到这里，再让这里能发 Telegram；反过来
