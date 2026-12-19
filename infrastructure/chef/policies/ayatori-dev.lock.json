@@ -1,5 +1,5 @@
 {
-  "revision_id": "14254b1942f8839fc0f2f934f36d15c292ade6dcd15581cb796cc396a648fdde",
+  "revision_id": "5ab75398f61a88510c5f9b9fe7a4c262aa50a19be898e19aef39a2cfd88fac71",
   "name": "ayatori-dev",
   "run_list": [
     "recipe[homelab_ayatori::adopt]",
@@ -22,14 +22,14 @@
       }
     },
     "homelab_base": {
-      "version": "0.6.0",
-      "identifier": "b420be2b6ea0158144f18801624391d41d67ab8e",
-      "dotted_decimal_identifier": "50701496952463381.36386076155273795.160340212427662",
-      "cache_key": "homelab_base-0.6.0-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.0.tar.gz",
+      "version": "0.6.1",
+      "identifier": "8b92c200e29432953c4d4626d22e70e77fa8b754",
+      "dotted_decimal_identifier": "39286383698940978.42006074116985390.124139581519700",
+      "cache_key": "homelab_base-0.6.1-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.1.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.0.tar.gz",
-        "version": "0.6.0"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.1.tar.gz",
+        "version": "0.6.1"
       }
     }
   },
@@ -80,7 +80,7 @@
       ],
       [
         "homelab_base",
-        "= 0.6.0"
+        "= 0.6.1"
       ]
     ],
     "dependencies": {
@@ -90,7 +90,7 @@
           ">= 0.0.0"
         ]
       ],
-      "homelab_base (0.6.0)": [
+      "homelab_base (0.6.1)": [
 
       ]
     }
