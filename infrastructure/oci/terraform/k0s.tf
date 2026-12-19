@@ -1,10 +1,10 @@
 # k0s 集群节点（docs/oci-migration-design.md）。两台都是 controller+worker，控制面状态在 MySQL.Free
 # 的 kine 里，节点本身可重建，所以不设 prevent_destroy。
-# 现在只有 k0s-1：k0s-2 要等 homelab-vm（Gitea 等）迁进集群、释放它的 A1 2/12 和 100 GB 启动盘后再加，
-# 在下面的 map 里加一行即可。
+# 两台用满 A1 免费额度（4 OCPU / 24 GB）。k0s-2 用的是 homelab-vm 删除后腾出的份额和启动盘。
 locals {
   k0s_nodes = {
     "k0s-1" = { private_ip = "10.0.0.11" }
+    "k0s-2" = { private_ip = "10.0.0.12" }
   }
 }
 

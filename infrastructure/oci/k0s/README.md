@@ -15,9 +15,10 @@ infrastructure/oci/k0s/run.py apply
 
 ## 现状
 
-- `k0s-1`（10.0.0.11，Ubuntu 26.04）：controller+worker，k0s v1.37.2，kine → MySQL.Free（10.0.0.136，库 `kine`，
-  用户 `kine`，连接池上限 20；MySQL `max_connections` 是 200），CNI kube-router。
-- 从 LAN 访问 apiserver：`https://10.0.0.11:6443`（经 VyOS → WireGuard → AMD）。Pod 出站到 LAN 被
+- `k0s-1`（10.0.0.11）、`k0s-2`（10.0.0.12），Ubuntu 26.04，都是 controller+worker；kine → MySQL.Free
+  （10.0.0.136，库 `kine`，用户 `kine`，每个 controller 连接池上限 20；MySQL `max_connections` 是 200），CNI kube-router。
+- 集群内部经 NLLB（每个节点本机的 Envoy）连两个 controller；集群外只用 `https://10.0.0.11:6443`
+  （经 VyOS → WireGuard → AMD），k0s-1 挂了时 kubeconfig 手动改到 10.0.0.12。Pod 出站到 LAN 被
   kube-router MASQUERADE 成节点地址，已验证能访问 Bao。
 
 ## 坑
