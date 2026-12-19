@@ -1,24 +1,25 @@
 {
-  "revision_id": "14254b1942f8839fc0f2f934f36d15c292ade6dcd15581cb796cc396a648fdde",
+  "revision_id": "62b2e92da8ec7dee9e4dd8da70d5848c5922864aa7a8a4f7046743705ac27b1e",
   "name": "ayatori-dev",
   "run_list": [
     "recipe[homelab_ayatori::adopt]",
     "recipe[homelab_base::default]",
-    "recipe[homelab_ayatori::default]"
+    "recipe[homelab_ayatori::default]",
+    "recipe[homelab_ayatori::native]"
   ],
   "included_policy_locks": [
 
   ],
   "cookbook_locks": {
     "homelab_ayatori": {
-      "version": "0.6.1",
-      "identifier": "0956d437c62ad0a433bda266c4a8b3e1a8858f54",
-      "dotted_decimal_identifier": "2628744259185360.46218785747027112.197781776338772",
-      "cache_key": "homelab_ayatori-0.6.1-s3.lab.ddupan.top",
-      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.1.tar.gz",
+      "version": "0.7.0",
+      "identifier": "b739fca64c6285ab18599c138976431f029578c2",
+      "dotted_decimal_identifier": "51573678022615685.48158994167204214.73800466397378",
+      "cache_key": "homelab_ayatori-0.7.0-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.0.tar.gz",
       "source_options": {
-        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.6.1.tar.gz",
-        "version": "0.6.1"
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_ayatori-0.7.0.tar.gz",
+        "version": "0.7.0"
       }
     },
     "homelab_base": {
@@ -30,6 +31,17 @@
       "source_options": {
         "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_base-0.6.0.tar.gz",
         "version": "0.6.0"
+      }
+    },
+    "homelab_postgresql": {
+      "version": "0.1.0",
+      "identifier": "9ccfed490a45d9a1913c883226b920ed5536f6fd",
+      "dotted_decimal_identifier": "44138714406471129.45477160419468985.36203709003517",
+      "cache_key": "homelab_postgresql-0.1.0-s3.lab.ddupan.top",
+      "origin": "https://s3.lab.ddupan.top/chef-supermarket/homelab_postgresql-0.1.0.tar.gz",
+      "source_options": {
+        "artifactserver": "https://s3.lab.ddupan.top/chef-supermarket/homelab_postgresql-0.1.0.tar.gz",
+        "version": "0.1.0"
       }
     }
   },
@@ -66,7 +78,24 @@
         ]
       },
       "spiffe_issuer": "https://spire-oidc.ddupan.top",
-      "ayatori_api": true
+      "ayatori_api": true,
+      "native": {
+        "image": "zot.lab.ddupan.top/panxiao81/ayatori-controlplane:dev-native-bb43d53@sha256:5fb26c6e8f5c7022f4b2fdaf3e658c0cedbb9b416d11e5b5a74339c636a3acd0",
+        "hostname": "ayatori-native-dev.lab.ddupan.top",
+        "audience": "ayatori-native-dev",
+        "oidc_issuer": "https://sso.ddupan.top",
+        "spiffe_trust_domain": "ddupan.top",
+        "admins": [
+          "group:platform-admins"
+        ],
+        "vip_pool": "10.62.1.0/24",
+        "dns": {
+          "url": "http://192.168.10.127:8053",
+          "zone": "native-dev-lb.lab.ddupan.top"
+        },
+        "bao_role": "ayatori-native-dev",
+        "pki_role": "ayatori-native-dev-server"
+      }
     }
   },
   "override_attributes": {
@@ -76,21 +105,32 @@
     "Policyfile": [
       [
         "homelab_ayatori",
-        "= 0.6.1"
+        "= 0.7.0"
       ],
       [
         "homelab_base",
         "= 0.6.0"
+      ],
+      [
+        "homelab_postgresql",
+        "= 0.1.0"
       ]
     ],
     "dependencies": {
-      "homelab_ayatori (0.6.1)": [
+      "homelab_ayatori (0.7.0)": [
         [
           "homelab_base",
+          ">= 0.0.0"
+        ],
+        [
+          "homelab_postgresql",
           ">= 0.0.0"
         ]
       ],
       "homelab_base (0.6.0)": [
+
+      ],
+      "homelab_postgresql (0.1.0)": [
 
       ]
     }
