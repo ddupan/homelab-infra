@@ -1,7 +1,7 @@
 ---
 pg_major: 18
 # renovate: datasource=pypi depName=patroni
-pg_patroni_version: 4.1.6
+pg_patroni_version: 5.0.0
 # pgBackRest 要求数据库主机与仓库主机版本完全一致（协议握手比对 version），否则 archive-push
 # 报 [103] "expected value 'X' for greeting key 'version'"、WAL 归档中断。未固定时，2026-10-11
 # laptop 的一次 apt upgrade 单独升到 2.59.3，主库回切 laptop 后归档立即失败。升级改这里并在
@@ -89,7 +89,7 @@ pg_extension_whitelist: [vector, pgroonga]
 # renovate: datasource=deb depName=postgresql-18-pgextwlist
 pg_pgextwlist_version: 1.20-2.pgdg24.04+1
 # renovate: datasource=deb depName=postgresql-18-pgvector
-pg_pgvector_version: 0.8.7-2.pgdg24.04+1
+pg_pgvector_version: 1.0.0-1.pgdg24.04+1
 # PGroonga 的 PGDG 构建只在 Groonga 自己的 apt 源（Ubuntu PPA 只给发行版自带的 PG 打包）。
 # renovate: datasource=deb depName=postgresql-18-pgdg-pgroonga
 pg_pgroonga_version: 4.1.1-1
