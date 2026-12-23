@@ -12,7 +12,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: spiffe-hardened
-      version: 0.31.1
+      version: 0.31.2
   dependsOn:
     - name: spire-crds
       namespace: spire-mgmt
