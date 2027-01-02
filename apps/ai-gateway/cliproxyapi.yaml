@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cliproxyapi
-          image: docker.io/eceasy/cli-proxy-api:v8.1.36@sha256:cc04dd9b0833ab67d6648d460adf6d8d8258aba7f13f86bf28df6e20bfa81417
+          image: docker.io/eceasy/cli-proxy-api:v8.2.1@sha256:bd4b48ff329e6b72d097e10925c3e322d800b60f62e30e21b5b118384206ba5e
           command: [./CLIProxyAPI, -config, /etc/cliproxyapi/config.yaml]
           env:
             - name: HOME
